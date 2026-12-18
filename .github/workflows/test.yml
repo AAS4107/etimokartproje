@@ -1,0 +1,14 @@
+name: Test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sunucu testleri
+        run: cd server/tests && PYTHONPATH=.. python3 -W ignore test_server.py
+      - name: install.sh söz dizimi
+        run: bash -n install.sh

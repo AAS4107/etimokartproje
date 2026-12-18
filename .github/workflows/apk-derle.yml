@@ -1,0 +1,31 @@
+# Android APK derler. Sonuç: Actions > çalıştırma > Artifacts > etimokart-apk
+name: APK derle
+on:
+  workflow_dispatch:
+    inputs:
+      api_adresi:
+        description: "API adresi (uygulamaya gömülür)"
+        default: "https://api.etimokart.com.tr"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      API: ${{ inputs.api_adresi }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: API adresini ayarla
+        run: |
+          API="${API:-https://api.etimokart.com.tr}"
+          sed -i "s#https://api.etimokart.com.tr#${API}#" istemciler/android/api.py
+          grep -n "API_URL =" istemciler/android/api.py
+      - name: Buildozer ile APK derle
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          workdir: istemciler/android
+          command: buildozer android debug
+          buildozer_version: stable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etimokart-apk
+          path: istemciler/android/bin/*.apk

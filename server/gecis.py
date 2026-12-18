@@ -1,0 +1,83 @@
+"""Beta Pass, başarımlar ve seri ödülleri (yalnızca veri/kural; veritabanı işleri sunucudadır)."""
+import katalog
+
+TIERS = 50                 # Beta Pass kademe sayısı
+JETON_PER_TIER = 100       # her kademe için gereken jeton
+PREMIUM_COST = 800         # Beta Pass Artı (ödüllü yol) altın bedeli
+DAILY_JETON_CAP = 500      # günlük kazanılabilecek en çok jeton (bot/kasma sınırı)
+MONTHLY_WINNER_GOLD = 1000
+MONTH_NAMES = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+# jeton kaynakları
+JETON_PER_CORRECT = 2
+JETON_GAME_BONUS = 10          # en az 5 doğru yapılan oyun
+JETON_DUEL = {"win": 30, "draw": 15, "lose": 10}
+JETON_DAILY = 25
+
+# günlük giriş ödülü: serinin 1..7. günü (sonra başa sarar)
+DAILY_GOLD = [10, 15, 20, 25, 30, 40, 75]
+DAILY_JETON_BONUS = [0, 0, 0, 0, 0, 0, 75]
+# seri dönüm noktaları (gün): ek ödül (bir kez, ulaşıldığı gün verilir)
+STREAK_MILESTONES = {7: {"gold": 100}, 14: {"gold": 200}, 30: {"gold": 500, "jeton": 200},
+                     60: {"gold": 1000}, 100: {"gold": 2000, "item": "ba_yuzuncu_gun"}}
+
+
+def season_theme(month):
+    return katalog.SEASON_THEMES[month][0]
+
+
+def tier_rewards(month, tier):
+    """{'free': {...}|None, 'premium': {...}|None} — ödül: {'gold': n, 'item': id}."""
+    free = {"gold": 15 + 5 * (tier // 10)}
+    if tier == 15:
+        free["item"] = "px%02d_rf" % month
+    if tier == 35:
+        free["item"] = "px%02d_wf" % month
+    prem_items = {5: "rz", 10: "ws", 15: "fr", 20: "fx", 30: "bg", 40: "un", 50: "av"}
+    prem = {"gold": 20}
+    if tier in prem_items:
+        prem = {"gold": 50, "item": "px%02d_%s" % (month, prem_items[tier])}
+    return {"free": free, "premium": prem}
+
+
+# (anahtar, ad, açıklama, simge, istatistik, hedef, altın, jeton, ürün)
+def _fam(prefix, name, desc, icon, stat, targets, golds, jetons, items=None):
+    out = []
+    roman = ["I", "II", "III", "IV", "V", "VI"]
+    for i, t in enumerate(targets):
+        out.append({"key": "%s%d" % (prefix, i + 1), "name": "%s %s" % (name, roman[i]), "desc": desc.format(n=t), "icon": icon,
+                    "stat": stat, "target": t, "gold": golds[i], "jeton": jetons[i], "item": (items or {}).get(i)})
+    return out
+
+
+ACHIEVEMENTS = (
+    _fam("kelime", "Kelime Avcısı", "Toplam {n} kelimeyi doğru bil", "🏹", "correct_total", [10, 100, 500, 2000, 10000],
+         [20, 50, 150, 400, 1500], [20, 40, 80, 150, 300], {3: "ba_kelime_avcisi"}) +
+    _fam("oyun", "Oyun Kurdu", "{n} oyun bitir", "🎮", "games_total", [1, 10, 50, 200, 1000],
+         [10, 40, 120, 350, 1000], [10, 30, 80, 150, 300], {0: "ba_ilk_adim", 4: "ba_kristal_yazi"}) +
+    _fam("seri", "Seri Yakalayıcı", "Bir oyunda üst üste {n} doğru yap", "🔥", "best_correct_streak", [5, 10, 20, 35, 50],
+         [15, 40, 100, 300, 800], [10, 25, 60, 120, 250], {4: "ba_seri_kral"}) +
+    _fam("kapisma", "Kapışma Savaşçısı", "{n} kapışma kazan", "⚔️", "wins", [1, 5, 25, 100, 500],
+         [20, 60, 200, 600, 2000], [20, 40, 100, 200, 400], {3: "ba_kapisma_sampiyon"}) +
+    _fam("gun", "Sadık Oyuncu", "{n} gün üst üste giriş serisi yap", "📅", "best_login_streak", [3, 7, 14, 30, 100],
+         [20, 60, 150, 400, 1500], [20, 50, 100, 200, 500], {3: "ba_sadik_oyuncu"}) +
+    _fam("kusursuz", "Kusursuz Oyun", "Hiç yanlış yapmadan {n} oyun bitir (en az 10 doğru)", "💎", "perfect_games", [1, 5, 25, 100],
+         [30, 100, 400, 1200], [30, 60, 150, 300], {1: "ba_mukemmel", 3: "ba_altin_tugra"}) +
+    _fam("puan", "Puan Ustası", "Toplam {n} puana ulaş", "⭐", "total_score", [1000, 5000, 20000, 100000],
+         [30, 120, 500, 2000], [30, 60, 150, 400], {3: "ba_bozkurt_ruhu"}) +
+    _fam("koleksiyon", "Koleksiyoncu", "Mağazadan {n} ürüne sahip ol", "🗃️", "owned_count", [10, 30, 75, 150, 300],
+         [30, 100, 300, 800, 2500], [20, 50, 100, 200, 400], {2: "ba_koleksiyoncu"}) +
+    _fam("alisveris", "Gösterişli Alıcı", "{n} ürün satın al", "🛍️", "purchases", [1, 10, 50, 100],
+         [10, 80, 300, 800], [10, 40, 100, 200], {3: "ba_havai_sultan"}) +
+    _fam("zor", "Zor Seviye Ustası", "Zor seviyede {n} kelime bil", "🧗", "correct_zor", [50, 250, 1000],
+         [60, 300, 1200], [40, 100, 250], {2: "ba_kizil_elma"}) +
+    _fam("dost", "Can Dost", "{n} arkadaş edin", "🤝", "friends", [1, 5, 20],
+         [15, 80, 300], [10, 50, 120], {0: "ba_dost"}) +
+    _fam("galip", "Yenilmez", "Üst üste {n} kapışma kazan", "🛡️", "best_win_streak", [3, 5, 10],
+         [50, 150, 500], [30, 60, 150], {}) +
+    _fam("gecis", "Pass Ustası", "Beta Pass'te {n}. kademeye ulaş (tek sezonda)", "🎫", "best_pass_tier", [10, 25, 50],
+         [50, 200, 800], [0, 0, 0], {2: "ba_pass_ustasi"}) +
+    _fam("ay", "Ayın Yıldızı", "Bir ayın puan birincisi ol", "🥇", "month_wins", [1, 3],
+         [500, 2000], [200, 500], {1: "ba_efsane_tac"})
+)
+ACH_BY_KEY = {a["key"]: a for a in ACHIEVEMENTS}

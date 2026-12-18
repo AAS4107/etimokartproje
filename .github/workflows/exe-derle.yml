@@ -1,0 +1,63 @@
+# Windows için .exe VE "Kurulum" (setup) dosyası derler. Sonuç: Actions > çalıştırma > Artifacts
+name: Windows EXE ve Kurulum derle
+on:
+  workflow_dispatch:
+    inputs:
+      api_adresi:
+        description: "API adresi (uygulamaya gömülür)"
+        default: "https://api.etimokart.com.tr"
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false            # biri patlarsa diğeri yine derlenir
+      matrix:
+        include:
+          - klasor: pc
+            ad: Etimokart
+            exe: Etimokart
+            ekle: "--collect-all kivy --collect-data certifi"
+            gereksinim: "kivy[base]>=2.3.0 certifi"
+            giris: main.py
+          - klasor: masaustu
+            ad: Etimokart Masaustu
+            exe: Etimokart-Masaustu
+            ekle: ""
+            gereksinim: ""
+            giris: etimokart.py
+    env:
+      API: ${{ inputs.api_adresi }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: API adresini ayarla
+        shell: bash
+        run: |
+          API="${API:-https://api.etimokart.com.tr}"
+          sed -i "s#https://api.etimokart.com.tr#${API}#" istemciler/${{ matrix.klasor }}/api.py
+          grep -n "API_URL =" istemciler/${{ matrix.klasor }}/api.py
+
+      - name: EXE derle (PyInstaller)
+        working-directory: istemciler/${{ matrix.klasor }}
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pyinstaller ${{ matrix.gereksinim }}
+          pyinstaller --noconfirm --onefile --windowed --name "${{ matrix.exe }}" ${{ matrix.ekle }} ${{ matrix.giris }}
+          ls -la dist
+
+      - name: Kurulum dosyasını derle (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAd=${{ matrix.ad }}" "/DExe=${{ matrix.exe }}.exe" "/DKaynak=${{ github.workspace }}\istemciler\${{ matrix.klasor }}\dist" "/DCikti=${{ github.workspace }}\cikti" istemciler\kurulum.iss
+          Copy-Item "istemciler\${{ matrix.klasor }}\dist\${{ matrix.exe }}.exe" cikti\
+          dir cikti
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.exe }}-windows
+          path: cikti/*

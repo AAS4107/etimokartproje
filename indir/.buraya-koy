@@ -1,0 +1,3 @@
+Kurulum dosyalarini (APK, AAB, EXE, DMG, DEB, RPM...) bu klasore koy.
+AAB yalnizca Yonetici modunda gorunur; digerleri herkese aciktir.
+sudo bash install.sh bu klasoru sunucuya kopyalar.
