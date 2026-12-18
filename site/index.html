@@ -1594,7 +1594,7 @@
         async function renderPass() {
             const p = await get('/api/pass'); const body = $('pass-body'); body.replaceChildren();
             const head = mk('div', 'p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2');
-            head.append(mk('div', 'font-extrabold text-lg', p.title), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Sezon bitimine: ' + fmtLeft(p.ends_in) + ' · ödüller her ay yenilenir, alınmayan ödüller sezon bitince silinir'));
+            head.append(mk('div', 'font-extrabold text-lg', p.title), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Sezon bitimine: ' + fmtLeft(p.ends_in) + ' · Ücretsiz yol herkese açık; Artı yol ' + num(p.premium_cost) + ' 🪙 ile açılır ve ekstra ödül verir. Alınmayan ödüller sezon bitince silinir'));
             const bar = mk('div', 'bar'); const fill = mk('i'); fill.style.width = (p.tier >= p.tiers_total ? 100 : p.into_tier) + '%'; bar.appendChild(fill);
             head.append(mk('div', 'text-sm font-bold', 'Kademe ' + p.tier + ' / ' + p.tiers_total + '  ·  🎟️ ' + num(p.jeton) + ' jeton' + (p.tier < p.tiers_total ? '  (sonraki kademe: ' + (p.jeton_per_tier - p.into_tier) + ' jeton)' : '')), bar);
             head.append(mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Jeton kazanma: doğru kelime +2 · en az 5 doğrulu oyun +10 · kapışma kazanma +30 · günlük giriş ödülü +25 · günde en çok ' + p.daily_jeton_cap + ' jeton (bugün kalan: ' + p.daily_jeton_left + ')'));
@@ -1604,7 +1604,7 @@
             bt.appendChild(smallBtn('🎁 Hepsini al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/pass/claim_all')));
             head.appendChild(bt); body.appendChild(head);
             const list = mk('div', 'space-y-2');
-            const hd = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 text-xs font-extrabold text-slate-500'); hd.append(mk('div', '', 'Kademe'), mk('div', '', 'Ücretsiz yol'), mk('div', '', '⭐ Artı yol')); list.appendChild(hd);
+            const hd = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 text-xs font-extrabold text-slate-500'); hd.append(mk('div', '', 'Kademe'), mk('div', '', '🆓 Ücretsiz Beta Pass'), mk('div', '', '⭐ Beta Pass Artı')); list.appendChild(hd);
             p.rewards.forEach(r => {
                 const row = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 items-stretch');
                 row.appendChild(mk('div', 'flex items-center justify-center rounded-xl font-extrabold ' + (r.reached ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), String(r.tier)));

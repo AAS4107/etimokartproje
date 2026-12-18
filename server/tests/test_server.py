@@ -902,6 +902,20 @@ class TestPass(Base):
         self.assertEqual((p["jeton"], p["premium"], p["tier"]), (0, False, 0))
         self.assertIn("px%02d_rz" % month, call(self.base, "GET", "/api/me", token=tok)[1]["user"]["owned"]["badge"])   # ürünler kalır
 
+    def test_free_track_gives_items(self):
+        ids = {i["id"] for _, _, items in S.data.SHOP for i in items}
+        for month in range(1, 13):
+            free_items = [S.gecis.tier_rewards(month, t)["free"].get("item") for t in range(1, 51)]
+            self.assertEqual(len([x for x in free_items if x]), 5)
+            self.assertTrue(all(x in ids for x in free_items if x))
+        name, tok = self.reg()
+        with S.LOCK:
+            S.jeton_add(self.uid(name), 1000, force=True)
+        st, r = call(self.base, "POST", "/api/pass/claim", {"track": "free", "tier": 10}, tok)
+        self.assertEqual(st, 200, r)
+        month = int(S.season_key()[5:7])
+        self.assertIn("px%02d_rf" % month, call(self.base, "GET", "/api/me", token=tok)[1]["user"]["owned"]["badge"])
+
     def test_daily_jeton_cap(self):
         name, tok = self.reg()
         with S.LOCK:

@@ -177,7 +177,8 @@ PASS_SLOTS = [("avatar", "av", "Muhafızı", 3, "premium"), ("frame", "fr", "Çe
               ("fx", "fx", "Gösterisi", 3, "premium"), ("title", "un", "Ustası", 4, "premium"),
               ("badge", "rz", "Rozeti", 2, "premium"), ("avatar", "a2", "Nöbetçisi", 3, "premium"), ("frame", "f2", "Halesi", 3, "premium"),
               ("badge", "r2", "Zafer Rozeti", 3, "premium"), ("badge", "rf", "Hatıra Rozeti", 1, "free"),
-              ("wstyle", "wf", "Hatıra Yazısı", 1, "free")]
+              ("wstyle", "wf", "Hatıra Yazısı", 1, "free"),
+              ("avatar", "af", "Gönüllüsü", 1, "free"), ("frame", "ff", "Kenarı", 1, "free"), ("fx", "xf", "Şenliği", 1, "free")]
 
 
 def pass_items():

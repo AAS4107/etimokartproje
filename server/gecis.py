@@ -28,11 +28,10 @@ def season_theme(month):
 
 def tier_rewards(month, tier):
     """{'free': {...}|None, 'premium': {...}|None} — ödül: {'gold': n, 'item': id}."""
-    free = {"gold": 15 + 5 * (tier // 10)}
-    if tier == 15:
-        free["item"] = "px%02d_rf" % month
-    if tier == 35:
-        free["item"] = "px%02d_wf" % month
+    free = {"gold": 25 + 5 * (tier // 10)}
+    free_items = {10: "rf", 20: "wf", 30: "af", 40: "ff", 50: "xf"}
+    if tier in free_items:
+        free["item"] = "px%02d_%s" % (month, free_items[tier])
     prem_items = {5: "rz", 10: "ws", 15: "fr", 20: "fx", 25: "a2", 30: "bg", 35: "f2", 40: "un", 45: "r2", 50: "av"}
     prem = {"gold": 40}
     if tier in prem_items:
