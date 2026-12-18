@@ -40,23 +40,29 @@ BG_THEMES = ["Topkapı Bahçesi", "Boğaz Alacası", "Kapadokya Günbatımı", "
              "Hat Sanatı", "Bozkır Rüzgârı", "Altay Dağları", "Orhun Vadisi", "Hazar Kıyısı", "Ege Koyu", "Akdeniz Limanı",
              "Karadeniz Yaylası", "Kaçkar Zirveleri", "Kızıl Elma Ufku", "Ay Yıldız Gecesi", "Samanyolu", "Kuzey Işıkları",
              "Ateş Böceği Ormanı", "Kiraz Çiçekleri", "Çöl Vahası", "Derin Okyanus", "Elmas Mağarası"]
-BG_PALETTE_IDX = [20, 21, 22, 23, 24, 28, 29]      # Altın, Safir, Yakut, Zümrüt, Ametist, Elmas, Platin
+BG_PALETTE_IDX = [20, 21, 22, 23, 24, 28, 29]
+BG_PALETTE_IDX2 = [25, 26, 27, 30, 31, 32, 33]      # Altın, Safir, Yakut, Zümrüt, Ametist, Elmas, Platin
+WSTYLES2 = [("Gölgeli ", {"bold": True, "glow": True}), ("Antik ", {"italic": True, "bold": True}), ("Dijital ", {"mono": True}),
+            ("Işıklı ", {"glow": True, "italic": True})]
 WSTYLES = [("", {}), ("Zarif ", {"italic": True}), ("Kalın ", {"bold": True}), ("Parıltılı ", {"glow": True})]
 FX_KINDS = [("🎉", "Konfeti"), ("🌟", "Yıldız"), ("❤️", "Kalp"), ("🪙", "Altın"), ("🎆", "Havai Fişek"), ("💎", "Elmas"),
             ("🔥", "Alev"), ("❄️", "Kar"), ("🌸", "Çiçek"), ("🍂", "Yaprak"), ("⚡", "Şimşek"), ("👑", "Taç"),
             ("🦋", "Kelebek"), ("🌷", "Lale"), ("🌙", "Hilal"), ("🕊️", "Güvercin"), ("🐉", "Ejder"), ("⚔️", "Kılıç")]
+FX_ADJ2 = [("Altın", 2), ("Gümüş", 1), ("Elmas", 3), ("Mitik", 4), ("Gece", 1), ("Zafer", 2)]
 FX_ADJ = [("Gösterişli", 0), ("Saray", 1), ("Sultan", 2), ("Kozmik", 3), ("Efsun", 3), ("Kadim", 4)]
 TITLE_BASES = ["Köken Hakanı", "Kelime Sultanı", "Söz Ustası", "Dil Bilgesi", "Anlam Avcısı", "Harf Şövalyesi", "Sözlük Beyi",
                "Kökler Paşası", "Kelime Kâşifi", "Köken Âlimi", "Etimoloji Hocası", "Bilmece Ustası", "Dilin Efendisi",
                "Kelime Muhafızı", "Tomar Bekçisi", "Söz Mimarı", "Hece Sultanı", "Kök Bilgini", "Anlam Kâhini", "Kelime Kralı",
                "Harf Büyücüsü", "Köken Şahı", "Ses Hakanı", "Dil Kahramanı"]
+TITLE_PREFIX2 = [("Gümüş ", 1), ("Safir ", 2), ("Yakut ", 2), ("Mitik ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
 TITLE_PREFIX = [("", 0), ("Altın ", 2), ("Elmas ", 3), ("Kadim ", 3), ("Ulu ", 3), ("Yüce ", 4)]
 BADGE_SYMBOLS = [("🌷", "Lale"), ("🦅", "Kartal"), ("🐺", "Bozkurt"), ("🌙", "Hilal"), ("⭐", "Yıldız"), ("🔥", "Alev"),
                  ("💎", "Elmas"), ("🏆", "Kupa"), ("🎯", "Hedef"), ("🧠", "Zihin"), ("📚", "Kitap"), ("🪔", "Kandil"),
                  ("🏹", "Ok"), ("⚡", "Şimşek"), ("🐉", "Ejder"), ("🦁", "Aslan"), ("🌟", "Parıltı"), ("🍀", "Yonca"),
                  ("🔮", "Küre"), ("🗝️", "Anahtar"), ("⚓", "Çıpa"), ("🛡️", "Kalkan"), ("⚔️", "Kılıç"), ("🕌", "Kubbe"),
                  ("🎻", "Kemençe"), ("🥁", "Davul"), ("🌹", "Gül"), ("🦋", "Kelebek"), ("🪁", "Uçurtma"), ("☕", "Kahve")]
-BADGE_MATS = [1, 10, 20, 28, 35]          # Bronz, Gümüş, Altın, Elmas, Gök Elması
+BADGE_MATS = [1, 10, 20, 28, 35]
+BADGE_MATS2 = [2, 13, 23, 30, 36, 38]          # Bronz, Gümüş, Altın, Elmas, Gök Elması
 
 CAT_TITLES = {"avatar": "Resim", "bg": "Arka Resim", "frame": "Çerçeve", "wstyle": "Yazı", "fx": "Etki",
               "title": "Ünvan", "badge": "Rozet"}
@@ -95,10 +101,22 @@ def build_shop_extra():
             n += 1
             rar = min(4, max(r, 2 if obj in ("Taç", "Ejder") and r < 2 else r))
             out["avatar"].append(_item("avatar", n, "%s %s" % (mn, obj), rar, "%s işlemeli %s simgesi" % (mn, obj.lower()), c1, c2, emo))
+    for oi, (emo, obj) in enumerate(AVATAR_OBJECTS):          # ikinci geçiş (eski kimlikler değişmesin diye sona eklenir)
+        for mi, (mn, c1, c2, r) in enumerate(M):
+            if (mi + oi) % 4 != 2:
+                continue
+            n += 1
+            out["avatar"].append(_item("avatar", n, "%s %s" % (mn, obj), r, "%s işlemeli %s simgesi" % (mn, obj.lower()), c1, c2, emo))
     n = 0
     for si, st in enumerate(FRAME_STYLES):
         for mi, (mn, c1, c2, r) in enumerate(M):
             if (mi + si) % 4:
+                continue
+            n += 1
+            out["frame"].append(_item("frame", n, "%s %s" % (mn, st), r, "%s ışıltılı kenarlık" % mn, c1, c2, "🖼️"))
+    for si, st in enumerate(FRAME_STYLES):
+        for mi, (mn, c1, c2, r) in enumerate(M):
+            if (mi + si) % 4 != 2:
                 continue
             n += 1
             out["frame"].append(_item("frame", n, "%s %s" % (mn, st), r, "%s ışıltılı kenarlık" % mn, c1, c2, "🖼️"))
@@ -108,30 +126,39 @@ def build_shop_extra():
             mn, c1, c2, r = M[pi]
             n += 1
             out["bg"].append(_item("bg", n, "%s %s" % (mn, th), max(1, r), "%s tonlarında %s manzarası" % (mn.lower(), th), _shade(c1, 0.22 + (ti % 5) * 0.03), _shade(c2, 0.38), "🌄"))
-    n = 0
-    for mi, (mn, c1, c2, r) in enumerate(M):
-        for pre, extra in WSTYLES:
+    for ti, th in enumerate(BG_THEMES):
+        for pi in BG_PALETTE_IDX2:
+            mn, c1, c2, r = M[pi]
             n += 1
-            out["wstyle"].append(_item("wstyle", n, "%s%s Yazı" % (pre, mn), min(4, r + (1 if extra and r < 4 and pre == "Parıltılı " else 0)),
-                                       "%s renkli kelime yazısı" % mn, c1, c2, "🔤", **extra))
+            out["bg"].append(_item("bg", n, "%s %s" % (mn, th), max(1, r), "%s tonlarında %s manzarası" % (mn.lower(), th), _shade(c1, 0.22 + (ti % 5) * 0.03), _shade(c2, 0.38), "🌄"))
     n = 0
-    for ki, (emo, kn) in enumerate(FX_KINDS):
-        for ai, (an, r) in enumerate(FX_ADJ):
-            n += 1
-            mn, c1, c2, _ = M[[0, 10, 20, 28, 34, 38][ai] if ai < 6 else 20]
-            out["fx"].append(_item("fx", n, "%s %s Yağmuru" % (an, kn), r, "Doğru bilince %s yağar" % kn.lower(), c1, c2, emo))
+    for styles in (WSTYLES, WSTYLES2):                      # ikinci küme sona eklenir (eski kimlikler değişmesin)
+        for mi, (mn, c1, c2, r) in enumerate(M):
+            for pre, extra in styles:
+                n += 1
+                out["wstyle"].append(_item("wstyle", n, "%s%s Yazı" % (pre, mn), min(4, r + (1 if extra and r < 4 and pre in ("Parıltılı ", "Gölgeli ") else 0)),
+                                           "%s renkli kelime yazısı" % mn, c1, c2, "🔤", **extra))
     n = 0
-    for bi, base in enumerate(TITLE_BASES):
-        for pre, r in TITLE_PREFIX:
-            n += 1
-            c1, c2 = M[[0, 20, 28, 31, 24, 36][[p for p, _ in TITLE_PREFIX].index(pre)]][1:3]
-            out["title"].append(_item("title", n, pre + base, r, "Adının yanında görünen unvan", c1, c2, "🎖️"))
+    for adjs, mats in ((FX_ADJ, [0, 10, 20, 28, 34, 38]), (FX_ADJ2, [20, 10, 28, 36, 15, 23])):
+        for ki, (emo, kn) in enumerate(FX_KINDS):
+            for ai, (an, r) in enumerate(adjs):
+                n += 1
+                mn, c1, c2, _ = M[mats[ai]]
+                out["fx"].append(_item("fx", n, "%s %s Yağmuru" % (an, kn), r, "Doğru bilince %s yağar" % kn.lower(), c1, c2, emo))
     n = 0
-    for si, (emo, sn) in enumerate(BADGE_SYMBOLS):
-        for mi in BADGE_MATS:
-            mn, c1, c2, r = M[mi]
-            n += 1
-            out["badge"].append(_item("badge", n, "%s %s Rozeti" % (mn, sn), r, "%s kaplamalı %s rozeti" % (mn.lower(), sn.lower()), c1, c2, emo))
+    for prefixes, mats in ((TITLE_PREFIX, [0, 20, 28, 31, 24, 36]), (TITLE_PREFIX2, [10, 21, 22, 35, 24, 23])):
+        for bi, base in enumerate(TITLE_BASES):
+            for pi, (pre, r) in enumerate(prefixes):
+                n += 1
+                c1, c2 = M[mats[pi]][1:3]
+                out["title"].append(_item("title", n, pre + base, r, "Adının yanında görünen unvan", c1, c2, "🎖️"))
+    n = 0
+    for mats in (BADGE_MATS, BADGE_MATS2):
+        for si, (emo, sn) in enumerate(BADGE_SYMBOLS):
+            for mi in mats:
+                mn, c1, c2, r = M[mi]
+                n += 1
+                out["badge"].append(_item("badge", n, "%s %s Rozeti" % (mn, sn), r, "%s kaplamalı %s rozeti" % (mn.lower(), sn.lower()), c1, c2, emo))
     return out
 
 
@@ -148,7 +175,8 @@ SEASON_THEMES = {
 PASS_SLOTS = [("avatar", "av", "Muhafızı", 3, "premium"), ("frame", "fr", "Çerçevesi", 3, "premium"),
               ("bg", "bg", "Manzarası", 3, "premium"), ("wstyle", "ws", "Yazısı", 2, "premium"),
               ("fx", "fx", "Gösterisi", 3, "premium"), ("title", "un", "Ustası", 4, "premium"),
-              ("badge", "rz", "Rozeti", 2, "premium"), ("badge", "rf", "Hatıra Rozeti", 1, "free"),
+              ("badge", "rz", "Rozeti", 2, "premium"), ("avatar", "a2", "Nöbetçisi", 3, "premium"), ("frame", "f2", "Halesi", 3, "premium"),
+              ("badge", "r2", "Zafer Rozeti", 3, "premium"), ("badge", "rf", "Hatıra Rozeti", 1, "free"),
               ("wstyle", "wf", "Hatıra Yazısı", 1, "free")]
 
 

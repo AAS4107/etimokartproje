@@ -72,7 +72,7 @@ Toplam puana yalnızca oyun BİTİNCE `max(0, oyun_puanı)` eklenir; 24 saatte e
 * `user.look` kuşanılan ürünlerin özeti, `user.claimable` alınmayı bekleyen ödül sayısıdır.
 
 ## Beta Pass, başarımlar, seriler, aylık birincilik
-Sezon = takvim ayı (Türkiye saati). Her ay Beta Pass sıfırlanır (kazanılan ürünler kalır). 50 kademe, kademe başına 100 jeton; ücretsiz yol + "Artı" yol (800 altın). Her ayın kendine özel ürünleri vardır.
+Sezon = takvim ayı (Türkiye saati). Her ay Beta Pass sıfırlanır (kazanılan ürünler kalır). 50 kademe, kademe başına 100 jeton; ücretsiz yol + "Artı" yol (500 altın). Her ayın kendine özel ürünleri vardır.
 Jeton: doğru kelime +2 (oyun başına en çok 100) · en az 5 doğrulu oyun +10 · kapışma galibiyeti +30 / beraberlik +15 / yenilgi +10 · günlük giriş ödülü +25 · günlük sınır 500 (giriş ödülü hariç).
 * `GET /api/pass` → `{season,title,ends_in,jeton,tier,premium,premium_cost,rewards:[{tier,reached,free:{gold,jeton,item,claimed},premium:{…}}]}`
 * `POST /api/pass/premium` (402 `no_gold`, 409 `already_premium`) · `POST /api/pass/claim {track:"free"|"premium",tier}` (403 `tier_locked` / `need_premium`, 409 `already_claimed`) · `POST /api/pass/claim_all`

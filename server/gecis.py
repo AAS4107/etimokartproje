@@ -3,7 +3,7 @@ import katalog
 
 TIERS = 50                 # Beta Pass kademe sayısı
 JETON_PER_TIER = 100       # her kademe için gereken jeton
-PREMIUM_COST = 800         # Beta Pass Artı (ödüllü yol) altın bedeli
+PREMIUM_COST = 500         # Beta Pass Artı (ödüllü yol) altın bedeli
 DAILY_JETON_CAP = 500      # günlük kazanılabilecek en çok jeton (bot/kasma sınırı)
 MONTHLY_WINNER_GOLD = 1000
 MONTH_NAMES = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -33,10 +33,10 @@ def tier_rewards(month, tier):
         free["item"] = "px%02d_rf" % month
     if tier == 35:
         free["item"] = "px%02d_wf" % month
-    prem_items = {5: "rz", 10: "ws", 15: "fr", 20: "fx", 30: "bg", 40: "un", 50: "av"}
-    prem = {"gold": 20}
+    prem_items = {5: "rz", 10: "ws", 15: "fr", 20: "fx", 25: "a2", 30: "bg", 35: "f2", 40: "un", 45: "r2", 50: "av"}
+    prem = {"gold": 40}
     if tier in prem_items:
-        prem = {"gold": 50, "item": "px%02d_%s" % (month, prem_items[tier])}
+        prem = {"gold": 100, "item": "px%02d_%s" % (month, prem_items[tier])}
     return {"free": free, "premium": prem}
 
 

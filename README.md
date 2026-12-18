@@ -27,7 +27,7 @@ Sunucu kurulunca `http://alanadin.com/indir/Etimokart_Windows_Araclari.zip` indi
 
 ## Beta Pass, başarımlar, seriler ve mağaza
 * **🎫 Beta Pass** (üst menü): her ay yenilenen 50 kademeli ödül yolu (ücretsiz + Artı), **🏆 Başarımlar** (56 başarım), **🔥 Seriler** (günlük giriş ödülü, 7/14/30/60/100 gün bonusları, doğru ve galibiyet serileri) ve **🥇 Aylık Birinci**: her ay en çok puan toplayana 1000 altın + rozet otomatik verilir. Hesabınla siteye girip ödülleri alırsın.
-* **🛍️ Mağaza**: 1200'den fazla satılık kozmetik (Resim, Arka Resim, Çerçeve, Yazı, Etki, Ünvan, Rozet), nadirlik: Yaygın → Mitik; arama, süzgeç ve sayfalama var. Kozmetikler profilde, sıralama tablosunda ve oyunda görünür.
+* **🛍️ Mağaza**: 2400'den fazla satılık kozmetik (Resim, Arka Resim, Çerçeve, Yazı, Etki, Ünvan, Rozet), nadirlik: Yaygın → Mitik; arama, süzgeç ve sayfalama var. Kozmetikler profilde, sıralama tablosunda ve oyunda görünür.
 * Kataloğu değiştirmek: `server/katalog.py` (ürün üretimi), `server/gecis.py` (Pass ödülleri, başarımlar, seri ödülleri). Testler: `cd server/tests && PYTHONPATH=.. python3 test_server.py`.
 
 ## DNS (A / AAAA kaydı)
