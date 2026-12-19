@@ -21,13 +21,14 @@ Sunucu kurulunca `http://alanadin.com/indir/Etimokart_Windows_Araclari.zip` indi
 * Sitedeki **⬇️ İndir** sayfası, sunucunun indirme klasöründeki dosyaları listeler (`/var/lib/etimokart/indir/`). `Etimokart-1.0-Android.apk` en üstte öne çıkar.
   Dosyaları (APK, AAB, EXE, DMG, DEB, RPM...) `install.sh`'ın yanındaki `indir/` klasörüne koyup (klasör boş gelir) `sudo bash install.sh` çalıştırabilir ya da doğrudan o klasöre kopyalayabilirsin (yeniden başlatma gerekmez).
 * `Etimokart-1.0-Android.aab` herkese açık listede **görünmez ve indirilemez**; yalnızca Yönetici modunda (Dosyalar sekmesi) indirilir.
-* **🛠️ Yönetici modu**: sitenin en altındaki bağlantı. Şifre `Etimokart-Admin-2026` (değiştirmek için `/etc/etimokart.env` içinde `ETIMOKART_ADMIN_PASSWORD=...` yaz, `sudo systemctl restart etimokart`).
+* **Yönetici modu**: sitenin en altındaki bağlantı. Şifre `Etimokart-Admin-2026` (değiştirmek için `/etc/etimokart.env` içinde `ETIMOKART_ADMIN_PASSWORD=...` yaz, `sudo systemctl restart etimokart`).
   Dosyalar sekmesi: 16 dosya yuvası (APK, AAB, Windows, macOS, Linux, Chromebook, Raspberry Pi) için **Yükle / Değiştir**. Önce sorar (dosya var mı, boyutu/tarihi), onaylarsan aynı adlı dosyanın yerini alır; ya da listeden hangi dosya olduğunu seçip yüklersin.
   Oyuncular: altın/puan ver-kır, eşya ver-al, şifre sıfırla, engelle, sil · Sunucu logları (olaylar, yönetici işlemleri, hatalar, HTTP erişimi) · Dosyalar.
 
-## Beta Pass, başarımlar, seriler ve mağaza
-* **🎫 Beta Pass** (üst menü): her ay yenilenen 50 kademeli ödül yolu (ücretsiz + Artı), **🏆 Başarımlar** (56 başarım), **🔥 Seriler** (günlük giriş ödülü, 7/14/30/60/100 gün bonusları, doğru ve galibiyet serileri) ve **🥇 Aylık Birinci**: her ay en çok puan toplayana 1000 altın + rozet otomatik verilir. Hesabınla siteye girip ödülleri alırsın.
-* **🛍️ Mağaza**: 2400'den fazla satılık kozmetik (Resim, Arka Resim, Çerçeve, Yazı, Etki, Ünvan, Rozet), nadirlik: Yaygın → Mitik; arama, süzgeç ve sayfalama var. Kozmetikler profilde, sıralama tablosunda ve oyunda görünür.
+## Etimoyol, başarımlar, seriler ve mağaza
+* **Etimoyol** (üst menü): her ay yenilenen 50 kademeli ödül yolu (ücretsiz + Artı), **Başarımlar** (56 başarım), **Seriler** (günlük giriş ödülü, 7/14/30/60/100 gün bonusları, doğru ve galibiyet serileri) ve **Aylık Birinci**: her ay en çok puan toplayana 1000 altın + rozet otomatik verilir. Hesabınla siteye girip ödülleri alırsın.
+* **Etimozeka** (üst menü): yalnızca etimoloji ve site kullanımı sorularını yanıtlayan yardımcı. Kurulum, yaklaşık 1 GB RAM ile çalışan küçük bir yerel model (Ollama, qwen2.5:0.5b) yükler; kurmamak için `sudo ETIMOZEKA=hayir bash install.sh`, sonradan kurmak için `sudo bash install.sh etimozeka`.
+* **Mağaza**: 2400'den fazla satılık kozmetik (Resim, Arka Resim, Çerçeve, Yazı, Etki, Ünvan, Rozet), nadirlik: Yaygın → Mitik; arama, süzgeç ve sayfalama var. Kozmetikler profilde, sıralama tablosunda ve oyunda görünür.
 * Kataloğu değiştirmek: `server/katalog.py` (ürün üretimi), `server/gecis.py` (Pass ödülleri, başarımlar, seri ödülleri). Testler: `cd server/tests && PYTHONPATH=.. python3 test_server.py`.
 
 ## DNS (A / AAAA kaydı)

@@ -6,7 +6,7 @@
     <title>ETİMOKART - Türkçe Etimoloji Oyunu</title>
     <meta name="description" content="Etimokart: Türkçe kelimelerin kökenlerini keşfettiren etimoloji oyunu. Tarayıcıda oyna, arkadaşlarınla kapış, sıralama tablosunda yarış.">
     <meta name="theme-color" content="#0284c7">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📜%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
@@ -148,7 +148,7 @@
             <!-- Logo -->
             <div class="flex items-center space-x-3 cursor-pointer group" onclick="showScreen('main-screen')">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
-                    📜
+                   
                 </div>
                 <div>
                     <span class="font-extrabold text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:to-indigo-400 block leading-none">
@@ -161,29 +161,32 @@
             <!-- Sağ Menü Butonları -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <button onclick="showScreen('main-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    🎮 Oyun
+                    Oyun
                 </button>
                 <button onclick="showScreen('howto-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    ❓ Nasıl Oynanır
+                    Nasıl Oynanır
                 </button>
                 <button onclick="showScreen('leaderboard-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    🏆 Sıralama Tablosu
+                    Sıralama Tablosu
                 </button>
                 <button onclick="goScreen('friends-screen')" class="relative px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    👥 Arkadaşlar<span id="fr-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] leading-[1.1rem] text-center"></span>
+                    Arkadaşlar<span id="fr-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] leading-[1.1rem] text-center"></span>
                 </button>
                 <button onclick="goScreen('shop-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    🛍️ Mağaza
+                    Mağaza
                 </button>
                 <button onclick="goScreen('pass-screen')" class="relative px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    🎫 Beta Pass<span id="pass-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] leading-[1.1rem] text-center"></span>
+                    Etimoyol<span id="pass-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] leading-[1.1rem] text-center"></span>
+                </button>
+                <button onclick="goScreen('zeka-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+                    Etimozeka
                 </button>
                 <button onclick="showScreen('download-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-                    ⬇️ İndir
+                    İndir
                 </button>
-                <button id="acct-btn" onclick="onAcct()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition max-w-[10rem] truncate">🔑 Giriş</button>
+                <button id="acct-btn" onclick="onAcct()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition max-w-[10rem] truncate">Giriş</button>
                 <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-semibold transition-all flex items-center gap-1.5 border border-slate-300/50 dark:border-slate-700" title="Görünümü Değiştir">
-                    <span id="theme-icon">☀️</span>
+                    <span id="theme-icon"></span>
                     <span id="theme-text" class="hidden sm:inline">Açık Görünüm</span>
                 </button>
             </div>
@@ -226,20 +229,20 @@
 
                 <div class="flex flex-wrap justify-center gap-2">
                     <button onclick="showScreen('howto-screen')" class="py-2.5 px-6 rounded-xl text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-semibold text-sm transition-all flex items-center gap-1.5">
-                        <span>❓</span> Nasıl Oynanır
+                        <span></span> Nasıl Oynanır
                     </button>
                     <button onclick="showScreen('leaderboard-screen')" class="py-2.5 px-6 rounded-xl text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-semibold text-sm transition-all flex items-center gap-1.5">
-                        <span>🏆</span> Sıralama Tablosu
+                        <span></span> Sıralama Tablosu
                     </button>
                     <button onclick="showScreen('references-screen')" class="py-2.5 px-6 rounded-xl text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-semibold text-sm transition-all flex items-center gap-1.5">
-                        <span>📚</span> Akademik Kaynakça
+                        <span></span> Akademik Kaynakça
                     </button>
                 </div>
 
                 <div class="ozellikler">
-                    <div class="ozellik"><div class="e">🧠</div><b>Kökeni Tahmin Et</b><small>Eski Türkçe biçimlerden günümüzdeki kelimeyi bul.</small></div>
-                    <div class="ozellik"><div class="e">⚔️</div><b>Arkadaşınla Kapış</b><small>Canlı düelloda 10 turda kim daha hızlı?</small></div>
-                    <div class="ozellik"><div class="e">🏆</div><b>Sıralamada Yüksel</b><small>Puan topla, ünvan kazan, altınla mağazadan al.</small></div>
+                    <div class="ozellik"><div class="e"></div><b>Kökeni Tahmin Et</b><small>Eski Türkçe biçimlerden günümüzdeki kelimeyi bul.</small></div>
+                    <div class="ozellik"><div class="e"></div><b>Arkadaşınla Kapış</b><small>Canlı düelloda 10 turda kim daha hızlı?</small></div>
+                    <div class="ozellik"><div class="e"></div><b>Sıralamada Yüksel</b><small>Puan topla, ünvan kazan, altınla mağazadan al.</small></div>
                 </div>
             </div>
 
@@ -259,15 +262,15 @@
 
                 <div class="flex flex-col gap-3.5 w-full max-w-sm my-auto">
                     <button onclick="askLivesOption('kolay')" class="py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-600/25 hover:-translate-y-0.5 transition flex items-center justify-between">
-                        <span>🌱 Kolay</span>
+                        <span>Kolay</span>
                         <span class="text-xs bg-emerald-700/80 px-2.5 py-1 rounded-lg">Temel Kelimeler</span>
                     </button>
                     <button onclick="askLivesOption('orta')" class="py-4 px-6 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-lg shadow-lg shadow-amber-600/25 hover:-translate-y-0.5 transition flex items-center justify-between">
-                        <span>⚡ Orta</span>
+                        <span>Orta</span>
                         <span class="text-xs bg-amber-700/80 px-2.5 py-1 rounded-lg">Ses Değişimleri</span>
                     </button>
                     <button onclick="askLivesOption('zor')" class="py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-lg shadow-lg shadow-rose-600/25 hover:-translate-y-0.5 transition flex items-center justify-between">
-                        <span>🔥 Zor</span>
+                        <span>Zor</span>
                         <span class="text-xs bg-rose-700/80 px-2.5 py-1 rounded-lg">Arkaik Kökler</span>
                     </button>
                 </div>
@@ -276,7 +279,7 @@
             <!-- 4. EKRAN: CAN SEÇİMİ -->
             <div id="lives-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 text-center flex-col items-center justify-center min-h-[460px]">
                 <div class="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-3xl mb-4">
-                    ❤️
+                   
                 </div>
                 <h3 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 mb-2">Canlar Aktif Olsun mu?</h3>
                 <p id="lives-subtitle" class="text-slate-500 dark:text-slate-400 text-sm mb-8 font-medium">
@@ -305,7 +308,7 @@
                         <span>Kalan: <strong id="game-remaining-count">0</strong></span>
                     </div>
                     <div class="px-3.5 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-bold text-xs md:text-sm">
-                        <span id="game-lives-display">❤️ Can: 10</span>
+                        <span id="game-lives-display">Can: 10</span>
                     </div>
                 </div>
 
@@ -318,7 +321,7 @@
                         Kelimenin evrim sürecini incele ve günümüzdeki halini tahmin et:
                     </p>
                     <div id="game-evolution-display" class="text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-500 dark:from-sky-400 dark:to-indigo-300 tracking-wide bg-slate-50 dark:bg-slate-950/70 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
-                        alma ➔ ?
+                        alma ?
                     </div>
                 </div>
 
@@ -334,10 +337,10 @@
 
                     <div class="flex flex-wrap justify-center gap-3 pt-2">
                         <button id="hint-btn" onclick="useHint()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs md:text-sm shadow-md transition flex items-center gap-1.5">
-                            💡 İpucu Al (Ara Adımları Göster)
+                            İpucu Al (Ara Adımları Göster)
                         </button>
                         <button onclick="confirmShowAnswer()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs md:text-sm transition flex items-center gap-1.5">
-                            ❓ Cevabı Göster
+                            Cevabı Göster
                         </button>
                     </div>
                 </div>
@@ -364,7 +367,7 @@
             <!-- ÖZET -->
             <div id="summary-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col items-center text-center min-h-[460px]">
                 <div class="my-auto w-full max-w-sm">
-                    <div class="text-5xl mb-2">🏁</div>
+                    <div class="text-5xl mb-2"></div>
                     <h2 class="text-2xl font-extrabold mb-1">Oyun Bitti</h2>
                     <p id="sum-reason" class="text-sm text-slate-500 dark:text-slate-400 mb-4"></p>
                     <div id="sum-grid" class="grid grid-cols-2 gap-2 mb-4 text-sm"></div>
@@ -378,7 +381,7 @@
 
             <!-- PROFİL -->
             <div id="profile-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
-                <h2 class="text-2xl font-extrabold mb-4">👤 Hesabım</h2>
+                <h2 class="text-2xl font-extrabold mb-4">Hesabım</h2>
                 <div id="prof-body" class="space-y-2 text-sm mb-6"></div>
                 <div class="flex flex-wrap gap-3 mb-6">
                     <button onclick="doLogout()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">Çıkış Yap</button>
@@ -394,7 +397,7 @@
 
             <!-- İNDİR -->
             <div id="download-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
-                <h2 class="text-2xl font-extrabold mb-1">⬇️ İndir</h2>
+                <h2 class="text-2xl font-extrabold mb-1">İndir</h2>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Etimokart'ı telefonuna veya bilgisayarına kur.</p>
                 <div id="dl-android" class="mb-4"></div>
                 <div id="dl-list" class="space-y-2"></div>
@@ -404,7 +407,7 @@
             <!-- YÖNETİCİ MODU: GİRİŞ -->
             <div id="admin-login-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col items-center justify-center min-h-[460px]">
                 <form onsubmit="admLogin(event)" class="w-full max-w-sm text-center">
-                    <div class="text-5xl mb-2">🛠️</div>
+                    <div class="text-5xl mb-2"></div>
                     <h2 class="text-2xl font-extrabold mb-1">Yönetici modu</h2>
                     <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Devam etmek için yönetici şifresini gir.</p>
                     <input id="adm-pass" type="password" placeholder="Yönetici şifresi" autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold mb-3">
@@ -416,14 +419,14 @@
             <!-- YÖNETİCİ MODU -->
             <div id="admin-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-4 gap-2">
-                    <h2 class="text-2xl font-extrabold">🛠️ Yönetici modu</h2>
+                    <h2 class="text-2xl font-extrabold">Yönetici modu</h2>
                     <button onclick="admLogout()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">Yönetici modundan çık</button>
                 </div>
                 <div id="adm-stats" class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 text-sm"></div>
                 <div class="flex gap-2 mb-3 text-sm font-bold">
-                    <button id="adm-tab-players" onclick="admTab('players')" class="px-4 py-2 rounded-xl">👥 Oyuncular</button>
-                    <button id="adm-tab-logs" onclick="admTab('logs')" class="px-4 py-2 rounded-xl">📋 Sunucu logları</button>
-                    <button id="adm-tab-files" onclick="admTab('files')" class="px-4 py-2 rounded-xl">📦 Dosyalar</button>
+                    <button id="adm-tab-players" onclick="admTab('players')" class="px-4 py-2 rounded-xl">Oyuncular</button>
+                    <button id="adm-tab-logs" onclick="admTab('logs')" class="px-4 py-2 rounded-xl">Sunucu logları</button>
+                    <button id="adm-tab-files" onclick="admTab('files')" class="px-4 py-2 rounded-xl">Dosyalar</button>
                 </div>
                 <p id="adm-msg" class="text-xs font-semibold min-h-[1rem] mb-2"></p>
 
@@ -459,7 +462,7 @@
 
             <!-- ARKADAŞLAR -->
             <div id="friends-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
-                <h2 class="text-2xl font-extrabold mb-4">👥 Arkadaşlar & Kapışma</h2>
+                <h2 class="text-2xl font-extrabold mb-4">Arkadaşlar & Kapışma</h2>
                 <form onsubmit="addFriend(event)" class="flex gap-2 mb-4">
                     <input id="fr-name" type="text" maxlength="20" placeholder="Kullanıcı adı ekle" autocomplete="off" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
                     <button class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">Ekle</button>
@@ -495,7 +498,7 @@
             <!-- MAĞAZA -->
             <div id="shop-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-2xl font-extrabold">🛍️ Mağaza</h2>
+                    <h2 class="text-2xl font-extrabold">Mağaza</h2>
                     <div id="shop-gold" class="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-bold text-sm"></div>
                 </div>
                 <p id="shop-msg" class="text-xs font-semibold text-slate-500 dark:text-slate-400 min-h-[1rem] mb-2"></p>
@@ -511,15 +514,28 @@
                 <div id="shop-pager" class="flex items-center justify-center gap-3 mt-4 text-sm font-bold"></div>
             </div>
 
-            <!-- BETA PASS -->
+            <!-- ETIMOYOL -->
             <div id="pass-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-2xl font-extrabold">🎫 Beta Pass</h2>
+                    <h2 class="text-2xl font-extrabold">Etimoyol</h2>
                     <div id="pass-gold" class="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-bold text-sm"></div>
                 </div>
                 <div id="pass-tabs" class="flex flex-wrap gap-1.5 mb-3"></div>
                 <p id="pass-msg" class="text-xs font-semibold min-h-[1rem] mb-2"></p>
                 <div id="pass-body" class="space-y-3"></div>
+            </div>
+
+            <div id="zeka-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
+                <div class="flex justify-between items-center mb-1">
+                    <h2 class="text-2xl font-extrabold">Etimozeka</h2>
+                    <span id="zeka-state" class="text-xs font-semibold text-slate-500"></span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Yalnızca kelime kökenleri (etimoloji) ve bu sitenin kullanımı hakkında soru sorabilirsin.</p>
+                <div id="zeka-log" class="flex-1 space-y-2 overflow-y-auto max-h-[50vh] mb-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-sm"></div>
+                <form id="zeka-form" class="flex gap-2">
+                    <input id="zeka-q" maxlength="1000" autocomplete="off" placeholder="Örnek: \"kitap\" kelimesi nereden geliyor?" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                    <button id="zeka-send" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">Sor</button>
+                </form>
             </div>
 
             <!-- NASIL OYNANIR EKRANI -->
@@ -537,10 +553,10 @@
 
                 <div class="space-y-4">
                     <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
-                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-2">🎯 Amaç</h3>
+                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-2">Amaç</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                             Ekranda bir kelimenin eski hali görünür. Kelimenin evrimini düşün ve günümüzdeki halini yaz.
-                            Örneğin <span class="font-mono font-bold text-sky-600 dark:text-sky-400">oçag ➔ ?</span> gördüğünde cevap
+                            Örneğin <span class="font-mono font-bold text-sky-600 dark:text-sky-400">oçag ?</span> gördüğünde cevap
                             <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">ocak</span> olur.
                         </p>
                     </div>
@@ -557,34 +573,34 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/30 text-center">
-                            <div class="font-extrabold text-emerald-700 dark:text-emerald-300">🌱 Kolay</div>
+                            <div class="font-extrabold text-emerald-700 dark:text-emerald-300">Kolay</div>
                             <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">99 kelime</div>
                             <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1">10 Can</div>
                         </div>
                         <div class="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/30 text-center">
-                            <div class="font-extrabold text-amber-700 dark:text-amber-300">⚡ Orta</div>
+                            <div class="font-extrabold text-amber-700 dark:text-amber-300">Orta</div>
                             <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">107 kelime</div>
                             <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1">5 Can</div>
                         </div>
                         <div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-center">
-                            <div class="font-extrabold text-rose-700 dark:text-rose-300">🔥 Zor</div>
+                            <div class="font-extrabold text-rose-700 dark:text-rose-300">Zor</div>
                             <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">51 kelime</div>
                             <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-1">3 Can</div>
                         </div>
                     </div>
 
                     <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
-                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-3">🕹️ Hamleler</h3>
+                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-3">Hamleler</h3>
                         <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
                             <li><b class="text-emerald-600 dark:text-emerald-400">Doğru tahmin:</b> Sıradaki kelimeye geçersin.</li>
                             <li><b class="text-rose-600 dark:text-rose-400">Yanlış tahmin:</b> 1 can kaybedersin (Sınırsız modda kaybetmezsin).</li>
-                            <li><b class="text-amber-600 dark:text-amber-400">💡 İpucu Al:</b> Kelimenin ara basamaklarını gösterir ve 1 can götürür. Her kelimede bir kez, sadece ikiden fazla basamağı olan kelimelerde çıkar.</li>
-                            <li><b class="text-slate-800 dark:text-slate-100">❓ Cevabı Göster:</b> Cevabı gösterir, 1 can götürür ve sıradaki kelimeye geçer.</li>
+                            <li><b class="text-amber-600 dark:text-amber-400">İpucu Al:</b> Kelimenin ara basamaklarını gösterir ve 1 can götürür. Her kelimede bir kez, sadece ikiden fazla basamağı olan kelimelerde çıkar.</li>
+                            <li><b class="text-slate-800 dark:text-slate-100">Cevabı Göster:</b> Cevabı gösterir, 1 can götürür ve sıradaki kelimeye geçer.</li>
                         </ul>
                     </div>
 
                     <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
-                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-2">🏁 Oyunun bitişi</h3>
+                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-2">Oyunun bitişi</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                             Canların biterse oyun sona erer. Seviyedeki tüm kelimeleri tamamlarsan tebrik edilirsin.
                             Büyük/küçük harf fark etmez ama Türkçe karakterleri (ç, ğ, ı, ö, ş, ü) kullanmalısın.
@@ -592,7 +608,7 @@
                     </div>
 
                     <div class="rounded-2xl p-5 bg-gradient-to-br from-sky-500/10 to-indigo-500/10 border border-sky-500/30">
-                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-2">🏆 Puan ve sıralama (uygulamalarda)</h3>
+                        <h3 class="font-extrabold text-slate-800 dark:text-slate-100 mb-2">Puan ve sıralama (uygulamalarda)</h3>
                         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
                             Masaüstü ve Android uygulamasında oyun puanlanır, puanın <button onclick="showScreen('leaderboard-screen')" class="font-bold text-sky-600 dark:text-sky-400 underline">sıralama tablosuna</button> yansır.
                         </p>
@@ -631,7 +647,7 @@
                         <h2 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-500">Sıralama Tablosu</h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Web, Android ve masaüstü oyuncuları aynı sıralamada</p>
                     </div>
-                    <button onclick="loadLeaderboard(true)" title="Yenile" aria-label="Yenile" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">🔄</button>
+                    <button onclick="loadLeaderboard(true)" title="Yenile" aria-label="Yenile" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition"></button>
                 </div>
 
                 <input id="lb-search" type="search" placeholder="Oyuncu ara" aria-label="Oyuncu ara" autocomplete="off" class="w-full mb-3 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -667,18 +683,18 @@
 
                     <div class="space-y-3.5 max-w-md mx-auto my-6">
                         <a href="https://www.etimolojiturkce.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition text-sky-600 dark:text-sky-400 font-bold">
-                            <span>🔗 etimolojiturkce.com</span>
+                            <span>etimolojiturkce.com</span>
                             <span class="text-xs text-slate-400">↗</span>
                         </a>
                         <a href="https://www.nisanyansozluk.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition text-sky-600 dark:text-sky-400 font-bold">
-                            <span>🔗 nisanyansozluk.com</span>
+                            <span>nisanyansozluk.com</span>
                             <span class="text-xs text-slate-400">↗</span>
                         </a>
                     </div>
                 </div>
 
                 <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-center max-w-md mx-auto w-full">
-                    <p class="font-bold text-sm text-sky-700 dark:text-sky-300 mb-1">📘 mehmet_olmez_etimoloji_sozlukleri.pdf</p>
+                    <p class="font-bold text-sm text-sky-700 dark:text-sky-300 mb-1">mehmet_olmez_etimoloji_sozlukleri.pdf</p>
                     <p class="text-xs text-slate-600 dark:text-slate-400">Akademik referans kaynağı olarak temel alınmıştır.</p>
                 </div>
             </div>
@@ -693,7 +709,7 @@
                 <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-sky-500/20 dark:bg-sky-500/15 rounded-full blur-2xl"></div>
 
                 <div class="flex items-center gap-2 mb-3 text-sky-600 dark:text-sky-400 font-extrabold text-xs uppercase tracking-widest">
-                    <span>👑</span> Proje Ekibi
+                    <span></span> Proje Ekibi
                 </div>
 
                 <h3 class="text-xl font-extrabold mb-3.5 text-slate-900 dark:text-white">Yapanlar</h3>
@@ -716,7 +732,7 @@
 
             <!-- SIRALAMA TABLOSU ÖZETİ -->
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800">
-                <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2"><span>🏆</span> İlk 5</h3>
+                <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2"><span></span> İlk 5</h3>
                 <ol id="lb-top" class="space-y-2 text-sm"><li class="text-xs text-slate-500 dark:text-slate-400">Yükleniyor…</li></ol>
                 <button onclick="showScreen('leaderboard-screen')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition">Tüm tabloyu gör</button>
             </div>
@@ -725,7 +741,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-2">
-                        <span>💬</span> Öneri & Eleştiri
+                        <span></span> Öneri & Eleştiri
                     </h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
                         Görüşlerinizi bizimle paylaşın!
@@ -759,7 +775,7 @@
     <!-- FOOTER -->
     <footer class="w-full py-5 text-center text-xs text-slate-500 border-t border-slate-200/60 dark:border-slate-900 mt-8">
         Etimokart &copy; 2026 — Ali Arda Sütcüler & İbrahim Mert Sarı (5/A)
-        <div class="mt-2"><button onclick="openAdmin()" class="text-[11px] font-semibold text-slate-400 hover:text-amber-500 underline-offset-2 hover:underline">🛠️ Yönetici modu</button></div>
+        <div class="mt-2"><button onclick="openAdmin()" class="text-[11px] font-semibold text-slate-400 hover:text-amber-500 underline-offset-2 hover:underline">Yönetici modu</button></div>
     </footer>
 
     <!-- ÖZEL MESAJ KUTUSU MODALI -->
@@ -830,6 +846,32 @@
 
         // --- EKRAN YÖNETİMİ ---
         let friendsTimer = null;
+        async function loadZeka() {
+            const log = $('zeka-log');
+            if (!log.childElementCount) zekaAdd('bot', 'Merhaba, ben Etimozeka. Kelimelerin kökenini ve sitenin nasıl kullanıldığını sorabilirsin.');
+            try {
+                const d = await get('/api/etimozeka/durum');
+                $('zeka-state').textContent = d.enabled && d.model_ready ? 'Yapay zeka açık' : 'Yedek mod (hazır yanıtlar)';
+            } catch (e) { $('zeka-state').textContent = ''; }
+        }
+        function zekaAdd(who, text) {
+            const box = mk('div', who === 'me' ? 'ml-auto max-w-[85%] px-3 py-2 rounded-xl bg-sky-600 text-white whitespace-pre-wrap' : 'mr-auto max-w-[85%] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 whitespace-pre-wrap', text);
+            $('zeka-log').appendChild(box); box.scrollIntoView({ block: 'nearest' });
+            return box;
+        }
+        let zekaBusy = false;
+        $('zeka-form').addEventListener('submit', async ev => {
+            ev.preventDefault();
+            const q = $('zeka-q').value.trim();
+            if (!q || zekaBusy) return;
+            zekaBusy = true; $('zeka-send').disabled = true; $('zeka-q').value = '';
+            zekaAdd('me', q);
+            const wait = zekaAdd('bot', 'Düşünüyorum...');
+            try { const r = await post('/api/etimozeka', { message: q }); wait.textContent = r.reply || r.answer || r.text || ''; }
+            catch (e) { wait.textContent = e.message || 'Şu an yanıt veremiyorum.'; }
+            zekaBusy = false; $('zeka-send').disabled = false; $('zeka-q').focus();
+        });
+
         function showScreen(screenId) {
             document.querySelectorAll('.screen-view').forEach(s => { s.classList.add('hidden'); s.classList.remove('flex'); });
             const target = $(screenId);
@@ -840,6 +882,7 @@
             if (screenId === 'friends-screen') { loadFriends(); friendsTimer = setInterval(loadFriends, 4000); }
             if (screenId === 'shop-screen') loadShop();
             if (screenId === 'pass-screen') loadPassScreen();
+            if (screenId === 'zeka-screen') loadZeka();
             if (screenId === 'profile-screen') renderProfile();
             if (screenId === 'admin-screen') loadAdmin();
             if (screenId === 'download-screen') loadDownloads();
@@ -860,8 +903,8 @@
         function toggleTheme() {
             const html = document.documentElement;
             const icon = $('theme-icon'), text = $('theme-text');
-            if (html.classList.contains('dark')) { html.classList.remove('dark'); icon.textContent = '🌙'; text.textContent = 'Koyu Görünüm'; }
-            else { html.classList.add('dark'); icon.textContent = '☀️'; text.textContent = 'Açık Görünüm'; }
+            if (html.classList.contains('dark')) { html.classList.remove('dark'); icon.textContent = ''; text.textContent = 'Koyu Görünüm'; }
+            else { html.classList.add('dark'); icon.textContent = ''; text.textContent = 'Açık Görünüm'; }
             try { localStorage.setItem('etimokart-theme', html.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {}
         }
 
@@ -893,7 +936,7 @@
         }
         function updateAcct() {
             const b = $('acct-btn');
-            b.textContent = user ? ('👤 ' + user.username) : '🔑 Giriş';
+            b.textContent = user ? ('' + user.username) : 'Giriş';
             const p = user ? (Number(user.pending_friend_requests || 0) + Number(user.pending_duel_invites || 0)) : 0;
             $('fr-badge').textContent = p ? String(p) : '';
             $('fr-badge').classList.toggle('hidden', !p);
@@ -913,7 +956,7 @@
             if (!user) return;
             b.appendChild(lookCard(user.look, user.username));
             const rows = [['Kullanıcı', user.username], ['Ünvan', user.title], ['Sıralama', '#' + user.rank + ' / ' + user.total_players],
-                ['Toplam puan', num(user.total_score)], ['En iyi oyun', num(user.best_score)], ['Altın', num(user.gold) + ' 🪙'],
+                ['Toplam puan', num(user.total_score)], ['En iyi oyun', num(user.best_score)], ['Altın', num(user.gold) + ' altın'],
                 ['Kapışma', user.wins + ' G · ' + user.losses + ' M · ' + user.draws + ' B']];
             if (user.next_title) rows.push(['Sonraki ünvan', user.next_title.name + ' (' + num(user.next_title.need) + ' puan)']);
             rows.forEach(([k, v]) => {
@@ -926,7 +969,7 @@
         function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
         // Dosya adı, görünen ad, simge ve sıra sunucudan gelir (sunucuda DOSYA_YUVALARI); burada ad listesi tutulmaz.
         const dlLabel = f => f.label || f.name;
-        const dlIcon = f => f.icon || '📦';
+        const dlIcon = f => f.icon || '';
         async function loadDownloads() {
             const list = $('dl-list'), and = $('dl-android'); list.replaceChildren(); and.replaceChildren(); $('dl-msg').textContent = '';
             try {
@@ -1006,8 +1049,8 @@
                 us.users.forEach(u => {
                     const r = mk('div', 'rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center gap-2');
                     const info = mk('div', 'flex-1 text-sm');
-                    info.append(mk('strong', '', u.username + (u.banned ? '  ⛔ engelli' : '')), mk('div', 'text-xs text-slate-500 dark:text-slate-400',
-                        num(u.total_score) + ' puan · ' + num(u.gold) + ' 🪙 · ' + u.wins + ' G ' + u.losses + ' M ' + u.draws + ' B · son görülme: ' + (u.last_seen ? new Date(u.last_seen * 1000).toLocaleString('tr-TR') : '—')));
+                    info.append(mk('strong', '', u.username + (u.banned ? ' (engelli)' : '')), mk('div', 'text-xs text-slate-500 dark:text-slate-400',
+                        num(u.total_score) + ' puan · ' + num(u.gold) + ' altın · ' + u.wins + ' G ' + u.losses + ' M ' + u.draws + ' B · son görülme: ' + (u.last_seen ? new Date(u.last_seen * 1000).toLocaleString('tr-TR') : '—')));
                     r.append(info, smallBtn('Yönet', 'bg-sky-600 hover:bg-sky-500', () => admOpenPlayer(u.username)));
                     l.appendChild(r);
                 });
@@ -1033,37 +1076,37 @@
                 const card = mk('div', 'rounded-2xl border-2 border-amber-400/60 p-4 space-y-3');
                 const head = mk('div', 'flex justify-between items-start gap-2');
                 head.append(mk('div', '', ''), smallBtn('Kapat', 'bg-slate-500 hover:bg-slate-400', () => { admOpenUser = null; box.classList.add('hidden'); }));
-                head.firstChild.append(mk('div', 'text-lg font-extrabold', u.username + (u.banned ? '  ⛔ engelli' : '')),
-                    mk('div', 'text-xs text-slate-500 dark:text-slate-400', u.title + ' · ' + num(u.total_score) + ' puan (en iyi oyun ' + num(u.best_score) + ') · ' + num(u.gold) + ' 🪙 · ' + u.sessions + ' açık oturum · kayıt: ' + new Date(u.created * 1000).toLocaleDateString('tr-TR')));
+                head.firstChild.append(mk('div', 'text-lg font-extrabold', u.username + (u.banned ? ' (engelli)' : '')),
+                    mk('div', 'text-xs text-slate-500 dark:text-slate-400', u.title + ' · ' + num(u.total_score) + ' puan (en iyi oyun ' + num(u.best_score) + ') · ' + num(u.gold) + ' altın · ' + u.sessions + ' açık oturum · kayıt: ' + new Date(u.created * 1000).toLocaleDateString('tr-TR')));
                 card.appendChild(head);
                 const row1 = mk('div', 'flex flex-wrap gap-2');
                 row1.append(
-                    smallBtn('🪙 Altın ver/al', 'bg-amber-600 hover:bg-amber-500', () => admNum(u.username, 'eklenecek altın', '/api/admin/gold', 'amount', '100')),
-                    smallBtn('⭐ Puan ver/kır', 'bg-indigo-600 hover:bg-indigo-500', () => admNum(u.username, 'eklenecek puan', '/api/admin/score', 'amount', '-100')),
-                    smallBtn('🎯 Puanı ayarla', 'bg-indigo-500 hover:bg-indigo-400', () => admNum(u.username, 'yeni toplam puan', '/api/admin/score', 'set', String(u.total_score))),
-                    smallBtn('🎟️ Jeton ver', 'bg-sky-700 hover:bg-sky-600', () => admNum(u.username, 'eklenecek jeton', '/api/admin/pass', 'jeton', '100')),
-                    smallBtn('⭐ Artı yol aç/kapat', 'bg-amber-700 hover:bg-amber-600', () => admAct('/api/admin/pass', { username: u.username, premium: !u.premium_pass })),
-                    smallBtn('🔑 Şifre', 'bg-sky-600 hover:bg-sky-500', () => { const v = prompt(u.username + ' için yeni şifre (en az 6 karakter):'); if (v) admAct('/api/admin/reset_password', { username: u.username, new_password: v }); }),
-                    smallBtn(u.banned ? '✅ Engeli kaldır' : '⛔ Engelle', u.banned ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500', () => admAct('/api/admin/ban', { username: u.username, banned: !u.banned })),
-                    smallBtn('🗑️ Sil', 'bg-rose-700 hover:bg-rose-600', () => openConfirmModal('Oyuncuyu sil', u.username + ' kalıcı olarak silinsin mi?', () => { admOpenUser = null; box.classList.add('hidden'); admAct('/api/admin/delete_user', { username: u.username }); })));
+                    smallBtn('Altın ver/al', 'bg-amber-600 hover:bg-amber-500', () => admNum(u.username, 'eklenecek altın', '/api/admin/gold', 'amount', '100')),
+                    smallBtn('Puan ver/kır', 'bg-indigo-600 hover:bg-indigo-500', () => admNum(u.username, 'eklenecek puan', '/api/admin/score', 'amount', '-100')),
+                    smallBtn('Puanı ayarla', 'bg-indigo-500 hover:bg-indigo-400', () => admNum(u.username, 'yeni toplam puan', '/api/admin/score', 'set', String(u.total_score))),
+                    smallBtn('Jeton ver', 'bg-sky-700 hover:bg-sky-600', () => admNum(u.username, 'eklenecek jeton', '/api/admin/pass', 'jeton', '100')),
+                    smallBtn('Artı yol aç/kapat', 'bg-amber-700 hover:bg-amber-600', () => admAct('/api/admin/pass', { username: u.username, premium: !u.premium_pass })),
+                    smallBtn('Şifre', 'bg-sky-600 hover:bg-sky-500', () => { const v = prompt(u.username + ' için yeni şifre (en az 6 karakter):'); if (v) admAct('/api/admin/reset_password', { username: u.username, new_password: v }); }),
+                    smallBtn(u.banned ? 'Engeli kaldır' : 'Engelle', u.banned ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500', () => admAct('/api/admin/ban', { username: u.username, banned: !u.banned })),
+                    smallBtn('Sil', 'bg-rose-700 hover:bg-rose-600', () => openConfirmModal('Oyuncuyu sil', u.username + ' kalıcı olarak silinsin mi?', () => { admOpenUser = null; box.classList.add('hidden'); admAct('/api/admin/delete_user', { username: u.username }); })));
                 card.appendChild(row1);
-                // eşyalar: sahip olunanlar (✕ ile al) + katalogdan ver
+                // eşyalar: sahip olunanlar (ile al) + katalogdan ver
                 const own = mk('div', 'space-y-1');
-                own.appendChild(mk('div', 'text-xs font-bold text-slate-500', 'Eşyalar (✕ ile geri al)'));
+                own.appendChild(mk('div', 'text-xs font-bold text-slate-500', 'Eşyalar (ile geri al)'));
                 const chips = mk('div', 'flex flex-wrap gap-1.5');
                 const nameOf = {}; const all = [];
-                Object.entries(cat).forEach(([k, c]) => c.items.forEach((it, i) => { nameOf[it.id] = it.name; all.push({ id: it.id, label: c.title + ' · ' + it.name + (it.price ? ' (' + it.price + ' 🪙)' : ' (ücretsiz)'), key: k, free: i === 0 }); }));
+                Object.entries(cat).forEach(([k, c]) => c.items.forEach((it, i) => { nameOf[it.id] = it.name; all.push({ id: it.id, label: c.title + ' · ' + it.name + (it.price ? ' (' + it.price + ' altın)' : ' (ücretsiz)'), key: k, free: i === 0 }); }));
                 Object.entries(u.owned).forEach(([k, ids]) => ids.forEach(id => {
                     const isFree = cat[k] && cat[k].items[0].id === id;
                     const chip = mk('span', 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold' + (u.active[k] === id ? ' ring-2 ring-emerald-400' : ''), nameOf[id] || id);
-                    if (!isFree) { const x = mk('button', 'text-rose-500 font-bold', '✕'); x.title = 'Geri al'; x.onclick = () => admAct('/api/admin/item', { username: u.username, item_id: id, action: 'take' }); chip.appendChild(x); }
+                    if (!isFree) { const x = mk('button', 'text-rose-500 font-bold', ''); x.title = 'Geri al'; x.onclick = () => admAct('/api/admin/item', { username: u.username, item_id: id, action: 'take' }); chip.appendChild(x); }
                     chips.appendChild(chip);
                 }));
                 own.appendChild(chips); card.appendChild(own);
                 const give = mk('div', 'flex gap-2');
                 const sel = mk('select', 'flex-1 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs');
                 all.filter(a => !a.free && !(u.owned[a.key] || []).includes(a.id)).forEach(a => { const o = mk('option', '', a.label); o.value = a.id; sel.appendChild(o); });
-                give.append(sel, smallBtn('🎁 Eşya ver', 'bg-emerald-600 hover:bg-emerald-500', () => { if (sel.value) admAct('/api/admin/item', { username: u.username, item_id: sel.value, action: 'give' }); }));
+                give.append(sel, smallBtn('Eşya ver', 'bg-emerald-600 hover:bg-emerald-500', () => { if (sel.value) admAct('/api/admin/item', { username: u.username, item_id: sel.value, action: 'give' }); }));
                 card.appendChild(give);
                 box.appendChild(card);
                 if (!quiet) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1097,7 +1140,7 @@
             let msg = info.exists
                 ? '«' + target + '» zaten var (' + fmtSize(info.size) + ', ' + fmtDate(info.mtime) + '). Seçtiğin «' + file.name + '» (' + fmtSize(file.size) + ') onun YERİNİ alacak; eski dosya silinir.'
                 : '«' + target + '» yeni dosya olarak eklenecek (' + fmtSize(file.size) + ').';
-            if (ext(file.name) !== ext(target)) msg += ' ⚠️ Uzantılar farklı (' + (ext(file.name) || 'yok') + ' → ' + ext(target) + ').';
+            if (ext(file.name) !== ext(target)) msg += ' Uzantılar farklı (' + (ext(file.name) || 'yok') + ' → ' + ext(target) + ').';
             if (info.label) msg += ' Yuva: ' + info.label + '.';
             openConfirmModal(info.exists ? 'Dosya değiştirilsin mi?' : 'Dosya yüklensin mi?', msg, () => {
                 const xhr = new XMLHttpRequest();
@@ -1107,7 +1150,7 @@
                 xhr.upload.onprogress = ev => { if (ev.lengthComputable) admMsg('Yükleniyor… %' + Math.round(ev.loaded * 100 / ev.total) + '  (' + fmtSize(ev.loaded) + ' / ' + fmtSize(ev.total) + ')'); };
                 xhr.onload = () => {
                     let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
-                    if (xhr.status === 200) { admMsg('✅ ' + (d.message || 'Yüklendi.')); loadAdminFiles(); loadAdminCount(); }
+                    if (xhr.status === 200) { admMsg('' + (d.message || 'Yüklendi.')); loadAdminFiles(); loadAdminCount(); }
                     else admMsg(d.error || ('Yükleme başarısız (HTTP ' + xhr.status + ').'), true);
                 };
                 xhr.onerror = () => admMsg('Yükleme sırasında bağlantı koptu.', true);
@@ -1134,14 +1177,14 @@
                 const sel = mk('select', 'flex-1 min-w-[12rem] px-2 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs'); sel.id = 'adm-up-slot';
                 const o0 = mk('option', '', 'Dosya adıyla (yeni dosya ya da aynı adlısının yerine)'); o0.value = ''; sel.appendChild(o0);
                 r.slots.forEach(sl => { const o = mk('option', '', 'Şunun yerine: ' + sl.label + ' — ' + sl.name + (sl.present ? '' : ' (yüklenmemiş)')); o.value = sl.name; sel.appendChild(o); });
-                up.append(sel, smallBtn('📤 Dosya seç ve yükle', 'bg-emerald-600 hover:bg-emerald-500', () => admPickFile(null)));
+                up.append(sel, smallBtn('Dosya seç ve yükle', 'bg-emerald-600 hover:bg-emerald-500', () => admPickFile(null)));
                 l.appendChild(up);
                 l.appendChild(mk('p', 'text-[11px] text-slate-500 dark:text-slate-400 mb-1', 'Yüklemeden önce sorulur; onaylamazsan hiçbir şey değişmez. En çok ' + fmtSize(r.max_upload) + '.'));
                 const known = new Set(r.slots.map(x => x.name));
                 const row = (icon, title, sub, present, name, adminOnly) => {
                     const d = mk('div', 'flex flex-wrap items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-sm' + (present ? '' : ' opacity-70'));
                     const info = mk('div', 'flex-1 min-w-[10rem]');
-                    info.append(mk('div', 'font-semibold', title + (adminOnly ? '  🔒 yalnızca yönetici' : '')), mk('div', 'text-[11px] text-slate-500 dark:text-slate-400 break-all', sub));
+                    info.append(mk('div', 'font-semibold', title + (adminOnly ? ' (yalnızca yönetici)' : '')), mk('div', 'text-[11px] text-slate-500 dark:text-slate-400 break-all', sub));
                     d.append(mk('span', 'text-xl', icon), info);
                     if (present) d.appendChild(smallBtn('İndir', 'bg-sky-600 hover:bg-sky-500', () => admDownload(name)));
                     d.appendChild(smallBtn(present ? 'Değiştir' : 'Yükle', 'bg-emerald-600 hover:bg-emerald-500', () => admPickFile(name)));
@@ -1188,9 +1231,9 @@
             if (!G || !G.word) return;
             $('game-level-tag').textContent = (G.level || '').toUpperCase();
             $('game-remaining-count').textContent = G.word.remaining;
-            $('game-lives-display').textContent = (G.livesOn ? '❤️ Can: ' + G.lives : '♾️ Sınırsız') + '  ·  ⭐ ' + G.score;
+            $('game-lives-display').textContent = (G.livesOn ? 'Can: ' + G.lives : 'Sınırsız') + '  ·  ' + G.score;
             $('game-word-id').textContent = 'No: #' + G.word.id;
-            $('game-evolution-display').textContent = G.word.shown.join(' ➔ ') + ' ➔ ?';
+            $('game-evolution-display').textContent = G.word.shown.join('') + ' ?';
             applyWordStyle($('game-evolution-display'));
             const hb = $('hint-btn');
             hb.disabled = !G.word.can_hint;
@@ -1223,7 +1266,7 @@
                 if (r.result === 'correct') {
                     inp.value = '';
                     if (r.finished) { endGame(r.summary); return; }
-                    flash('Doğru! +100' + (r.gold ? ' · +' + r.gold + ' 🪙' : ''), true); burst(); renderGame();
+                    flash('Doğru! +100' + (r.gold ? ' · +' + r.gold + ' altın' : ''), true); burst(); renderGame();
                 } else if (r.result === 'wrong') {
                     flash('Yanlış!' + (r.penalty ? ' −' + r.penalty + ' puan' : ''), false); renderGame();
                     inp.select();
@@ -1232,7 +1275,7 @@
                     openModal('Canların bitti', 'Doğru cevap: ' + r.answer, () => endGame(r.summary));
                 }
             } catch (e) {
-                if (e.code === 'too_fast') flash('Biraz yavaş! Önce kelimeyi oku 🙂', false);
+                if (e.code === 'too_fast') flash('Biraz yavaş! Önce kelimeyi oku', false);
                 else if (e.code !== 'unauthorized') openModal('Hata', e.message);
             } finally { busy = false; }
         }
@@ -1273,14 +1316,14 @@
             const reasons = { finished: 'Tüm kelimeleri bitirdin!', gameover: 'Canların bitti.', quit: 'Oyundan çıktın.', idle: 'Oyun uzun süre hareketsiz kaldığı için bitirildi.' };
             $('sum-reason').textContent = reasons[s.reason] || '';
             const g = $('sum-grid'); g.replaceChildren();
-            [['Puan', num(s.score)], ['Doğru', s.correct], ['Yanlış', s.wrong], ['Altın', '+' + num(s.gold) + ' 🪙'], ['Toplama eklenen', '+' + num(s.gain)], ['Toplam puan', num(s.total)]].forEach(([k, v]) => {
+            [['Puan', num(s.score)], ['Doğru', s.correct], ['Yanlış', s.wrong], ['Altın', '+' + num(s.gold) + ' altın'], ['Toplama eklenen', '+' + num(s.gain)], ['Toplam puan', num(s.total)]].forEach(([k, v]) => {
                 const d = mk('div', 'p-3 rounded-xl bg-slate-100 dark:bg-slate-800');
                 d.append(mk('div', 'text-xs text-slate-500 dark:text-slate-400', k), mk('div', 'text-lg font-extrabold', String(v === undefined ? 0 : v)));
                 g.appendChild(d);
             });
             const ex = [];
-            if (s.record) ex.push('🎉 Yeni en yüksek puanın!');
-            if (s.rank_up) ex.push('⬆️ Yeni ünvan: ' + s.rank_up);
+            if (s.record) ex.push('Yeni en yüksek puanın!');
+            if (s.rank_up) ex.push('Yeni ünvan: ' + s.rank_up);
             if (s.capped) ex.push('Günlük puan sınırına ulaştın.');
             if (s.note) ex.push(s.note);
             $('sum-extra').textContent = ex.join('  ');
@@ -1309,7 +1352,7 @@
         function entryRow(e, buttons) {
             const row = mk('div', 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800');
             const left = mk('div', 'min-w-0');
-            left.appendChild(mk('div', 'font-bold truncate', (e.online ? '🟢 ' : '⚪ ') + e.username));
+            left.appendChild(mk('div', 'font-bold truncate', (e.online ? '' : '') + e.username));
             left.appendChild(mk('div', 'text-xs text-slate-500 dark:text-slate-400', (e.title || '') + ' · ' + num(e.total_score) + ' puan'));
             const right = mk('div', 'flex gap-1.5 shrink-0');
             buttons.forEach(b => right.appendChild(b));
@@ -1322,13 +1365,13 @@
                 const [f, d] = await Promise.all([get('/api/friends'), get('/api/duels')]);
                 const body = $('fr-body'); body.replaceChildren();
                 if (d.active) {
-                    const s = section('⚔️ Devam eden kapışma');
+                    const s = section('Devam eden kapışma');
                     s.appendChild(smallBtn('Kapışmaya dön', 'bg-indigo-600 hover:bg-indigo-500', () => openDuel(d.active)));
                     body.appendChild(s);
                 }
                 const inv = d.incoming || [];
                 if (inv.length) {
-                    const s = section('⚔️ Kapışma davetleri'); const box = mk('div', 'space-y-2');
+                    const s = section('Kapışma davetleri'); const box = mk('div', 'space-y-2');
                     inv.forEach(i => {
                         const row = mk('div', 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20');
                         row.appendChild(mk('div', 'font-bold', i.from + ' · ' + i.level));
@@ -1345,15 +1388,15 @@
                 }
                 const incoming = f.incoming || [];
                 if (incoming.length) {
-                    const s = section('📩 Arkadaşlık istekleri'); const box = mk('div', 'space-y-2');
+                    const s = section('Arkadaşlık istekleri'); const box = mk('div', 'space-y-2');
                     incoming.forEach(e => box.appendChild(entryRow(e, [
                         smallBtn('Kabul', 'bg-emerald-600 hover:bg-emerald-500', () => friendAct('/api/friends/accept', e.username)),
                         smallBtn('Reddet', 'bg-slate-500 hover:bg-slate-400', () => friendAct('/api/friends/decline', e.username))])));
                     s.appendChild(box); body.appendChild(s);
                 }
-                const s2 = section('👥 Arkadaşlarım (' + (f.friends || []).length + ')'); const box2 = mk('div', 'space-y-2');
+                const s2 = section('Arkadaşlarım (' + (f.friends || []).length + ')'); const box2 = mk('div', 'space-y-2');
                 (f.friends || []).forEach(e => box2.appendChild(entryRow(e, [
-                    smallBtn('⚔️ Kapışma', 'bg-indigo-600 hover:bg-indigo-500', () => inviteDuel(e.username)),
+                    smallBtn('Kapışma', 'bg-indigo-600 hover:bg-indigo-500', () => inviteDuel(e.username)),
                     smallBtn('Sil', 'bg-rose-600 hover:bg-rose-500', () => openConfirmModal('Arkadaşı sil', e.username + ' arkadaşlıktan çıkarılsın mı?', () => friendAct('/api/friends/remove', e.username)))])));
                 if (!(f.friends || []).length) box2.appendChild(mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Henüz arkadaşın yok. Yukarıdan kullanıcı adı ekle.'));
                 s2.appendChild(box2); body.appendChild(s2);
@@ -1365,7 +1408,7 @@
                 }
                 const h = d.history || [];
                 if (h.length) {
-                    const s = section('📜 Son kapışmalar'); const names = { win: 'Galibiyet', lose: 'Yenilgi', draw: 'Beraberlik' };
+                    const s = section('Son kapışmalar'); const names = { win: 'Galibiyet', lose: 'Yenilgi', draw: 'Beraberlik' };
                     h.slice(0, 8).forEach(x => s.appendChild(mk('div', 'text-sm', x.opponent + ' · ' + x.my_score + '-' + x.opp_score + ' · ' + (names[x.result] || x.result))));
                     body.appendChild(s);
                 }
@@ -1390,7 +1433,7 @@
         }
         function renderDuel(v) {
             const f = $('duel-form'), info = $('duel-info'), w = $('duel-word'), timer = $('duel-timer'), bar = $('duel-bar-in');
-            $('duel-head').textContent = v.me + ' ' + v.my_score + ' – ' + v.opp_score + ' ' + v.opponent;
+            $('duel-head').textContent = v.me + '' + v.my_score + ' – ' + v.opp_score + '' + v.opponent;
             f.classList.add('hidden'); timer.textContent = ''; bar.style.width = '0%';
             const names = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
             const sub = (names[v.level] || v.level) + ' · Tur ' + Math.min(v.round || 0, v.total) + '/' + v.total;
@@ -1399,19 +1442,19 @@
             else if (v.phase === 'round') {
                 f.classList.remove('hidden');
                 info.textContent = sub + (v.locked_for > 0 ? ' · Kilitli: ' + v.locked_for.toFixed(1) + ' sn' : '');
-                w.textContent = (v.word ? v.word.shown.join(' ➔ ') : '') + ' ➔ ?';
+                w.textContent = (v.word ? v.word.shown.join('') : '') + ' ?';
                 timer.textContent = Math.max(0, v.time_left).toFixed(1);
                 bar.style.width = Math.max(0, Math.min(100, (v.time_left / 20) * 100)) + '%';
                 if (document.activeElement !== $('duel-input')) $('duel-input').focus();
             } else if (v.phase === 'between') {
                 const l = v.last || {};
                 info.textContent = sub;
-                w.textContent = (l.winner === 'me' ? '✅ Sen bildin: ' : l.winner === 'opp' ? '❌ Rakip bildi: ' : '⌛ Kimse bilemedi: ') + (l.answer || '');
+                w.textContent = (l.winner === 'me' ? 'Sen bildin: ' : l.winner === 'opp' ? 'Rakip bildi: ' : '⌛ Kimse bilemedi: ') + (l.answer || '');
                 timer.textContent = Math.max(0, v.next_in).toFixed(1);
             } else if (v.phase === 'finished') {
                 stopDuelPoll();
-                const t = { win: '🏆 Kazandın!', lose: 'Kaybettin', draw: '🤝 Berabere' };
-                info.textContent = v.my_score + ' – ' + v.opp_score + (v.gold ? '  ·  +' + v.gold + ' 🪙' : '');
+                const t = { win: 'Kazandın!', lose: 'Kaybettin', draw: 'Berabere' };
+                info.textContent = v.my_score + ' – ' + v.opp_score + (v.gold ? '  ·  +' + v.gold + ' altın' : '');
                 w.textContent = t[v.result] || 'Kapışma bitti';
                 refreshMe();
             } else {
@@ -1425,7 +1468,7 @@
             const inp = $('duel-input'), g = inp.value.trim();
             if (!g || duelId === null) return;
             inp.value = '';
-            try { const r = await post('/api/duel/guess', { duel_id: duelId, guess: g }); if (r.result === 'wrong') $('duel-info').textContent = '❌ Yanlış, kısa süre kilitlisin'; pollDuel(); }
+            try { const r = await post('/api/duel/guess', { duel_id: duelId, guess: g }); if (r.result === 'wrong') $('duel-info').textContent = 'Yanlış, kısa süre kilitlisin'; pollDuel(); }
             catch (e) { if (e.code !== 'unauthorized') $('duel-info').textContent = e.message; }
         }
         function leaveDuel() {
@@ -1441,7 +1484,7 @@
 
         // --- MAĞAZA ---
         function shopMsg(t, bad) { const e = $('shop-msg'); e.textContent = t || ''; e.className = 'text-xs font-semibold min-h-[1rem] mb-2 ' + (bad ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); }
-        const CAT_ICON = { avatar: '👤', bg: '🌄', frame: '🖼️', wstyle: '🔤', fx: '✨', title: '🎖️', badge: '🏅' };
+        const CAT_ICON = { avatar: '', bg: '', frame: '', wstyle: '', fx: '', title: '', badge: '' };
         const HEXRE = /^#[0-9a-fA-F]{6}$/;
         const RAINBOW = 'linear-gradient(135deg,#f43f5e,#f59e0b,#10b981,#0ea5e9,#8b5cf6)';
         function gradOf(it) {
@@ -1458,7 +1501,7 @@
                 const x = mk('span', 'font-extrabold', 'Aa'); x.style.color = '#fff'; x.style.textShadow = '0 1px 6px rgba(0,0,0,.55)';
                 if (it && it.italic) x.style.fontStyle = 'italic'; if (it && it.mono) x.style.fontFamily = 'monospace';
                 t.appendChild(x);
-            } else t.appendChild(mk('span', '', (it && it.icon) || CAT_ICON[cat] || '🎁'));
+            } else t.appendChild(mk('span', '', (it && it.icon) || CAT_ICON[cat] || ''));
             return t;
         }
         function styleName(el, w) {
@@ -1482,9 +1525,9 @@
             const t = mk('div', 'min-w-0');
             const n = mk('div', 'font-extrabold text-lg truncate', name || ''); styleName(n, L.wstyle);
             t.appendChild(n);
-            if (L.title && L.title.id !== 'un_free') t.appendChild(mk('div', 'text-xs font-bold text-amber-600 dark:text-amber-400', '🎖️ ' + L.title.name));
-            const extra = []; if (L.badge && L.badge.id !== 'rz_free') extra.push((L.badge.icon || '🏅') + ' ' + L.badge.name);
-            if (L.fx && L.fx.icon) extra.push(L.fx.icon + ' ' + L.fx.name);
+            if (L.title && L.title.id !== 'un_free') t.appendChild(mk('div', 'text-xs font-bold text-amber-600 dark:text-amber-400', '' + L.title.name));
+            const extra = []; if (L.badge && L.badge.id !== 'rz_free') extra.push((L.badge.icon || '') + '' + L.badge.name);
+            if (L.fx && L.fx.icon) extra.push(L.fx.icon + '' + L.fx.name);
             if (extra.length) t.appendChild(mk('div', 'text-xs text-slate-500 dark:text-slate-400 truncate', extra.join('  ·  ')));
             w.append(av, t);
             return w;
@@ -1532,11 +1575,11 @@
                 const qs = new URLSearchParams({ cat: shopS.cat, page: shopS.page, per: 24, q: $('shop-q').value.trim(), rarity: $('shop-rar').value, only: $('shop-only').value, sort: $('shop-sort').value });
                 const s = await get('/api/shop?' + qs.toString());
                 shopS.page = s.page;
-                $('shop-gold').textContent = '🪙 ' + num(s.gold);
+                $('shop-gold').textContent = 'Altın ' + num(s.gold);
                 const lk = $('shop-look'); lk.replaceChildren(lookCard(user.look, user.username));
                 const tabs = $('shop-tabs'); tabs.replaceChildren();
                 (s.tabs || []).forEach(t => {
-                    const b = mk('button', 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (t.key === s.cat ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), CAT_ICON[t.key] + ' ' + t.title + ' (' + num(t.count) + ')');
+                    const b = mk('button', 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (t.key === s.cat ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), CAT_ICON[t.key] + '' + t.title + ' (' + num(t.count) + ')');
                     b.onclick = () => { shopS.cat = t.key; shopS.page = 1; loadShop(); };
                     tabs.appendChild(b);
                 });
@@ -1550,10 +1593,10 @@
                     t.append(nm, mk('div', 'text-xs text-slate-500 dark:text-slate-400', it.desc || ''));
                     l.append(tile(it, s.cat), t);
                     let btn;
-                    if (it.active) btn = mk('span', 'text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0', '✓ Kullanımda');
+                    if (it.active) btn = mk('span', 'text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0', 'Kullanımda');
                     else if (it.owned) btn = smallBtn('Kullan', 'bg-sky-600 hover:bg-sky-500 shrink-0', () => shopAct('/api/shop/equip', it.id));
-                    else if (it.locked) btn = mk('span', 'text-xs font-bold text-slate-500 shrink-0', '🔒 ' + (it.src === 'pass' ? 'Beta Pass' : it.src === 'sezon' ? 'Aylık birinci' : 'Başarım'));
-                    else btn = smallBtn(num(it.price) + ' 🪙 Al', 'bg-amber-600 hover:bg-amber-500 shrink-0', () => shopAct('/api/shop/buy', it.id));
+                    else if (it.locked) btn = mk('span', 'text-xs font-bold text-slate-500 shrink-0', '' + (it.src === 'pass' ? 'Etimoyol' : it.src === 'sezon' ? 'Aylık birinci' : 'Başarım'));
+                    else btn = smallBtn(num(it.price) + ' altın Al', 'bg-amber-600 hover:bg-amber-500 shrink-0', () => shopAct('/api/shop/buy', it.id));
                     c.append(l, btn); grid.appendChild(c);
                 });
                 if (!grid.children.length) grid.appendChild(mk('p', 'text-sm text-slate-500 col-span-full', 'Bu süzgeçle ürün bulunamadı.'));
@@ -1566,14 +1609,14 @@
             } catch (e) { if (e.code !== 'unauthorized') shopMsg(e.message, true); }
         }
 
-        // --- BETA PASS, BAŞARIMLAR, SERİLER, AYLIK BİRİNCİ ---
+        // --- ETIMOYOL, BAŞARIMLAR, SERİLER, AYLIK BİRİNCİ ---
         let passTab = 'pass';
         function passMsg(t, bad) { const e = $('pass-msg'); e.textContent = t || ''; e.className = 'text-xs font-semibold min-h-[1rem] mb-2 ' + (bad ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); }
         function fmtLeft(sec) { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60); return d ? d + ' gün ' + h + ' saat' : h + ' saat ' + m + ' dk'; }
         function rewardChips(r) {
             const w = mk('div', 'flex items-center gap-1.5 flex-wrap');
-            if (r.gold) w.appendChild(mk('span', 'px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold', '🪙 ' + num(r.gold)));
-            if (r.jeton) w.appendChild(mk('span', 'px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold', '🎟️ ' + num(r.jeton)));
+            if (r.gold) w.appendChild(mk('span', 'px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold', 'Altın ' + num(r.gold)));
+            if (r.jeton) w.appendChild(mk('span', 'px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold', 'Jeton ' + num(r.jeton)));
             if (r.item) { const t = tile(r.item, r.item.category, 36); t.title = r.item.name + ' (' + r.item.rarity + ')'; w.appendChild(t); w.appendChild(mk('span', 'text-xs font-bold', r.item.name)); }
             return w;
         }
@@ -1584,36 +1627,36 @@
         function loadPassScreen() {
             if (!user) return;
             const tabs = $('pass-tabs'); tabs.replaceChildren();
-            [['pass', '🎫 Beta Pass'], ['ach', '🏆 Başarımlar'], ['streak', '🔥 Seriler'], ['season', '🥇 Aylık Birinci']].forEach(([k, t]) => {
+            [['pass', 'Etimoyol'], ['ach', 'Başarımlar'], ['streak', 'Seriler'], ['season', 'Aylık Birinci']].forEach(([k, t]) => {
                 const b = mk('button', 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (k === passTab ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), t);
                 b.onclick = () => { passTab = k; passMsg(''); loadPassScreen(); }; tabs.appendChild(b);
             });
-            $('pass-gold').textContent = '🪙 ' + num(user.gold);
+            $('pass-gold').textContent = 'Altın ' + num(user.gold);
             ({ pass: renderPass, ach: renderAch, streak: renderStreak, season: renderSeason })[passTab]().catch(e => { if (e.code !== 'unauthorized') passMsg(e.message, true); });
         }
         async function renderPass() {
             const p = await get('/api/pass'); const body = $('pass-body'); body.replaceChildren();
             const head = mk('div', 'p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2');
-            head.append(mk('div', 'font-extrabold text-lg', p.title), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Sezon bitimine: ' + fmtLeft(p.ends_in) + ' · Ücretsiz yol herkese açık; Artı yol ' + num(p.premium_cost) + ' 🪙 ile açılır ve ekstra ödül verir. Alınmayan ödüller sezon bitince silinir'));
+            head.append(mk('div', 'font-extrabold text-lg', p.title), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Sezon bitimine: ' + fmtLeft(p.ends_in) + ' · Ücretsiz yol herkese açık; Artı yol ' + num(p.premium_cost) + ' altın ile açılır ve ekstra ödül verir. Alınmayan ödüller sezon bitince silinir'));
             const bar = mk('div', 'bar'); const fill = mk('i'); fill.style.width = (p.tier >= p.tiers_total ? 100 : p.into_tier) + '%'; bar.appendChild(fill);
-            head.append(mk('div', 'text-sm font-bold', 'Kademe ' + p.tier + ' / ' + p.tiers_total + '  ·  🎟️ ' + num(p.jeton) + ' jeton' + (p.tier < p.tiers_total ? '  (sonraki kademe: ' + (p.jeton_per_tier - p.into_tier) + ' jeton)' : '')), bar);
+            head.append(mk('div', 'text-sm font-bold', 'Kademe ' + p.tier + ' / ' + p.tiers_total + '  ·  ' + num(p.jeton) + ' jeton' + (p.tier < p.tiers_total ? '  (sonraki kademe: ' + (p.jeton_per_tier - p.into_tier) + ' jeton)' : '')), bar);
             head.append(mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Jeton kazanma: doğru kelime +2 · en az 5 doğrulu oyun +10 · kapışma kazanma +30 · günlük giriş ödülü +25 · günde en çok ' + p.daily_jeton_cap + ' jeton (bugün kalan: ' + p.daily_jeton_left + ')'));
             const bt = mk('div', 'flex flex-wrap gap-2 pt-1');
-            if (!p.premium) bt.appendChild(smallBtn('⭐ Beta Pass Artı\'yı aç (' + num(p.premium_cost) + ' 🪙)', 'bg-amber-600 hover:bg-amber-500', () => openConfirmModal('Beta Pass Artı', num(p.premium_cost) + ' altın harcanıp bu sezonun ödüllü yolu açılsın mı?', () => passAct('/api/pass/premium'))));
-            else bt.appendChild(mk('span', 'text-xs font-bold text-amber-600', '⭐ Artı yol açık'));
-            bt.appendChild(smallBtn('🎁 Hepsini al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/pass/claim_all')));
+            if (!p.premium) bt.appendChild(smallBtn('Etimoyol Artı\'yı aç (' + num(p.premium_cost) + ' altın)', 'bg-amber-600 hover:bg-amber-500', () => openConfirmModal('Etimoyol Artı', num(p.premium_cost) + ' altın harcanıp bu sezonun ödüllü yolu açılsın mı?', () => passAct('/api/pass/premium'))));
+            else bt.appendChild(mk('span', 'text-xs font-bold text-amber-600', 'Artı yol açık'));
+            bt.appendChild(smallBtn('Hepsini al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/pass/claim_all')));
             head.appendChild(bt); body.appendChild(head);
             const list = mk('div', 'space-y-2');
-            const hd = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 text-xs font-extrabold text-slate-500'); hd.append(mk('div', '', 'Kademe'), mk('div', '', '🆓 Ücretsiz Beta Pass'), mk('div', '', '⭐ Beta Pass Artı')); list.appendChild(hd);
+            const hd = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 text-xs font-extrabold text-slate-500'); hd.append(mk('div', '', 'Kademe'), mk('div', '', 'Etimoyol'), mk('div', '', 'Etimoyol Artı')); list.appendChild(hd);
             p.rewards.forEach(r => {
                 const row = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 items-stretch');
                 row.appendChild(mk('div', 'flex items-center justify-center rounded-xl font-extrabold ' + (r.reached ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), String(r.tier)));
                 [['free', r.free], ['premium', r.premium]].forEach(([track, x]) => {
                     const cell = mk('div', 'p-2 rounded-xl border flex items-center justify-between gap-2 ' + (x.claimed ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-200 dark:border-slate-700'));
                     cell.appendChild(rewardChips(x));
-                    if (x.claimed) cell.appendChild(mk('span', 'text-emerald-600 font-bold text-xs shrink-0', '✓'));
+                    if (x.claimed) cell.appendChild(mk('span', 'text-emerald-600 font-bold text-xs shrink-0', ''));
                     else if (r.reached && (track === 'free' || p.premium)) cell.appendChild(smallBtn('Al', 'bg-emerald-600 hover:bg-emerald-500 shrink-0', () => passAct('/api/pass/claim', { track, tier: r.tier })));
-                    else cell.appendChild(mk('span', 'text-xs shrink-0', r.reached ? '⭐🔒' : '🔒'));
+                    else cell.appendChild(mk('span', 'text-xs shrink-0', r.reached ? '' : ''));
                     row.appendChild(cell);
                 });
                 list.appendChild(row);
@@ -1623,7 +1666,7 @@
         async function renderAch() {
             const r = await get('/api/achievements'); const body = $('pass-body'); body.replaceChildren();
             const top = mk('div', 'flex justify-between items-center');
-            top.append(mk('div', 'font-extrabold', '🏆 ' + r.done + ' / ' + r.total + ' başarım tamamlandı'), smallBtn('🎁 Tamamlananları al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/achievements/claim', { key: 'hepsi' })));
+            top.append(mk('div', 'font-extrabold', '' + r.done + ' / ' + r.total + ' başarım tamamlandı'), smallBtn('Tamamlananları al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/achievements/claim', { key: 'hepsi' })));
             body.appendChild(top);
             const order = a => a.done && !a.claimed ? 0 : (!a.claimed ? 1 : 2);
             r.achievements.slice().sort((x, y) => order(x) - order(y)).forEach(a => {
@@ -1634,7 +1677,7 @@
                 const bar = mk('div', 'bar'); const f = mk('i'); f.style.width = Math.min(100, a.value / a.target * 100) + '%'; bar.appendChild(f);
                 m.append(bar, mk('div', 'text-xs', num(a.value) + ' / ' + num(a.target)), rewardChips(a.reward));
                 c.appendChild(m);
-                if (a.claimed) c.appendChild(mk('span', 'text-emerald-600 font-bold text-xs', '✓ Alındı'));
+                if (a.claimed) c.appendChild(mk('span', 'text-emerald-600 font-bold text-xs', 'Alındı'));
                 else if (a.done) c.appendChild(smallBtn('Al', 'bg-amber-600 hover:bg-amber-500', () => passAct('/api/achievements/claim', { key: a.key })));
                 body.appendChild(c);
             });
@@ -1642,32 +1685,32 @@
         async function renderStreak() {
             const s = await get('/api/streaks'); const body = $('pass-body'); body.replaceChildren();
             const head = mk('div', 'p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2 text-center');
-            head.append(mk('div', 'text-4xl', '🔥'), mk('div', 'text-2xl font-extrabold', s.login_streak + ' günlük giriş serisi'), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'En uzun: ' + s.best_login_streak + ' gün · her gün gir, ödülünü al, seri kopmasın'));
+            head.append(mk('div', 'hidden'), mk('div', 'text-2xl font-extrabold', s.login_streak + ' günlük giriş serisi'), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'En uzun: ' + s.best_login_streak + ' gün · her gün gir, ödülünü al, seri kopmasın'));
             const grid = mk('div', 'grid grid-cols-4 sm:grid-cols-7 gap-2 pt-2');
-            s.cycle.forEach(d => { const g = mk('div', 'gunk ' + d.state); g.append(mk('div', '', d.day + '. gün'), mk('div', '', '🪙 ' + d.gold), mk('div', '', '🎟️ ' + d.jeton), mk('div', '', d.state === 'claimed' ? '✓' : d.state === 'today' ? '👈 Bugün' : '')); grid.appendChild(g); });
+            s.cycle.forEach(d => { const g = mk('div', 'gunk ' + d.state); g.append(mk('div', '', d.day + '. gün'), mk('div', '', 'Altın ' + d.gold), mk('div', '', 'Jeton ' + d.jeton), mk('div', '', d.state === 'claimed' ? '' : d.state === 'today' ? 'Bugün' : '')); grid.appendChild(g); });
             head.appendChild(grid);
-            const btn = smallBtn(s.claimed_today ? 'Bugünkü ödül alındı ✓' : '🎁 Bugünkü ödülü al', s.claimed_today ? 'bg-slate-400' : 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/streaks/claim'));
+            const btn = smallBtn(s.claimed_today ? 'Bugünkü ödül alındı' : 'Bugünkü ödülü al', s.claimed_today ? 'bg-slate-400' : 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/streaks/claim'));
             btn.disabled = s.claimed_today; btn.classList.add('mt-2', 'text-sm');
             head.appendChild(btn); body.appendChild(head);
             const ms = section('Seri dönüm noktaları (otomatik verilir)'); const g2 = mk('div', 'grid grid-cols-1 sm:grid-cols-2 gap-2');
-            s.milestones.forEach(m => { const c = mk('div', 'p-3 rounded-xl border flex items-center justify-between gap-2 ' + (m.reached ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-200 dark:border-slate-700')); c.append(mk('span', 'font-bold text-sm', (m.reached ? '✓ ' : '') + m.days + ' gün'), rewardChips(m.reward)); g2.appendChild(c); });
+            s.milestones.forEach(m => { const c = mk('div', 'p-3 rounded-xl border flex items-center justify-between gap-2 ' + (m.reached ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-200 dark:border-slate-700')); c.append(mk('span', 'font-bold text-sm', (m.reached ? '' : '') + m.days + ' gün'), rewardChips(m.reward)); g2.appendChild(c); });
             ms.appendChild(g2); body.appendChild(ms);
             const o = section('Diğer seriler'); const g3 = mk('div', 'grid grid-cols-1 sm:grid-cols-3 gap-2');
-            [['🎯 En uzun doğru serisi', s.best_correct_streak + ' kelime'], ['⚔️ Kapışma galibiyet serisi', s.win_streak], ['🛡️ En uzun galibiyet serisi', s.best_win_streak]].forEach(([k, v]) => { const c = mk('div', 'gunk'); c.append(mk('div', '', k), mk('div', 'text-lg', String(v))); g3.appendChild(c); });
+            [['En uzun doğru serisi', s.best_correct_streak + ' kelime'], ['Kapışma galibiyet serisi', s.win_streak], ['En uzun galibiyet serisi', s.best_win_streak]].forEach(([k, v]) => { const c = mk('div', 'gunk'); c.append(mk('div', '', k), mk('div', 'text-lg', String(v))); g3.appendChild(c); });
             o.appendChild(g3); body.appendChild(o);
         }
         async function renderSeason() {
             const s = await get('/api/season'); const body = $('pass-body'); body.replaceChildren();
             const head = mk('div', 'p-4 rounded-2xl border border-amber-400/60 space-y-1 text-center');
-            head.append(mk('div', 'text-4xl', '🥇'), mk('div', 'text-lg font-extrabold', s.title), mk('div', 'text-sm', 'Ay sonunda en çok puan toplayan oyuncuya ' + num(s.prize_gold) + ' 🪙 ve Ayın Birincisi Rozeti verilir.'), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Bitmesine: ' + fmtLeft(s.ends_in) + ' · senin puanın: ' + num(s.my_score) + (s.my_rank ? ' (#' + s.my_rank + ')' : '')));
+            head.append(mk('div', 'hidden'), mk('div', 'text-lg font-extrabold', s.title), mk('div', 'text-sm', 'Ay sonunda en çok puan toplayan oyuncuya ' + num(s.prize_gold) + ' altın ve Ayın Birincisi Rozeti verilir.'), mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Bitmesine: ' + fmtLeft(s.ends_in) + ' · senin puanın: ' + num(s.my_score) + (s.my_rank ? ' (#' + s.my_rank + ')' : '')));
             body.appendChild(head);
             const t = section('Bu ayın ilk 10\'u'); const ol = mk('div', 'space-y-1');
             if (!s.top.length) ol.appendChild(mk('p', 'text-sm text-slate-500', 'Henüz kimse puan toplamadı. İlk sen ol!'));
-            s.top.forEach(r => { const row = mk('div', 'flex justify-between p-2 rounded-lg ' + (r.rank === 1 ? 'bg-amber-500/10 font-bold' : '')); row.append(mk('span', '', (['🥇', '🥈', '🥉'][r.rank - 1] || '#' + r.rank) + '  ' + r.username), mk('span', '', num(r.score) + ' puan')); ol.appendChild(row); });
+            s.top.forEach(r => { const row = mk('div', 'flex justify-between p-2 rounded-lg ' + (r.rank === 1 ? 'bg-amber-500/10 font-bold' : '')); row.append(mk('span', '', (['', '', ''][r.rank - 1] || '#' + r.rank) + '  ' + r.username), mk('span', '', num(r.score) + ' puan')); ol.appendChild(row); });
             t.appendChild(ol); body.appendChild(t);
             if (s.winners.length) {
                 const w = section('Geçmiş aylık birincilar'); const l = mk('div', 'space-y-1');
-                s.winners.forEach(x => { const row = mk('div', 'flex justify-between text-sm'); row.append(mk('span', '', x.season + '  ·  ' + x.username), mk('span', '', num(x.score) + ' puan · ' + num(x.gold) + ' 🪙')); l.appendChild(row); });
+                s.winners.forEach(x => { const row = mk('div', 'flex justify-between text-sm'); row.append(mk('span', '', x.season + '  ·  ' + x.username), mk('span', '', num(x.score) + ' puan · ' + num(x.gold) + ' altın')); l.appendChild(row); });
                 w.appendChild(l); body.appendChild(w);
             }
         }
@@ -1730,7 +1773,7 @@
             const q = trLower(document.getElementById('lb-search').value);
             const body = document.getElementById('lb-body');
             body.replaceChildren();
-            const medals = ['🥇', '🥈', '🥉'];
+            const medals = ['', '', ''];
 
             lbRows.forEach((r, i) => {
                 const name = String(r.username || '');
@@ -1750,7 +1793,7 @@
                             const box = mk('div', ''); box.appendChild(nm);
                             if (L.title && L.title.id !== 'un_free') box.appendChild(mk('div', 'text-[10px] text-amber-600 dark:text-amber-400 font-bold', L.title.name));
                             row.append(av, box);
-                            if (L.badge && L.badge.id !== 'rz_free') row.appendChild(mk('span', '', L.badge.icon || '🏅'));
+                            if (L.badge && L.badge.id !== 'rz_free') row.appendChild(mk('span', '', L.badge.icon || ''));
                             td.appendChild(row);
                         }
                         tr.appendChild(td);
@@ -1771,7 +1814,7 @@
             lbRows.slice(0, 5).forEach((r, i) => {
                 const li = document.createElement('li');
                 li.className = 'flex justify-between gap-3';
-                const a = document.createElement('span'); a.className = 'truncate font-semibold'; a.textContent = (medals[i] ? medals[i] + ' ' : '') + r.username;
+                const a = document.createElement('span'); a.className = 'truncate font-semibold'; a.textContent = (medals[i] ? medals[i] + '' : '') + r.username;
                 const b = document.createElement('span'); b.className = 'tabular-nums text-slate-500 dark:text-slate-400'; b.textContent = '#' + (i + 1);
                 li.append(a, b);
                 top.appendChild(li);
@@ -1792,7 +1835,7 @@
                 lbLoadedAt = Date.now();
                 setLbStatus(lbRows.length ? 'En iyi ' + lbRows.length + ' oyuncu' : 'Henüz tabloda kimse yok. İlk sen ol!');
             } catch (e) {
-                setLbStatus('Tablo yüklenemedi. İnternetini kontrol edip 🔄 düğmesine bas.', true);
+                setLbStatus('Tablo yüklenemedi. İnternetini kontrol edip düğmesine bas.', true);
             } finally {
                 lbLoading = false;
                 renderLeaderboard();

@@ -64,15 +64,15 @@ Toplam puana yalnızca oyun BİTİNCE `max(0, oyun_puanı)` eklenir; 24 saatte e
 
 ## Mağaza (1000'den fazla kozmetik)
 * Kategoriler: `avatar` (Resim) `bg` (Arka Resim) `frame` (Çerçeve) `wstyle` (Yazı) `fx` (Etki) `title` (Ünvan) `badge` (Rozet). Ürün: `{id,name,price,desc,tint,tint2,icon,rarity,src,owned,active,locked}`.
-  `rarity`: Yaygın · Nadir · Destansı · Efsanevi · Mitik. `src`: `shop` (satılık) | `pass` (Beta Pass ödülü) | `basarim` | `sezon` (aylık birinci). `src != shop` olanlar satın alınamaz (403 `not_for_sale`). `tint`: `#rrggbb` | `"rainbow"` | `null`.
+  `rarity`: Yaygın · Nadir · Destansı · Efsanevi · Mitik. `src`: `shop` (satılık) | `pass` (Etimoyol ödülü) | `basarim` | `sezon` (aylık birinci). `src != shop` olanlar satın alınamaz (403 `not_for_sale`). `tint`: `#rrggbb` | `"rainbow"` | `null`.
 * `GET /api/shop` (parametresiz, eski istemciler için) → `{gold, categories:[{key,title,items:[…]}]}` yalnızca temel ürünler + sahip olunanlar.
 * `GET /api/shop?cat=avatar&page=1&per=24&q=sultan&rarity=Mitik&only=satilik|sahip|ozel&sort=fiyat|nadirlik|ad` → `{gold,tabs,cat,title,total,page,pages,items}` (sayfalı, süzgeçli tam katalog).
 * `POST /api/shop/buy {item_id}` → `{message,user}` (satın alır ve kuşanır; 402 `no_gold`, 409 `already_owned`, 404 `no_item`, 403 `not_for_sale`)
 * `POST /api/shop/equip {item_id}` → `{message,user}` (sahip olunan ürünü kuşanır; 403 `not_owned`)
 * `user.look` kuşanılan ürünlerin özeti, `user.claimable` alınmayı bekleyen ödül sayısıdır.
 
-## Beta Pass, başarımlar, seriler, aylık birincilik
-Sezon = takvim ayı (Türkiye saati). Her ay Beta Pass sıfırlanır (kazanılan ürünler kalır). 50 kademe, kademe başına 100 jeton; ücretsiz yol + "Artı" yol (500 altın). Her ayın kendine özel ürünleri vardır.
+## Etimoyol, başarımlar, seriler, aylık birincilik
+Sezon = takvim ayı (Türkiye saati). Her ay Etimoyol sıfırlanır (kazanılan ürünler kalır). 50 kademe, kademe başına 100 jeton; ücretsiz yol + "Artı" yol (500 altın). Her ayın kendine özel ürünleri vardır.
 Jeton: doğru kelime +2 (oyun başına en çok 100) · en az 5 doğrulu oyun +10 · kapışma galibiyeti +30 / beraberlik +15 / yenilgi +10 · günlük giriş ödülü +25 · günlük sınır 500 (giriş ödülü hariç).
 * `GET /api/pass` → `{season,title,ends_in,jeton,tier,premium,premium_cost,rewards:[{tier,reached,free:{gold,jeton,item,claimed},premium:{…}}]}`
 * `POST /api/pass/premium` (402 `no_gold`, 409 `already_premium`) · `POST /api/pass/claim {track:"free"|"premium",tier}` (403 `tier_locked` / `need_premium`, 409 `already_claimed`) · `POST /api/pass/claim_all`
@@ -152,3 +152,12 @@ Tüm yönetici uçlarına `Authorization: Bearer <yönetici belirteci>` gönderi
 Dosya adları sunucuda tek yerde, `DOSYA_YUVALARI` listesinde (`SURUM` değişkeninden üretilir; `ETIMOKART_SURUM` ile değiştirilir). Site görünen adı, simgeyi ve sırayı `/api/downloads` yanıtından alır. Yükleme sınırı `ETIMOKART_MAX_UPLOAD_MB` (varsayılan 600). Dosyalar tek bir klasörde (`ETIMOKART_DOWNLOAD_DIR`) durur; sunucu her istekte klasörü listeler (`ls` gibi), kodda sabit dosya listesi yoktur.
 
 Günlük dosyaları: olaylar ve yönetici işlemleri `olay.log` (2 MB'ta döner), hatalar `hata.log`; HTTP erişim kayıtları bellekte ve `journalctl -u etimokart` içinde.
+
+## Etimozeka
+
+Yalnızca etimoloji ve site kullanımı sorularını yanıtlayan yardımcı. Konu dışı sorular reddedilir.
+
+- `POST /api/etimozeka` (giriş gerekir, dakikada 15 istek): `{"message": "..."}` döner `{"answer": "...", "source": "model|kilavuz|konu_disi|tanitim"}`.
+- `GET /api/etimozeka/durum`: `{"enabled", "model_ready", "model"}`.
+
+Etimoloji yanıtları yerel Ollama modelinden (varsayılan `qwen2.5:0.5b`, yaklaşık 1 GB RAM) gelir. Model yoksa hazır yanıtlar kullanılır. Ayarlar: `ETIMOKART_AI`, `ETIMOKART_AI_URL`, `ETIMOKART_AI_MODEL`.

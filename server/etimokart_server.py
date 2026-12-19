@@ -32,13 +32,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import data  # noqa: E402
+import etimozeka  # noqa: E402
 import gecis  # noqa: E402
 
 VERSION = "1.0"
 
-# ----------------------------------------------------------------------
 #  AYARLAR
-# ----------------------------------------------------------------------
+
 DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "etimokart.db"))
 HOST = os.environ.get("ETIMOKART_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ETIMOKART_PORT", "8080"))
@@ -63,22 +63,22 @@ MAX_UPLOAD_BYTES = int(os.environ.get("ETIMOKART_MAX_UPLOAD_MB", "600")) * 1024 
 # Dosya adları TEK yerde (burada) tutulur: sürüm değişince yalnızca SURUM değişir. Site adları/sırayı sunucudan alır.
 SURUM = os.environ.get("ETIMOKART_SURUM", "1.0")
 DOSYA_YUVALARI = [   # (kimlik, dosya adı, görünen ad, simge, sıra)
-    ("android-apk",      f"Etimokart-{SURUM}-Android.apk",                  "Android (APK)", "🤖", 0),
-    ("android-aab",      f"Etimokart-{SURUM}-Android.aab",                  "Android (AAB · Play Store paketi)", "🤖", 1),
-    ("windows-kurulum",  f"Etimokart-Kurulum-{SURUM}.exe",                  "Windows · Kurulum (Setup)", "🪟", 10),
-    ("windows-10-11",    f"Etimokart-{SURUM}-Windows-10-11-Tasinabilir.exe", "Windows 10 / 11 · Taşınabilir", "🪟", 11),
-    ("windows-7-8",      f"Etimokart-{SURUM}-Windows-7-8.exe",              "Windows 7 / 8", "🪟", 12),
-    ("macos-apple",      f"Etimokart-{SURUM}-macOS-AppleSilicon.dmg",       "macOS · Apple Silicon (M1/M2/M3/M4)", "🍎", 20),
-    ("macos-intel",      f"Etimokart-{SURUM}-macOS-Intel.dmg",              "macOS · Intel", "🍎", 21),
-    ("debian-amd64",     f"Etimokart-{SURUM}-Debian-Ubuntu-amd64.deb",      "Debian / Ubuntu · amd64 (.deb)", "🐧", 30),
-    ("debian-arm64",     f"Etimokart-{SURUM}-Debian-Ubuntu-arm64.deb",      "Debian / Ubuntu · arm64 (.deb)", "🐧", 31),
-    ("pardus-amd64",     f"Etimokart-{SURUM}-Pardus-amd64.deb",             "Pardus · amd64 (.deb)", "🐧", 32),
-    ("fedora-x86_64",    f"Etimokart-{SURUM}-Fedora-x86_64.rpm",            "Fedora · x86_64 (.rpm)", "🐧", 33),
-    ("fedora-aarch64",   f"Etimokart-{SURUM}-Fedora-aarch64.rpm",           "Fedora · aarch64 (.rpm)", "🐧", 34),
-    ("chromebook-amd64", f"Etimokart-{SURUM}-Chromebook-amd64.deb",         "Chromebook · amd64 (.deb)", "💻", 40),
-    ("chromebook-arm64", f"Etimokart-{SURUM}-Chromebook-ARM64.deb",         "Chromebook · ARM64 (.deb)", "💻", 41),
-    ("raspberry-arm64",  f"Etimokart-{SURUM}-RaspberryPi-arm64.deb",        "Raspberry Pi · 64 bit (arm64, .deb)", "🍓", 50),
-    ("raspberry-armhf",  f"Etimokart-{SURUM}-RaspberryPi-armhf.deb",        "Raspberry Pi · 32 bit (armhf, .deb)", "🍓", 51),
+    ("android-apk",      f"Etimokart-{SURUM}-Android.apk",                  "Android (APK)", "", 0),
+    ("android-aab",      f"Etimokart-{SURUM}-Android.aab",                  "Android (AAB · Play Store paketi)", "", 1),
+    ("windows-kurulum",  f"Etimokart-Kurulum-{SURUM}.exe",                  "Windows · Kurulum (Setup)", "", 10),
+    ("windows-10-11",    f"Etimokart-{SURUM}-Windows-10-11-Tasinabilir.exe", "Windows 10 / 11 · Taşınabilir", "", 11),
+    ("windows-7-8",      f"Etimokart-{SURUM}-Windows-7-8.exe",              "Windows 7 / 8", "", 12),
+    ("macos-apple",      f"Etimokart-{SURUM}-macOS-AppleSilicon.dmg",       "macOS · Apple Silicon (M1/M2/M3/M4)", "", 20),
+    ("macos-intel",      f"Etimokart-{SURUM}-macOS-Intel.dmg",              "macOS · Intel", "", 21),
+    ("debian-amd64",     f"Etimokart-{SURUM}-Debian-Ubuntu-amd64.deb",      "Debian / Ubuntu · amd64 (.deb)", "", 30),
+    ("debian-arm64",     f"Etimokart-{SURUM}-Debian-Ubuntu-arm64.deb",      "Debian / Ubuntu · arm64 (.deb)", "", 31),
+    ("pardus-amd64",     f"Etimokart-{SURUM}-Pardus-amd64.deb",             "Pardus · amd64 (.deb)", "", 32),
+    ("fedora-x86_64",    f"Etimokart-{SURUM}-Fedora-x86_64.rpm",            "Fedora · x86_64 (.rpm)", "", 33),
+    ("fedora-aarch64",   f"Etimokart-{SURUM}-Fedora-aarch64.rpm",           "Fedora · aarch64 (.rpm)", "", 34),
+    ("chromebook-amd64", f"Etimokart-{SURUM}-Chromebook-amd64.deb",         "Chromebook · amd64 (.deb)", "", 40),
+    ("chromebook-arm64", f"Etimokart-{SURUM}-Chromebook-ARM64.deb",         "Chromebook · ARM64 (.deb)", "", 41),
+    ("raspberry-arm64",  f"Etimokart-{SURUM}-RaspberryPi-arm64.deb",        "Raspberry Pi · 64 bit (arm64, .deb)", "", 50),
+    ("raspberry-armhf",  f"Etimokart-{SURUM}-RaspberryPi-armhf.deb",        "Raspberry Pi · 32 bit (armhf, .deb)", "", 51),
 ]
 SLOT_BY_NAME = {y[1]: y for y in DOSYA_YUVALARI}
 UPLOAD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,118}\.[A-Za-z0-9]{1,10}$")
@@ -155,10 +155,8 @@ def log_error(where, exc=None):
 LOCK = threading.RLock()
 _db = None
 
-
-# ----------------------------------------------------------------------
 #  YARDIMCILAR
-# ----------------------------------------------------------------------
+
 def tr_lower(text):
     if not text:
         return ""
@@ -231,10 +229,8 @@ LIMITER = Limiter()
 FAILS = {}   # (ip, kullanıcı) / kullanıcı -> (hata_sayısı, ilk_hata_zamanı, kilit_bitişi)
 FAILS_LOCK = threading.Lock()
 
-
-# ----------------------------------------------------------------------
 #  VERİTABANI
-# ----------------------------------------------------------------------
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -377,10 +373,8 @@ def reset_db_connection():
             _db.close()
         _db = None
 
-
-# ----------------------------------------------------------------------
 #  KELİMELER
-# ----------------------------------------------------------------------
+
 def _build_words():
     out = {}
     for level, lst in (("kolay", data.EASY_LIST), ("orta", data.MEDIUM_LIST), ("zor", data.HARD_LIST)):
@@ -407,10 +401,8 @@ def rank_info(score):
             nxt = data.RANKS[i + 1] if i + 1 < len(data.RANKS) else None
     return cur, nxt
 
-
-# ----------------------------------------------------------------------
 #  KULLANICI
-# ----------------------------------------------------------------------
+
 def default_owned():
     return {key: [items[0]["id"]] for key, _, items in data.SHOP}
 
@@ -503,10 +495,8 @@ def public_user(u, with_private=False):
             (u["id"], now() - INVITE_TTL)).fetchone()[0]
     return out
 
-
-# ----------------------------------------------------------------------
 #  İSTEK BAĞLAMI
-# ----------------------------------------------------------------------
+
 class Ctx:
     def __init__(self, method, path, query, body, ip, token):
         self.method, self.path, self.query, self.body, self.ip, self.token = method, path, query, body, ip, token
@@ -530,10 +520,8 @@ def route(method, path, auth=True, limit=None):
         return fn
     return deco
 
-
-# ----------------------------------------------------------------------
 #  HESAP
-# ----------------------------------------------------------------------
+
 def _lock_state(keys):
     t = now()
     with FAILS_LOCK:
@@ -643,10 +631,8 @@ def h_delete_account(c):
         db().execute("DELETE FROM users WHERE id=?", (c.user["id"],))     # oyun/oturum/arkadaşlık/kapışma zincirleme silinir
     return {"ok": True}
 
-
-# ----------------------------------------------------------------------
 #  YÖNETİCİ MODU (şifreyle girilir; ayrıca ETIMOKART_ADMINS hesapları da yetkilidir)
-# ----------------------------------------------------------------------
+
 ADMIN_TOKENS = {}                 # sha256(token) -> bitiş zamanı (bellekte; servis yeniden başlayınca yönetici modundan çıkılır)
 ADMIN_LOCK = threading.Lock()
 DOWNLOAD_TICKETS = {}             # bilet -> (dosya adı, bitiş)  — AAB gibi yönetici dosyaları için 60 sn'lik tek kullanımlık bağlantı
@@ -905,15 +891,11 @@ def h_admin_logs(c):
             out["error_log_tail"] = []
     return out
 
-
-# ----------------------------------------------------------------------
 #  İNDİRMELER (APK herkese açık; AAB yalnızca yönetici modunda)
-# ----------------------------------------------------------------------
+
 def _ext_icon(name):
     low = name.lower()
-    if low.endswith((".apk", ".aab")):
-        return "🤖"
-    return "🪟" if low.endswith(".exe") else "🍎" if low.endswith(".dmg") else "🐧" if low.endswith((".deb", ".rpm", ".sh")) else "📦"
+    return ""
 
 
 def _list_downloads(include_admin):
@@ -1012,10 +994,8 @@ def _use_ticket(ticket, name):
         v = DOWNLOAD_TICKETS.pop(ticket, None)
     return bool(v) and v[0] == name and v[1] >= t
 
-
-# ----------------------------------------------------------------------
 #  OYUN (sunucu yönetimli)
-# ----------------------------------------------------------------------
+
 def _new_id():
     return secrets.token_hex(12)
 
@@ -1224,10 +1204,8 @@ def h_game_finish(c):
             return {"summary": json.loads(g["summary"] or "{}")}
         return {"summary": _finish_game(g, "Oyun sonlandırıldı.")}
 
-
-# ----------------------------------------------------------------------
 #  SIRALAMA TABLOSU
-# ----------------------------------------------------------------------
+
 _LB_CACHE = {"t": 0, "rows": []}
 
 
@@ -1248,10 +1226,8 @@ def h_leaderboard(c):
             _LB_CACHE["t"] = now()
         return _LB_CACHE["rows"]
 
-
-# ----------------------------------------------------------------------
 #  MAĞAZA
-# ----------------------------------------------------------------------
+
 SHOP_INDEX = {it["id"]: (key, it) for key, _t, items in data.SHOP for it in items}
 BASE_IDS = {it["id"] for _k, _t, items in data.BASE_SHOP for it in items}
 RARITY_RANK = {r: i for i, r in enumerate(gecis.katalog.RARITIES)}
@@ -1345,7 +1321,7 @@ def _shop_item_from_body(c):
 def h_shop_buy(c):
     key, item = _shop_item_from_body(c)
     if item.get("src", "shop") != "shop":
-        raise ApiError(403, "Bu ürün mağazada satılmaz; Beta Pass, başarım veya aylık birincilikten kazanılır.", "not_for_sale")
+        raise ApiError(403, "Bu ürün mağazada satılmaz; Etimoyol, başarım veya aylık birincilikten kazanılır.", "not_for_sale")
     with LOCK:
         u = user_by_id(c.user["id"])
         owned, active = inv_of(u)
@@ -1373,11 +1349,9 @@ def h_shop_equip(c):
         db().execute("UPDATE users SET active=? WHERE id=?", (json.dumps(active), u["id"]))
         return {"message": f"'{item['name']}' kullanılıyor.", "user": public_user(user_by_id(u["id"]), True)}
 
-
-# ----------------------------------------------------------------------
-#  BETA PASS, BAŞARIMLAR, SERİLER, AYLIK BİRİNCİLİK
+#  ETIMOYOL, BAŞARIMLAR, SERİLER, AYLIK BİRİNCİLİK
 #  Tüm sayaçlar sunucuda tutulur; istemci "şu kadar jeton ver" diyemez. Sezon = takvim ayı (Türkiye saati, UTC+3).
-# ----------------------------------------------------------------------
+
 TZ_OFFSET = 3 * 3600
 
 
@@ -1565,12 +1539,12 @@ def h_pass_premium(c):
         u = user_by_id(c.user["id"])
         p = pass_get(u["id"])
         if p["premium"]:
-            raise ApiError(409, "Beta Pass Artı zaten açık.", "already_premium")
+            raise ApiError(409, "Etimoyol Artı zaten açık.", "already_premium")
         if u["gold"] < gecis.PREMIUM_COST:
             raise ApiError(402, f"Yetersiz altın: {gecis.PREMIUM_COST} gerekli, sende {u['gold']} var.", "no_gold")
         db().execute("UPDATE users SET gold=gold-? WHERE id=?", (gecis.PREMIUM_COST, u["id"]))
         db().execute("UPDATE pass_state SET premium=1 WHERE user_id=?", (u["id"],))
-        return {"message": "Beta Pass Artı açıldı! Ödüllü yoldaki tüm kademeleri alabilirsin.", "pass": _pass_view(user_by_id(u["id"]))}
+        return {"message": "Etimoyol Artı açıldı! Ödüllü yoldaki tüm kademeleri alabilirsin.", "pass": _pass_view(user_by_id(u["id"]))}
 
 
 def _claim_tier(uid, p, track, tier):
@@ -1578,7 +1552,7 @@ def _claim_tier(uid, p, track, tier):
     if tier > pass_tier(p["jeton"]):
         raise ApiError(403, "Bu kademeye henüz ulaşmadın.", "tier_locked")
     if track == "premium" and not p["premium"]:
-        raise ApiError(403, "Bu ödül için Beta Pass Artı gerekli.", "need_premium")
+        raise ApiError(403, "Bu ödül için Etimoyol Artı gerekli.", "need_premium")
     lst = sorted(_claimed(p, track) | {tier})
     db().execute("UPDATE pass_state SET claimed_%s=? WHERE user_id=?" % track, (json.dumps(lst), uid))
     return _grant(uid, gecis.tier_rewards(month, tier)[track])
@@ -1722,6 +1696,22 @@ def h_streaks_claim(c):
                 "user": public_user(user_by_id(u["id"]), True)}
 
 
+@route("GET", "/api/etimozeka/durum")
+def h_etimozeka_status(c):
+    return {"enabled": etimozeka.AI_ENABLED, "model_ready": etimozeka.model_ready(), "model": etimozeka.AI_MODEL}
+
+
+@route("POST", "/api/etimozeka", limit=(15, 60))
+def h_etimozeka(c):
+    """Yalnızca etimoloji ve site soruları yanıtlanır; model çağrısı sırasında kilit tutulmaz."""
+    q = c.need_str("message", 1000)
+    if not etimozeka.clean(q):
+        raise ApiError(400, "Bir soru yaz.", "bad_request")
+    r = etimozeka.answer(q)
+    olay("olay", "Etimozeka sorusu (%s, %d karakter)" % (r["source"], len(q)))
+    return r
+
+
 @route("GET", "/api/season")
 def h_season(c):
     with LOCK:
@@ -1739,7 +1729,7 @@ def h_season(c):
 
 
 def claimable_count(u):
-    """Rozet için: alınmayı bekleyen ödül sayısı (günlük + Beta Pass + başarımlar)."""
+    """Rozet için: alınmayı bekleyen ödül sayısı (günlük + Etimoyol + başarımlar)."""
     n = 0
     st = stats_row(u["id"])
     if st["last_claim_day"] != day_key():
@@ -1766,13 +1756,11 @@ def h_admin_pass(c):
         prem = p["premium"] if c.body.get("premium") is None else (1 if c.body.get("premium") else 0)
         db().execute("UPDATE pass_state SET jeton=?, premium=? WHERE user_id=?", (nj, prem, u["id"]))
         stat_max(u["id"], "best_pass_tier", pass_tier(nj))
-    _admin_log(c, "Beta Pass: %s jeton %+d → %d, Artı=%d" % (u["username"], jeton, nj, prem))
+    _admin_log(c, "Etimoyol: %s jeton %+d → %d, Artı=%d" % (u["username"], jeton, nj, prem))
     return {"ok": True, "message": "%s: %d jeton, Artı yol %s" % (u["username"], nj, "açık" if prem else "kapalı")}
 
-
-# ----------------------------------------------------------------------
 #  ARKADAŞLAR
-# ----------------------------------------------------------------------
+
 def _pair(x, y):
     return (x, y) if x < y else (y, x)
 
@@ -1875,10 +1863,8 @@ def h_friend_remove(c):
         db().execute("DELETE FROM friendships WHERE a=? AND b=?", _pair(c.user["id"], other["id"]))
         return {"message": "Arkadaşlıktan çıkarıldı."}
 
-
-# ----------------------------------------------------------------------
 #  CANLI KAPIŞMA  (istemci ~1 sn'de bir /api/duel/state çağırır)
-# ----------------------------------------------------------------------
+
 def _side(d, uid):
     return "a" if d["a_id"] == uid else "b"
 
@@ -2163,18 +2149,14 @@ def h_duel_guess(c):
         db().execute(f"UPDATE duels SET lock_{me}=? WHERE id=?", (t + WRONG_LOCK_SECONDS, d["id"]))
         return {"result": "wrong", "locked_for": WRONG_LOCK_SECONDS}
 
-
-# ----------------------------------------------------------------------
 #  SİSTEM
-# ----------------------------------------------------------------------
+
 @route("GET", "/api/health", auth=False)
 def h_health(c):
     return {"ok": True, "version": VERSION}
 
-
-# ----------------------------------------------------------------------
 #  HTTP
-# ----------------------------------------------------------------------
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "Etimokart"

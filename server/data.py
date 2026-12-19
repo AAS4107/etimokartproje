@@ -334,7 +334,7 @@ SHOP = [
 ]
 
 
-# Genişletilmiş katalog (1000'den fazla kozmetik, Beta Pass / başarım ürünleri) katalog.py'de üretilir.
+# Genişletilmiş katalog (1000'den fazla kozmetik, Etimoyol / başarım ürünleri) katalog.py'de üretilir.
 BASE_SHOP = SHOP
 import katalog  # noqa: E402
 SHOP = katalog.extend_shop(BASE_SHOP)

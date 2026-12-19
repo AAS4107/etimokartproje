@@ -1,7 +1,7 @@
 """Etimokart kozmetik kataloğu: 1000'den fazla lüks ürünü KOD ile üretir (her çalıştırmada aynı sonuç).
 
 Her ürün: id, name, price, desc, tint, tint2, icon, rarity, src ('shop' | 'pass' | 'basarim' | 'sezon'), isteğe bağlı italic/mono/bold/glow.
-src != 'shop' olan ürünler satın alınamaz; Beta Pass, başarım veya aylık birincilikten gelir.
+src != 'shop' olan ürünler satın alınamaz; Etimoyol, başarım veya aylık birincilikten gelir.
 """
 
 RARITIES = ["Yaygın", "Nadir", "Destansı", "Efsanevi", "Mitik"]
@@ -161,8 +161,6 @@ def build_shop_extra():
                 out["badge"].append(_item("badge", n, "%s %s Rozeti" % (mn, sn), r, "%s kaplamalı %s rozeti" % (mn.lower(), sn.lower()), c1, c2, emo))
     return out
 
-
-# ---------------------------------------------------------------- Beta Pass'e özel (aylık temalı) ürünler
 SEASON_THEMES = {
     1: ("Kış Masalı", "#6ec6ff", "#e8f7ff", "❄️"), 2: ("Gönül Bahçesi", "#ff4d8d", "#ffc2d9", "💖"),
     3: ("Nevruz", "#43c06b", "#d9ffc2", "🔥"), 4: ("Lale Devri", "#e0115f", "#ffd0e0", "🌷"),
@@ -188,12 +186,10 @@ def pass_items():
         for cat, code, suffix, r, track in PASS_SLOTS:
             extra = {"italic": True} if code in ("ws", "wf") else {}
             out.append((cat, {"id": "px%02d_%s" % (mo, code), "name": "%s %s" % (tn, suffix), "price": 0,
-                              "desc": "Beta Pass %s ödülü (%s)" % (tn, "Premium yol" if track == "premium" else "Ücretsiz yol"),
+                              "desc": "Etimoyol %s ödülü (%s)" % (tn, "Premium yol" if track == "premium" else "Ücretsiz yol"),
                               "tint": c1, "tint2": c2, "icon": emo, "rarity": RARITIES[r], "src": "pass", "track": track, **extra}))
     return out
 
-
-# ---------------------------------------------------------------- Başarım ve sezon ödülü ürünleri
 ACH_ITEMS = [
     ("title", "ba_kelime_avcisi", "Kelime Avcısı Ünvanı", "#ff9f00", "#fff1a8", "🏹", 2),
     ("title", "ba_seri_kral", "Seri Kralı", "#ff1744", "#ffb199", "🔥", 3),
@@ -203,7 +199,7 @@ ACH_ITEMS = [
     ("badge", "ba_ilk_adim", "İlk Adım Rozeti", "#cd7f32", "#e8b27a", "👣", 0),
     ("badge", "ba_mukemmel", "Kusursuz Rozeti", "#8fe3ff", "#ffffff", "💎", 3),
     ("badge", "ba_koleksiyoncu", "Koleksiyoncu Rozeti", "#9966cc", "#d2b4f0", "🗃️", 2),
-    ("badge", "ba_pass_ustasi", "Pass Ustası Rozeti", "#d4a017", "#ffe066", "🎫", 3),
+    ("badge", "ba_pass_ustasi", "Etimoyol Ustası Rozeti", "#d4a017", "#ffe066", "🎫", 3),
     ("badge", "ba_dost", "Can Dost Rozeti", "#e0115f", "#ff7aa8", "🤝", 1),
     ("avatar", "ba_efsane_tac", "Efsane Hakan Tacı", "#c99700", "#fff2a0", "👑", 4),
     ("avatar", "ba_bozkurt_ruhu", "Bozkurt Ruhu", "#aebfe0", "#ffffff", "🐺", 4),

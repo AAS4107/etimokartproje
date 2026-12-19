@@ -1,9 +1,9 @@
-"""Beta Pass, başarımlar ve seri ödülleri (yalnızca veri/kural; veritabanı işleri sunucudadır)."""
+"""Etimoyol, başarımlar ve seri ödülleri (yalnızca veri/kural; veritabanı işleri sunucudadır)."""
 import katalog
 
-TIERS = 50                 # Beta Pass kademe sayısı
+TIERS = 50                 # Etimoyol kademe sayısı
 JETON_PER_TIER = 100       # her kademe için gereken jeton
-PREMIUM_COST = 500         # Beta Pass Artı (ödüllü yol) altın bedeli
+PREMIUM_COST = 500         # Etimoyol Artı (ödüllü yol) altın bedeli
 DAILY_JETON_CAP = 500      # günlük kazanılabilecek en çok jeton (bot/kasma sınırı)
 MONTHLY_WINNER_GOLD = 1000
 MONTH_NAMES = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -74,7 +74,7 @@ ACHIEVEMENTS = (
          [15, 80, 300], [10, 50, 120], {0: "ba_dost"}) +
     _fam("galip", "Yenilmez", "Üst üste {n} kapışma kazan", "🛡️", "best_win_streak", [3, 5, 10],
          [50, 150, 500], [30, 60, 150], {}) +
-    _fam("gecis", "Pass Ustası", "Beta Pass'te {n}. kademeye ulaş (tek sezonda)", "🎫", "best_pass_tier", [10, 25, 50],
+    _fam("gecis", "Etimoyol Ustası", "Etimoyol'da {n}. kademeye ulaş (tek sezonda)", "🎫", "best_pass_tier", [10, 25, 50],
          [50, 200, 800], [0, 0, 0], {2: "ba_pass_ustasi"}) +
     _fam("ay", "Ayın Yıldızı", "Bir ayın puan birincisi ol", "🥇", "month_wins", [1, 3],
          [500, 2000], [200, 500], {1: "ba_efsane_tac"})
