@@ -27,13 +27,13 @@ Python sunucusu (`etimokart_server.py`) ve C# sunucusu (`EtimokartServer/`) **ay
 ## Hesap
 | İstek | Gövde | Yanıt |
 |---|---|---|
-| `POST /api/register` | `{username,password}` | `{token,user}` — kullanıcı adı 2-20 karakter (a-z, Türkçe harfler, rakam, boşluk, `_ - . @`), şifre 6-72 karakter. 409 `name_taken` |
-| `POST /api/login` | `{username,password}` | `{token,user}` — 401 `bad_credentials`; çok hata → 429 `locked` |
+| `POST /api/register` | `{username,password}` | `{token,user}` - kullanıcı adı 2-20 karakter (a-z, Türkçe harfler, rakam, boşluk, `_ - . @`), şifre 6-72 karakter. 409 `name_taken` |
+| `POST /api/login` | `{username,password}` | `{token,user}` - 401 `bad_credentials`; çok hata > 429 `locked` |
 | `POST /api/logout` | – | `{ok:true}` |
 | `GET /api/me` | – | `{user}` |
-| `POST /api/delete_account` | `{password}` | `{ok:true}` — hesap ve tüm verileri kalıcı silinir |
+| `POST /api/delete_account` | `{password}` | `{ok:true}` - hesap ve tüm verileri kalıcı silinir |
 
-Kullanıcı adı büyük/küçük harf (Türkçe kurallarıyla: `I→ı`, `İ→i`) ve fazla boşluk gözetmeden aranır.
+Kullanıcı adı büyük/küçük harf (Türkçe kurallarıyla: `I>ı`, `İ>i`) ve fazla boşluk gözetmeden aranır.
 
 ## Tek kişilik oyun (kelimeyi, cevabı ve puanı SUNUCU hesaplar)
 `word` nesnesi: `{"id":12,"shown":["alma"],"can_hint":true,"remaining":98}` (`shown`: gösterilecek evrim basamakları; ipucu alınınca `son hal` hariç hepsi gelir).
@@ -60,62 +60,62 @@ Toplam puana yalnızca oyun BİTİNCE `max(0, oyun_puanı)` eklenir; 24 saatte e
 (`rank_up`: yeni ünvan adı ya da `null`; `gain`: toplama gerçekten eklenen puan).
 
 ## Sıralama tablosu (herkese açık, giriş gerekmez)
-`GET /api/leaderboard` → `[{username,total_score,best_score,wins,look:{avatar,frame,title,badge}}, …]` (en çok 100, sunucuda 10 sn önbellek). `look` kuşanılan kozmetiklerin kısa özetidir.
+`GET /api/leaderboard` > `[{username,total_score,best_score,wins,look:{avatar,frame,title,badge}}, ...]` (en çok 100, sunucuda 10 sn önbellek). `look` kuşanılan kozmetiklerin kısa özetidir.
 
 ## Mağaza (1000'den fazla kozmetik)
 * Kategoriler: `avatar` (Resim) `bg` (Arka Resim) `frame` (Çerçeve) `wstyle` (Yazı) `fx` (Etki) `title` (Ünvan) `badge` (Rozet). Ürün: `{id,name,price,desc,tint,tint2,icon,rarity,src,owned,active,locked}`.
   `rarity`: Yaygın · Nadir · Destansı · Efsanevi · Mitik. `src`: `shop` (satılık) | `pass` (Etimoyol ödülü) | `basarim` | `sezon` (aylık birinci). `src != shop` olanlar satın alınamaz (403 `not_for_sale`). `tint`: `#rrggbb` | `"rainbow"` | `null`.
-* `GET /api/shop` (parametresiz, eski istemciler için) → `{gold, categories:[{key,title,items:[…]}]}` yalnızca temel ürünler + sahip olunanlar.
-* `GET /api/shop?cat=avatar&page=1&per=24&q=sultan&rarity=Mitik&only=satilik|sahip|ozel&sort=fiyat|nadirlik|ad` → `{gold,tabs,cat,title,total,page,pages,items}` (sayfalı, süzgeçli tam katalog).
-* `POST /api/shop/buy {item_id}` → `{message,user}` (satın alır ve kuşanır; 402 `no_gold`, 409 `already_owned`, 404 `no_item`, 403 `not_for_sale`)
-* `POST /api/shop/equip {item_id}` → `{message,user}` (sahip olunan ürünü kuşanır; 403 `not_owned`)
+* `GET /api/shop` (parametresiz, eski istemciler için) > `{gold, categories:[{key,title,items:[...]}]}` yalnızca temel ürünler + sahip olunanlar.
+* `GET /api/shop?cat=avatar&page=1&per=24&q=sultan&rarity=Mitik&only=satilik|sahip|ozel&sort=fiyat|nadirlik|ad` > `{gold,tabs,cat,title,total,page,pages,items}` (sayfalı, süzgeçli tam katalog).
+* `POST /api/shop/buy {item_id}` > `{message,user}` (satın alır ve kuşanır; 402 `no_gold`, 409 `already_owned`, 404 `no_item`, 403 `not_for_sale`)
+* `POST /api/shop/equip {item_id}` > `{message,user}` (sahip olunan ürünü kuşanır; 403 `not_owned`)
 * `user.look` kuşanılan ürünlerin özeti, `user.claimable` alınmayı bekleyen ödül sayısıdır.
 
 ## Etimoyol, başarımlar, seriler, aylık birincilik
 Sezon = takvim ayı (Türkiye saati). Her ay Etimoyol sıfırlanır (kazanılan ürünler kalır). 50 kademe, kademe başına 100 jeton; ücretsiz yol + "Artı" yol (500 altın). Her ayın kendine özel ürünleri vardır.
 Jeton: doğru kelime +2 (oyun başına en çok 100) · en az 5 doğrulu oyun +10 · kapışma galibiyeti +30 / beraberlik +15 / yenilgi +10 · günlük giriş ödülü +25 · günlük sınır 500 (giriş ödülü hariç).
-* `GET /api/pass` → `{season,title,ends_in,jeton,tier,premium,premium_cost,rewards:[{tier,reached,free:{gold,jeton,item,claimed},premium:{…}}]}`
+* `GET /api/pass` > `{season,title,ends_in,jeton,tier,premium,premium_cost,rewards:[{tier,reached,free:{gold,jeton,item,claimed},premium:{...}}]}`
 * `POST /api/pass/premium` (402 `no_gold`, 409 `already_premium`) · `POST /api/pass/claim {track:"free"|"premium",tier}` (403 `tier_locked` / `need_premium`, 409 `already_claimed`) · `POST /api/pass/claim_all`
-* `GET /api/achievements` → `{achievements:[{key,name,desc,icon,target,value,done,claimed,reward}],done,total}` · `POST /api/achievements/claim {key | "hepsi"}`
-* `GET /api/streaks` → giriş serisi, 7 günlük döngü, dönüm noktaları (7/14/30/60/100 gün), en uzun doğru serisi, kapışma galibiyet serisi · `POST /api/streaks/claim` (günde bir; 409 `already_claimed`)
-* `GET /api/season` → bu ayın ilk 10'u, senin puanın/sıran, geçmiş birincilar. Her ayın sonunda **o ayın puan birincisine 1000 altın** + "Ayın Birincisi Rozeti" otomatik verilir (her ay bir kez; sunucu kapalı kalsa bile sonradan tamamlanır).
+* `GET /api/achievements` > `{achievements:[{key,name,desc,icon,target,value,done,claimed,reward}],done,total}` · `POST /api/achievements/claim {key | "hepsi"}`
+* `GET /api/streaks` > giriş serisi, 7 günlük döngü, dönüm noktaları (7/14/30/60/100 gün), en uzun doğru serisi, kapışma galibiyet serisi · `POST /api/streaks/claim` (günde bir; 409 `already_claimed`)
+* `GET /api/season` > bu ayın ilk 10'u, senin puanın/sıran, geçmiş birincilar. Her ayın sonunda **o ayın puan birincisine 1000 altın** + "Ayın Birincisi Rozeti" otomatik verilir (her ay bir kez; sunucu kapalı kalsa bile sonradan tamamlanır).
 * Yönetici: `POST /api/admin/pass {username, jeton?, premium?}`
 
 ## Arkadaşlar
 `entry` = `{username,total_score,title,online,wins,losses}`
-* `GET /api/friends` → `{friends:[entry], incoming:[entry], outgoing:[entry]}`
-* `POST /api/friends/request {username}` → `{status:"pending"|"accepted",message}` (karşı taraf zaten istek göndermişse otomatik kabul)
-* `POST /api/friends/accept {username}` / `decline` / `remove` → `{message}`
+* `GET /api/friends` > `{friends:[entry], incoming:[entry], outgoing:[entry]}`
+* `POST /api/friends/request {username}` > `{status:"pending"|"accepted",message}` (karşı taraf zaten istek göndermişse otomatik kabul)
+* `POST /api/friends/accept {username}` / `decline` / `remove` > `{message}`
 
 ## Canlı kapışma (istemci ~0,8 sn'de bir durumu yoklar)
 Kurallar: sadece arkadaşlar; 10 tur; her tur 20 sn; tur arası 3 sn; başlamadan 3 sn geri sayım; bir turu ilk doğru bilen 1 puan alır;
 yanlış tahminde 1,5 sn beklenir; 45 sn haber vermeyen taraf çekilmiş sayılır. Ödül: galibiyet +30, beraberlik +10, yenilgi +5 altın
 (günde en çok 10 ödüllü kapışma; en az 3 tur oynanmamışsa çekilmede ödül/galibiyet yok).
 
-* `POST /api/duel/invite {username,level}` → `{duel_id,message}`
-* `GET /api/duels` → `{incoming:[{id,from,level,expires_in}], active:<id|null>, history:[{opponent,level,my_score,opp_score,result}]}` (`result`: win|lose|draw)
-* `POST /api/duel/accept {duel_id}` → `{duel_id}` · `POST /api/duel/decline {duel_id}` → `{message}` · `POST /api/duel/cancel {duel_id}` → `{message}` (bekleyen daveti iptal eder / aktif kapışmayı bırakan yenik sayılır)
-* `GET /api/duel/state?duel_id=N` → görünüm:
+* `POST /api/duel/invite {username,level}` > `{duel_id,message}`
+* `GET /api/duels` > `{incoming:[{id,from,level,expires_in}], active:<id|null>, history:[{opponent,level,my_score,opp_score,result}]}` (`result`: win|lose|draw)
+* `POST /api/duel/accept {duel_id}` > `{duel_id}` · `POST /api/duel/decline {duel_id}` > `{message}` · `POST /api/duel/cancel {duel_id}` > `{message}` (bekleyen daveti iptal eder / aktif kapışmayı bırakan yenik sayılır)
+* `GET /api/duel/state?duel_id=N` > görünüm:
 ```json
 {"id":7,"status":"active","phase":"round","level":"kolay","total":10,"round":3,"me":"Ali","opponent":"Veli",
  "my_score":1,"opp_score":2,"server_time":1764000000.5,"log":[{"answer":"su","winner":"a"}],
  "word":{"id":5,"shown":["suv"]},"time_left":14.2,"locked_for":0.0}
 ```
 `phase` değerleri ve ek alanlar:
-  * `pending` → `invited_by_me`, `expires_in`
-  * `countdown` → `starts_in`
-  * `round` → `word{id,shown}`, `time_left`, `locked_for`
-  * `between` → `next_in`, `last:{answer,winner:"me"|"opp"|null}`
-  * `finished` → `result:"win"|"lose"|"draw"`, `gold`
-  * `declined` | `expired` | `cancelled` → kapışma başlamadan bitti
-* `POST /api/duel/guess {duel_id,guess}` → `{result:"correct"|"wrong"|"locked"|"late"|"empty", locked_for?}`
+  * `pending` > `invited_by_me`, `expires_in`
+  * `countdown` > `starts_in`
+  * `round` > `word{id,shown}`, `time_left`, `locked_for`
+  * `between` > `next_in`, `last:{answer,winner:"me"|"opp"|null}`
+  * `finished` > `result:"win"|"lose"|"draw"`, `gold`
+  * `declined` | `expired` | `cancelled` > kapışma başlamadan bitti
+* `POST /api/duel/guess {duel_id,guess}` > `{result:"correct"|"wrong"|"locked"|"late"|"empty", locked_for?}`
 
 ## Sistem
-`GET /api/health` → `{ok:true,version:"1.0"}`
+`GET /api/health` > `{ok:true,version:"1.0"}`
 
 ## Güvenlik özeti (sunucu tarafı)
 Puan/altın yalnızca sunucuda hesaplanır · scrypt (Python) / PBKDF2-SHA256 (C#) şifre özeti · rastgele oturum anahtarı, veritabanında yalnızca SHA-256 özeti ·
-yanlış girişte kilit (5 hata/IP+kullanıcı → 5 dk, 30 hata/kullanıcı → 15 dk) · IP başına hız sınırları · 4 KB istek sınırı ·
+yanlış girişte kilit (5 hata/IP+kullanıcı > 5 dk, 30 hata/kullanıcı > 15 dk) · IP başına hız sınırları · 4 KB istek sınırı ·
 parametreli SQL · tek aktif oyun · tahmin hız sınırı · günlük puan sınırı · kapışma ödül sınırı · CORS yalnızca izinli adreslere.
 
 ## İndirmeler
@@ -127,25 +127,25 @@ Dosyalar sunucudaki indirme klasöründedir (`ETIMOKART_DOWNLOAD_DIR`, varsayıl
 | GET | `/api/download/<dosya>` | dosyayı gönderir (Range destekli; IP başına saatte 60). `.aab` için `?t=<bilet>` şart |
 
 ## Yönetici modu
-Giriş: `POST /api/admin/login {password}` → `{token, expires_in}` (şifre `ETIMOKART_ADMIN_PASSWORD`, varsayılan `Etimokart-Admin-2026`; 5 hatada 5 dk kilit; belirteç 12 saat geçerli, bellekte tutulur).
+Giriş: `POST /api/admin/login {password}` > `{token, expires_in}` (şifre `ETIMOKART_ADMIN_PASSWORD`, varsayılan `Etimokart-Admin-2026`; 5 hatada 5 dk kilit; belirteç 12 saat geçerli, bellekte tutulur).
 Tüm yönetici uçlarına `Authorization: Bearer <yönetici belirteci>` gönderilir. Yetkisiz isteğe `401/403` döner. (`ETIMOKART_ADMINS` listesindeki hesapların normal oturumu da kabul edilir.)
 
 | Yöntem | Yol | Gövde / sorgu | Açıklama |
 |---|---|---|---|
 | POST | `/api/admin/login` | `{password}` | yönetici belirteci alır |
-| POST | `/api/admin/logout` | — | belirteci kapatır |
-| GET | `/api/admin/stats` | — | oyuncu, 24 saat aktif, oyun, kapışma, engelli sayıları |
-| GET | `/api/admin/users?q=ad` | — | en son görülen 100 oyuncu |
-| GET | `/api/admin/user?username=ad` | — | oyuncu ayrıntısı (eşyalar, kuşanılanlar, oturum sayısı) + eşya kataloğu |
-| POST | `/api/admin/gold` | `{username, amount}` | altın ekler/düşürür (−100000…100000, 0'ın altına inmez) |
+| POST | `/api/admin/logout` | - | belirteci kapatır |
+| GET | `/api/admin/stats` | - | oyuncu, 24 saat aktif, oyun, kapışma, engelli sayıları |
+| GET | `/api/admin/users?q=ad` | - | en son görülen 100 oyuncu |
+| GET | `/api/admin/user?username=ad` | - | oyuncu ayrıntısı (eşyalar, kuşanılanlar, oturum sayısı) + eşya kataloğu |
+| POST | `/api/admin/gold` | `{username, amount}` | altın ekler/düşürür (−100000...100000, 0'ın altına inmez) |
 | POST | `/api/admin/score` | `{username, amount}` ya da `{username, set}` | toplam puanı artırır/kırar ya da kesin değer verir (0'ın altına inmez) |
 | POST | `/api/admin/item` | `{username, item_id, action:"give"\|"take"}` | eşya verir/alır (ücretsiz varsayılan eşya alınamaz; kuşanılan eşya alınırsa varsayılana döner) |
 | POST | `/api/admin/ban` | `{username, banned:true\|false}` | hesabı engeller (oturumları kapanır, giriş 403 `banned`) / engeli kaldırır |
 | POST | `/api/admin/reset_password` | `{username, new_password}` | şifreyi değiştirir, eski oturumlar kapanır |
 | POST | `/api/admin/delete_user` | `{username}` | oyuncuyu siler |
 | GET | `/api/admin/logs` | `?kind=hepsi\|olay\|yonetici\|erisim\|hata&n=300&q=süzgeç` | sunucu günlüğü (son kayıtlar) + `error_log_tail` (hata.log sonu) |
-| GET | `/api/admin/downloads` | — | indirme klasörünün tamamı (AAB dahil) + `slots` (bilinen 16 dosya yuvası: var/yok, boyut, tarih) + `max_upload` |
-| GET | `/api/admin/upload_check?target=ad` | — | **1. adım (önce sorar):** hedef dosya var mı (boyut/tarih), yuvası hangisi; 10 dk'lık tek kullanımlık `ticket` verir. Hiçbir şey değişmez |
+| GET | `/api/admin/downloads` | - | indirme klasörünün tamamı (AAB dahil) + `slots` (bilinen 16 dosya yuvası: var/yok, boyut, tarih) + `max_upload` |
+| GET | `/api/admin/upload_check?target=ad` | - | **1. adım (önce sorar):** hedef dosya var mı (boyut/tarih), yuvası hangisi; 10 dk'lık tek kullanımlık `ticket` verir. Hiçbir şey değişmez |
 | PUT | `/api/admin/upload?target=ad&ticket=...` | ham dosya gövdesi (`Content-Length` şart) | **2. adım:** dosyayı yükler; aynı adlı dosya varsa atomik olarak yerini alır. Biletsiz istek 403 `confirm_required` |
 | POST | `/api/admin/download_ticket` | `{name}` | 60 sn geçerli, tek kullanımlık indirme adresi (`{url}`) |
 

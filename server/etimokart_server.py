@@ -46,7 +46,7 @@ TRUST_PROXY = os.environ.get("ETIMOKART_TRUST_PROXY", "0") == "1"
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ETIMOKART_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 # Yönetici hesapları: virgülle ayrılmış kullanıcı adları. Yönetici, normal giriş ekranından
-# KENDİ şifresiyle girer (ayrı bir yönetici şifresi yoktur).
+# kendi şifresiyle girer (ayrı bir yönetici şifresi yoktur).
 ADMINS = {a.strip().lower() for a in os.environ.get("ETIMOKART_ADMINS", "").split(",") if a.strip()}
 
 # "Yönetici modu": sitedeki yönetici paneline bu şifreyle girilir (hesap gerekmez). Değiştirmek için
@@ -60,8 +60,8 @@ DOWNLOAD_DIR = os.environ.get("ETIMOKART_DOWNLOAD_DIR", os.path.join(os.path.dir
 ADMIN_ONLY_EXT = (".aab",)      # yalnızca Yönetici modunda; klasördeki diğer tüm dosyalar herkese açıktır
 MAX_UPLOAD_BYTES = int(os.environ.get("ETIMOKART_MAX_UPLOAD_MB", "600")) * 1024 * 1024   # Yönetici modundan yüklenebilen en büyük dosya
 
-# Dosya adları TEK yerde (burada) tutulur: sürüm değişince yalnızca SURUM değişir. Site adları/sırayı sunucudan alır.
-SURUM = os.environ.get("ETIMOKART_SURUM", "1.0")
+# Dosya adları burada tutulur, sürüm değişince yalnızca SURUM değişir. Site adları ve sırayı sunucudan alır.
+SURUM = os.environ.get("ETIMOKART_SURUM", "5.0")
 DOSYA_YUVALARI = [   # (kimlik, dosya adı, görünen ad, simge, sıra)
     ("android-apk",      f"Etimokart-{SURUM}-Android.apk",                  "Android (APK)", "", 0),
     ("android-aab",      f"Etimokart-{SURUM}-Android.aab",                  "Android (AAB · Play Store paketi)", "", 1),
@@ -143,7 +143,7 @@ def log_error(where, exc=None):
     text = "[%s] %s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), where, traceback.format_exc() if exc is not None else "")
     sys.stderr.write(text)
     with RING_LOCK:
-        RING.append((time.time(), "hata", where + ((" — " + repr(exc)) if exc is not None else "")))
+        RING.append((time.time(), "hata", where + ((" - " + repr(exc)) if exc is not None else "")))
     try:
         if os.path.exists(ERROR_LOG) and os.path.getsize(ERROR_LOG) > 1024 * 1024:
             os.replace(ERROR_LOG, ERROR_LOG + ".eski")
@@ -412,7 +412,7 @@ def default_active():
 
 
 def inv_of(u):
-    """(sahip olunanlar, kullanımdakiler) — sonradan eklenen kategoriler için varsayılanlar tamamlanır."""
+    """(sahip olunanlar, kullanımdakiler) - sonradan eklenen kategoriler için varsayılanlar tamamlanır."""
     owned, active = json.loads(u["owned"]), json.loads(u["active"])
     for key, ids in default_owned().items():
         lst = owned.setdefault(key, [])
@@ -635,7 +635,7 @@ def h_delete_account(c):
 
 ADMIN_TOKENS = {}                 # sha256(token) -> bitiş zamanı (bellekte; servis yeniden başlayınca yönetici modundan çıkılır)
 ADMIN_LOCK = threading.Lock()
-DOWNLOAD_TICKETS = {}             # bilet -> (dosya adı, bitiş)  — AAB gibi yönetici dosyaları için 60 sn'lik tek kullanımlık bağlantı
+DOWNLOAD_TICKETS = {}             # bilet -> (dosya adı, bitiş)  - AAB gibi yönetici dosyaları için 60 sn'lik tek kullanımlık bağlantı
 
 
 def admin_token_ok(token):
@@ -758,7 +758,7 @@ def h_admin_gold(c):
     with LOCK:
         new_gold = max(0, u["gold"] + amount)
         db().execute("UPDATE users SET gold=? WHERE id=?", (new_gold, u["id"]))
-    _admin_log(c, "Altın: %s %+d → %d" % (u["username"], amount, new_gold))
+    _admin_log(c, "Altın: %s %+d > %d" % (u["username"], amount, new_gold))
     return {"ok": True, "gold": new_gold, "message": f"{u['username']} altını: {new_gold}"}
 
 
@@ -777,7 +777,7 @@ def h_admin_score(c):
         new = max(0, setv if setv is not None else u["total_score"] + amount)
         db().execute("UPDATE users SET total_score=? WHERE id=?", (new, u["id"]))
         _LB_CACHE["t"] = 0
-    _admin_log(c, "Puan: %s %d → %d" % (u["username"], u["total_score"], new))
+    _admin_log(c, "Puan: %s %d > %d" % (u["username"], u["total_score"], new))
     return {"ok": True, "total_score": new, "message": f"{u['username']} toplam puanı: {new}"}
 
 
@@ -1375,7 +1375,7 @@ def season_end(t=None):
 
 def season_title(sk):
     mo = int(sk[5:7])
-    return "%s %s — %s" % (gecis.MONTH_NAMES[mo], sk[:4], gecis.season_theme(mo))
+    return "%s %s - %s" % (gecis.MONTH_NAMES[mo], sk[:4], gecis.season_theme(mo))
 
 
 def stats_row(uid):
@@ -1499,7 +1499,7 @@ def _close_seasons():
                      (sk, w["user_id"], w["username"], w["score"], gecis.MONTHLY_WINNER_GOLD, now()))
         _grant(w["user_id"], {"gold": gecis.MONTHLY_WINNER_GOLD, "item": gecis.katalog.SEASON_ITEM[1]["id"]})
         stat_add(w["user_id"], month_wins=1)
-        olay("olay", "Aylık birinci (%s): %s, %d puan → %d altın" % (sk, w["username"], w["score"], gecis.MONTHLY_WINNER_GOLD))
+        olay("olay", "Aylık birinci (%s): %s, %d puan > %d altın" % (sk, w["username"], w["score"], gecis.MONTHLY_WINNER_GOLD))
 
 
 def _claimed(p, track):
@@ -1756,7 +1756,7 @@ def h_admin_pass(c):
         prem = p["premium"] if c.body.get("premium") is None else (1 if c.body.get("premium") else 0)
         db().execute("UPDATE pass_state SET jeton=?, premium=? WHERE user_id=?", (nj, prem, u["id"]))
         stat_max(u["id"], "best_pass_tier", pass_tier(nj))
-    _admin_log(c, "Etimoyol: %s jeton %+d → %d, Artı=%d" % (u["username"], jeton, nj, prem))
+    _admin_log(c, "Etimoyol: %s jeton %+d > %d, Artı=%d" % (u["username"], jeton, nj, prem))
     return {"ok": True, "message": "%s: %d jeton, Artı yol %s" % (u["username"], nj, "açık" if prem else "kapalı")}
 
 #  ARKADAŞLAR

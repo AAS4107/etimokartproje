@@ -90,7 +90,7 @@ def _shade(hexc, f):
 
 
 def build_shop_extra():
-    """{kategori: [ürünler]} — satın alınabilir (src='shop') yeni ürünler."""
+    """{kategori: [ürünler]} - satın alınabilir (src='shop') yeni ürünler."""
     out = {k: [] for k in CAT_ORDER}
     M = MATERIALS
     n = 0
@@ -169,7 +169,7 @@ SEASON_THEMES = {
     9: ("Hasat Zamanı", "#c68a00", "#ffe69a", "🌾"), 10: ("Altın Sonbahar", "#b8541a", "#ffd2a8", "🍁"),
     11: ("Sis ve Sır", "#5c6bc0", "#d1d7ff", "🌫️"), 12: ("Kar Sarayı", "#4fc3f7", "#ffffff", "🏰"),
 }
-# (kategori, kod, ad eki, simge yok→tema simgesi, nadirlik, özel)
+# (kategori, kod, ad eki, simge yok>tema simgesi, nadirlik, özel)
 PASS_SLOTS = [("avatar", "av", "Muhafızı", 3, "premium"), ("frame", "fr", "Çerçevesi", 3, "premium"),
               ("bg", "bg", "Manzarası", 3, "premium"), ("wstyle", "ws", "Yazısı", 2, "premium"),
               ("fx", "fx", "Gösterisi", 3, "premium"), ("title", "un", "Ustası", 4, "premium"),
@@ -180,7 +180,7 @@ PASS_SLOTS = [("avatar", "av", "Muhafızı", 3, "premium"), ("frame", "fr", "Çe
 
 
 def pass_items():
-    """[(kategori, ürün)] — 12 ay x 9 ürün."""
+    """[(kategori, ürün)] - 12 ay x 9 ürün."""
     out = []
     for mo, (tn, c1, c2, emo) in SEASON_THEMES.items():
         for cat, code, suffix, r, track in PASS_SLOTS:

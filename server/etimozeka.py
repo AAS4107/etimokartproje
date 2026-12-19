@@ -103,7 +103,7 @@ KONU_DISI = ("Bu konuda yardımcı olamam. Yalnızca etimoloji (kelime kökenler
 
 
 def _kelime_zincirleri():
-    """{aksansız biçim: 'a -> b -> c'} — oyundaki kelime listelerinden."""
+    """{aksansız biçim: 'a -> b -> c'} - oyundaki kelime listelerinden."""
     out = {}
     for lst in (data.EASY_LIST, data.MEDIUM_LIST, data.HARD_LIST):
         for line in lst:
