@@ -1,23 +1,21 @@
 """Etimoyol, başarımlar ve seri ödülleri (yalnızca veri/kural; veritabanı işleri sunucudadır)."""
 import katalog
 
-TIERS = 50                 # Etimoyol kademe sayısı
-JETON_PER_TIER = 100       # her kademe için gereken jeton
-PREMIUM_COST = 500         # Etimoyol Artı (ödüllü yol) altın bedeli
-DAILY_JETON_CAP = 500      # günlük kazanılabilecek en çok jeton (bot/kasma sınırı)
+TIERS = 50
+JETON_PER_TIER = 100
+PREMIUM_COST = 500
+DAILY_JETON_CAP = 500
 MONTHLY_WINNER_GOLD = 1000
 MONTH_NAMES = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 # jeton kaynakları
 JETON_PER_CORRECT = 2
-JETON_GAME_BONUS = 10          # en az 5 doğru yapılan oyun
+JETON_GAME_BONUS = 10
 JETON_DUEL = {"win": 30, "draw": 15, "lose": 10}
 JETON_DAILY = 25
 
-# günlük giriş ödülü: serinin 1..7. günü (sonra başa sarar)
 DAILY_GOLD = [10, 15, 20, 25, 30, 40, 75]
 DAILY_JETON_BONUS = [0, 0, 0, 0, 0, 0, 75]
-# seri dönüm noktaları (gün): ek ödül (bir kez, ulaşıldığı gün verilir)
 STREAK_MILESTONES = {7: {"gold": 100}, 14: {"gold": 200}, 30: {"gold": 500, "jeton": 200},
                      60: {"gold": 1000}, 100: {"gold": 2000, "item": "ba_yuzuncu_gun"}}
 
@@ -39,7 +37,6 @@ def tier_rewards(month, tier):
     return {"free": free, "premium": prem}
 
 
-# (anahtar, ad, açıklama, simge, istatistik, hedef, altın, jeton, ürün)
 def _fam(prefix, name, desc, icon, stat, targets, golds, jetons, items=None):
     out = []
     roman = ["I", "II", "III", "IV", "V", "VI"]

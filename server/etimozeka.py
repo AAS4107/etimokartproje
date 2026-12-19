@@ -22,7 +22,7 @@ AI_MODEL = os.environ.get("ETIMOKART_AI_MODEL", "qwen2.5:0.5b")
 AI_TIMEOUT = float(os.environ.get("ETIMOKART_AI_TIMEOUT", "90"))
 MAX_QUESTION = 300
 
-_BUSY = threading.BoundedSemaphore(1)       # 1 GB bellekte aynı anda tek model çağrısı
+_BUSY = threading.BoundedSemaphore(1)
 _STATUS = {"t": 0.0, "ok": False}
 
 _FOLD = str.maketrans({"ı": "i", "İ": "i", "I": "i", "ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ö": "o", "Ö": "o",

@@ -37,7 +37,6 @@ import gecis  # noqa: E402
 
 VERSION = "1.0"
 
-#  AYARLAR
 
 DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "etimokart.db"))
 HOST = os.environ.get("ETIMOKART_HOST", "127.0.0.1")
@@ -45,24 +44,18 @@ PORT = int(os.environ.get("ETIMOKART_PORT", "8080"))
 TRUST_PROXY = os.environ.get("ETIMOKART_TRUST_PROXY", "0") == "1"
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ETIMOKART_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
-# Yönetici hesapları: virgülle ayrılmış kullanıcı adları. Yönetici, normal giriş ekranından
-# kendi şifresiyle girer (ayrı bir yönetici şifresi yoktur).
 ADMINS = {a.strip().lower() for a in os.environ.get("ETIMOKART_ADMINS", "").split(",") if a.strip()}
 
-# "Yönetici modu": sitedeki yönetici paneline bu şifreyle girilir (hesap gerekmez). Değiştirmek için
-# ETIMOKART_ADMIN_PASSWORD ayarla (ör. /etc/etimokart.env) ve servisi yeniden başlat.
 ADMIN_PASSWORD = os.environ.get("ETIMOKART_ADMIN_PASSWORD", "Etimokart-Admin-2026")
 ADMIN_TOKEN_HOURS = 12
 
-# İndirilebilir dosyalar (APK, EXE, DEB, ...). Klasöre dosya atmak yeterli, sunucuyu yeniden başlatmaya gerek yok.
 DOWNLOAD_DIR = os.environ.get("ETIMOKART_DOWNLOAD_DIR", os.path.join(os.path.dirname(os.path.abspath(
     os.environ.get("ETIMOKART_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "etimokart.db")))), "indir"))
-ADMIN_ONLY_EXT = (".aab",)      # yalnızca Yönetici modunda; klasördeki diğer tüm dosyalar herkese açıktır
-MAX_UPLOAD_BYTES = int(os.environ.get("ETIMOKART_MAX_UPLOAD_MB", "600")) * 1024 * 1024   # Yönetici modundan yüklenebilen en büyük dosya
+ADMIN_ONLY_EXT = (".aab",)
+MAX_UPLOAD_BYTES = int(os.environ.get("ETIMOKART_MAX_UPLOAD_MB", "600")) * 1024 * 1024
 
-# Dosya adları burada tutulur, sürüm değişince yalnızca SURUM değişir. Site adları ve sırayı sunucudan alır.
 SURUM = os.environ.get("ETIMOKART_SURUM", "5.0")
-DOSYA_YUVALARI = [   # (kimlik, dosya adı, görünen ad, simge, sıra)
+DOSYA_YUVALARI = [
     ("android-apk",      f"Etimokart-{SURUM}-Android.apk",                  "Android (APK)", "", 0),
     ("android-aab",      f"Etimokart-{SURUM}-Android.aab",                  "Android (AAB · Play Store paketi)", "", 1),
     ("windows-kurulum",  f"Etimokart-Kurulum-{SURUM}.exe",                  "Windows · Kurulum (Setup)", "", 10),
@@ -82,19 +75,18 @@ DOSYA_YUVALARI = [   # (kimlik, dosya adı, görünen ad, simge, sıra)
 ]
 SLOT_BY_NAME = {y[1]: y for y in DOSYA_YUVALARI}
 UPLOAD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,118}\.[A-Za-z0-9]{1,10}$")
-DOWNLOADS_PER_HOUR = 60         # IP başına
+DOWNLOADS_PER_HOUR = 60
 
-MAX_BODY = 4096                 # bayt; daha büyük istekler reddedilir
+MAX_BODY = 4096
 TOKEN_DAYS = 30
 NAME_MIN, NAME_MAX = 2, 20
 PASS_MIN, PASS_MAX = 6, 72
 LEVELS = ("kolay", "orta", "zor")
 
-# Hile önleme: bir kelime gösterildikten sonra bu süreden önce gelen tahminler kabul edilmez
-MIN_FIRST_GUESS = 1.2           # sn (kelime görünür görünmez)
-MIN_GUESS_GAP = 0.4             # sn (arka arkaya tahminler arası)
-GAME_IDLE_SECONDS = 2 * 3600    # bu kadar hareketsiz kalan oyun otomatik bitirilir (puanı hesaba işlenir)
-DAILY_SCORE_CAP = int(os.environ.get("ETIMOKART_DAILY_SCORE_CAP", "20000"))   # 24 saatte toplam puana en çok eklenebilecek puan (0 = sınırsız)
+MIN_FIRST_GUESS = 1.2
+MIN_GUESS_GAP = 0.4
+GAME_IDLE_SECONDS = 2 * 3600
+DAILY_SCORE_CAP = int(os.environ.get("ETIMOKART_DAILY_SCORE_CAP", "20000"))
 MAX_SESSIONS_PER_USER = 10
 
 # Kapışma
@@ -103,11 +95,11 @@ ROUND_SECONDS = 20.0
 BETWEEN_SECONDS = 3.0
 COUNTDOWN_SECONDS = 3.0
 WRONG_LOCK_SECONDS = 1.5
-FORFEIT_SECONDS = 45.0          # bu kadar süre haber vermeyen oyuncu çekilmiş sayılır
+FORFEIT_SECONDS = 45.0
 INVITE_TTL = 300.0
 DUEL_GOLD = {"win": 30, "lose": 5, "draw": 10}
-DUEL_REWARD_PER_DAY = 10        # günde en çok bu kadar kapışmada altın verilir (arkadaşla hile yapmayı sınırlar)
-MIN_ROUNDS_FOR_REWARD = 3       # bu kadar tur oynanmadan kapışmada galibiyet/altın sayılmaz (hemen çekilerek altın kasmayı engeller)
+DUEL_REWARD_PER_DAY = 10
+MIN_ROUNDS_FOR_REWARD = 3
 MAX_FRIENDS, MAX_PENDING = 100, 30
 
 
@@ -115,8 +107,8 @@ ERROR_LOG = os.environ.get("ETIMOKART_ERROR_LOG", os.path.join(os.path.dirname(o
 
 
 EVENT_LOG = os.environ.get("ETIMOKART_EVENT_LOG", os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "olay.log"))
-RING = collections.deque(maxlen=3000)      # yönetici modundaki "Loglar" sekmesi için son kayıtlar: (zaman, tür, metin)
-RING_ACCESS = collections.deque(maxlen=1500)   # HTTP erişim kayıtları ayrı tutulur (sık yoklama olayları ezmesin)
+RING = collections.deque(maxlen=3000)
+RING_ACCESS = collections.deque(maxlen=1500)
 RING_LOCK = threading.Lock()
 
 
@@ -127,7 +119,7 @@ def olay(kind, msg):
     with RING_LOCK:
         if kind == "erisim":
             RING_ACCESS.append((t, kind, str(msg)))
-            return                      # erişim kayıtları yalnızca bellekte (journalctl'de zaten var)
+            return
         RING.append((t, kind, str(msg)))
         try:
             if os.path.exists(EVENT_LOG) and os.path.getsize(EVENT_LOG) > 2 * 1024 * 1024:
@@ -155,7 +147,6 @@ def log_error(where, exc=None):
 LOCK = threading.RLock()
 _db = None
 
-#  YARDIMCILAR
 
 def tr_lower(text):
     if not text:
@@ -177,7 +168,7 @@ def sha256(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-_KDF_SLOTS = threading.BoundedSemaphore(3)   # aynı anda en çok 3 scrypt (her biri ~16 MB bellek kullanır)
+_KDF_SLOTS = threading.BoundedSemaphore(3)
 
 
 def _scrypt(pw, salt):
@@ -226,10 +217,9 @@ class Limiter:
 
 
 LIMITER = Limiter()
-FAILS = {}   # (ip, kullanıcı) / kullanıcı -> (hata_sayısı, ilk_hata_zamanı, kilit_bitişi)
+FAILS = {}
 FAILS_LOCK = threading.Lock()
 
-#  VERİTABANI
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(
@@ -350,7 +340,7 @@ def db():
         _db.execute("PRAGMA foreign_keys=ON")
         _db.execute("PRAGMA synchronous=NORMAL")
         _db.executescript(SCHEMA)
-        cols = {r[1] for r in _db.execute("PRAGMA table_info(games)").fetchall()}     # eski veritabanı geçişi
+        cols = {r[1] for r in _db.execute("PRAGMA table_info(games)").fetchall()}
         if "gain" not in cols:
             _db.execute("ALTER TABLE games ADD COLUMN gain INTEGER NOT NULL DEFAULT 0")
         if "finished_at" not in cols:
@@ -373,7 +363,6 @@ def reset_db_connection():
             _db.close()
         _db = None
 
-#  KELİMELER
 
 def _build_words():
     out = {}
@@ -401,7 +390,6 @@ def rank_info(score):
             nxt = data.RANKS[i + 1] if i + 1 < len(data.RANKS) else None
     return cur, nxt
 
-#  KULLANICI
 
 def default_owned():
     return {key: [items[0]["id"]] for key, _, items in data.SHOP}
@@ -495,7 +483,6 @@ def public_user(u, with_private=False):
             (u["id"], now() - INVITE_TTL)).fetchone()[0]
     return out
 
-#  İSTEK BAĞLAMI
 
 class Ctx:
     def __init__(self, method, path, query, body, ip, token):
@@ -520,7 +507,6 @@ def route(method, path, auth=True, limit=None):
         return fn
     return deco
 
-#  HESAP
 
 def _lock_state(keys):
     t = now()
@@ -537,7 +523,7 @@ def _register_fail(ip, lc):
     with FAILS_LOCK:
         for k, limit, lock_for in (((ip, lc), 5, 300), (lc, 30, 900)):
             n, first, until = FAILS.get(k, (0, t, 0))
-            if t - first > 900 and until < t:          # eski hataları unut: 15 dakikada 5 hata
+            if t - first > 900 and until < t:
                 n, first = 0, t
             n += 1
             if n >= limit:
@@ -558,7 +544,7 @@ def _clear_fails(ip, lc):
 def h_register(c):
     name = validate_username(c.body.get("username"))
     pw = validate_password(c.body.get("password"))
-    pw_hash = hash_pw(pw)           # kilidin dışında (yavaş işlem)
+    pw_hash = hash_pw(pw)
     with LOCK:
         if user_by_name(name):
             raise ApiError(409, "Bu kullanıcı adı zaten alınmış.", "name_taken")
@@ -587,7 +573,7 @@ def h_login(c):
         raise ApiError(429, f"Çok fazla hatalı deneme. {wait} saniye sonra tekrar dene.", "locked")
     with LOCK:
         row = user_by_name(name)
-    ok = check_pw(pw, row["pw_hash"] if row else _DUMMY_HASH)   # kullanıcı yoksa da aynı süre harcanır
+    ok = check_pw(pw, row["pw_hash"] if row else _DUMMY_HASH)
     if not row or not ok:
         _register_fail(c.ip, lc)
         olay("olay", "Başarısız giriş: %s (%s)" % (lc[:40], c.ip))
@@ -628,14 +614,13 @@ def h_delete_account(c):
         _register_fail(c.ip, "del:" + c.user["username_lc"])
         raise ApiError(403, "Şifre hatalı.", "bad_credentials")
     with LOCK:
-        db().execute("DELETE FROM users WHERE id=?", (c.user["id"],))     # oyun/oturum/arkadaşlık/kapışma zincirleme silinir
+        db().execute("DELETE FROM users WHERE id=?", (c.user["id"],))
     return {"ok": True}
 
-#  YÖNETİCİ MODU (şifreyle girilir; ayrıca ETIMOKART_ADMINS hesapları da yetkilidir)
 
-ADMIN_TOKENS = {}                 # sha256(token) -> bitiş zamanı (bellekte; servis yeniden başlayınca yönetici modundan çıkılır)
+ADMIN_TOKENS = {}
 ADMIN_LOCK = threading.Lock()
-DOWNLOAD_TICKETS = {}             # bilet -> (dosya adı, bitiş)  - AAB gibi yönetici dosyaları için 60 sn'lik tek kullanımlık bağlantı
+DOWNLOAD_TICKETS = {}
 
 
 def admin_token_ok(token):
@@ -840,7 +825,7 @@ def h_admin_reset_password(c):
     validate_password(pw)
     with LOCK:
         db().execute("UPDATE users SET pw_hash=? WHERE id=?", (hash_pw(pw), u["id"]))
-        db().execute("DELETE FROM sessions WHERE user_id=?", (u["id"],))    # eski oturumlar kapanır
+        db().execute("DELETE FROM sessions WHERE user_id=?", (u["id"],))
     _admin_log(c, "Şifre sıfırlandı: %s" % u["username"])
     return {"ok": True, "message": f"{u['username']} için yeni şifre ayarlandı."}
 
@@ -881,7 +866,7 @@ def h_admin_logs(c):
             continue
         lines.append(line)
     out = {"lines": lines[-n:], "kind": kind}
-    if kind in ("hepsi", "hata"):        # son hata ayrıntıları (hata.log kuyruğu: satır numaralı izler)
+    if kind in ("hepsi", "hata"):
         try:
             with open(ERROR_LOG, "rb") as f:
                 f.seek(0, os.SEEK_END)
@@ -891,7 +876,6 @@ def h_admin_logs(c):
             out["error_log_tail"] = []
     return out
 
-#  İNDİRMELER (APK herkese açık; AAB yalnızca yönetici modunda)
 
 def _ext_icon(name):
     low = name.lower()
@@ -953,7 +937,7 @@ def h_admin_download_ticket(c):
     return {"url": "/api/download/%s?t=%s" % (urllib.parse.quote(name), ticket)}
 
 
-UPLOAD_TICKETS = {}               # bilet -> (hedef dosya adı, bitiş): onay verilmeden yükleme/değiştirme yapılamaz
+UPLOAD_TICKETS = {}
 
 
 def _valid_target(name):
@@ -1027,7 +1011,7 @@ def _finish_game(g, reason, answer=None):
     old_title = rank_info(u["total_score"])[0]
     gain = max(0, g["score"])
     capped = False
-    if DAILY_SCORE_CAP > 0:                         # 24 saatte en çok DAILY_SCORE_CAP puan eklenir (bot/kasma sınırı)
+    if DAILY_SCORE_CAP > 0:
         used = db().execute("SELECT COALESCE(SUM(gain),0) FROM games WHERE user_id=? AND status='finished' AND finished_at>?",
                             (u["id"], t - 86400)).fetchone()[0]
         room = max(0, DAILY_SCORE_CAP - used)
@@ -1066,7 +1050,6 @@ def h_game_start(c):
     if level not in LEVELS:
         raise ApiError(400, "Geçersiz seviye.", "bad_level")
     with LOCK:
-        # açık kalmış eski oyunları bitir (puanı sunucu işler)
         for g in db().execute("SELECT * FROM games WHERE user_id=? AND status='active'", (c.user["id"],)).fetchall():
             _finish_game(g, "Yeni oyun başlatıldı.")
         order = list(range(len(WORDS[level])))
@@ -1200,11 +1183,10 @@ def h_game_finish(c):
         g = db().execute("SELECT * FROM games WHERE id=? AND user_id=?", (gid, c.user["id"])).fetchone()
         if not g:
             raise ApiError(404, "Oyun bulunamadı.", "no_game")
-        if g["status"] == "finished":                       # tekrar çağrılırsa aynı özet döner, puan bir daha eklenmez
+        if g["status"] == "finished":
             return {"summary": json.loads(g["summary"] or "{}")}
         return {"summary": _finish_game(g, "Oyun sonlandırıldı.")}
 
-#  SIRALAMA TABLOSU
 
 _LB_CACHE = {"t": 0, "rows": []}
 
@@ -1226,7 +1208,6 @@ def h_leaderboard(c):
             _LB_CACHE["t"] = now()
         return _LB_CACHE["rows"]
 
-#  MAĞAZA
 
 SHOP_INDEX = {it["id"]: (key, it) for key, _t, items in data.SHOP for it in items}
 BASE_IDS = {it["id"] for _k, _t, items in data.BASE_SHOP for it in items}
@@ -1253,8 +1234,7 @@ def _shop_view(key, it, owned, active):
 
 @route("GET", "/api/shop")
 def h_shop(c):
-    """Parametresiz: eski istemciler için küçük katalog (temel ürünler + sahip olunanlar).
-    ?cat=avatar&q=&rarity=&sort=&page=&per=&only= : sayfalı ve süzgeçli tam katalog (site bunu kullanır)."""
+    """Parametresiz: eski istemciler için küçük katalog (temel ürünler + sahip olunanlar)."""
     cat = c.query.get("cat", [""])[0]
     with LOCK:
         u = user_by_id(c.user["id"])
@@ -1272,7 +1252,7 @@ def h_shop(c):
         key, title, items = found[0]
         text = tr_lower(c.query.get("q", [""])[0])[:40]
         rarity = c.query.get("rarity", [""])[0]
-        only = c.query.get("only", [""])[0]            # sahip | satilik | ozel
+        only = c.query.get("only", [""])[0]
         sort = c.query.get("sort", ["fiyat"])[0]
         rows = []
         for it in items:
@@ -1349,8 +1329,6 @@ def h_shop_equip(c):
         db().execute("UPDATE users SET active=? WHERE id=?", (json.dumps(active), u["id"]))
         return {"message": f"'{item['name']}' kullanılıyor.", "user": public_user(user_by_id(u["id"]), True)}
 
-#  ETIMOYOL, BAŞARIMLAR, SERİLER, AYLIK BİRİNCİLİK
-#  Tüm sayaçlar sunucuda tutulur; istemci "şu kadar jeton ver" diyemez. Sezon = takvim ayı (Türkiye saati, UTC+3).
 
 TZ_OFFSET = 3 * 3600
 
@@ -1385,7 +1363,7 @@ def stats_row(uid):
 
 def stat_add(uid, **kw):
     stats_row(uid)
-    sets = ",".join("%s=%s+?" % (k, k) for k in kw)           # sütun adları yalnızca koddan gelir
+    sets = ",".join("%s=%s+?" % (k, k) for k in kw)
     db().execute("UPDATE user_stats SET %s WHERE user_id=?" % sets, (*kw.values(), uid))
 
 
@@ -1398,7 +1376,7 @@ def pass_get(uid):
     sk = season_key()
     db().execute("INSERT OR IGNORE INTO pass_state(user_id,season) VALUES(?,?)", (uid, sk))
     p = db().execute("SELECT * FROM pass_state WHERE user_id=?", (uid,)).fetchone()
-    if p["season"] != sk:                                           # yeni ay: jeton, ödül ve Artı yolu sıfırlanır
+    if p["season"] != sk:
         db().execute("UPDATE pass_state SET season=?, jeton=0, premium=0, claimed_free='[]', claimed_premium='[]', day='', day_jeton=0 "
                      "WHERE user_id=?", (sk, uid))
         p = db().execute("SELECT * FROM pass_state WHERE user_id=?", (uid,)).fetchone()
@@ -1658,7 +1636,7 @@ def _streak_view(u):
     last = st["last_claim_day"]
     claimed_today = last == today
     eff = st["login_streak"] if last in (today, yest) else 0
-    idx = ((eff - 1) % 7) if claimed_today else (eff % 7)       # bugün alınan / alınacak günün sırası (0-6)
+    idx = ((eff - 1) % 7) if claimed_today else (eff % 7)
     cycle = []
     for d in range(7):
         state = "claimed" if (d < idx or (claimed_today and d == idx)) else ("today" if d == idx else "future")
@@ -1759,7 +1737,6 @@ def h_admin_pass(c):
     _admin_log(c, "Etimoyol: %s jeton %+d > %d, Artı=%d" % (u["username"], jeton, nj, prem))
     return {"ok": True, "message": "%s: %d jeton, Artı yol %s" % (u["username"], nj, "açık" if prem else "kapalı")}
 
-#  ARKADAŞLAR
 
 def _pair(x, y):
     return (x, y) if x < y else (y, x)
@@ -1863,7 +1840,6 @@ def h_friend_remove(c):
         db().execute("DELETE FROM friendships WHERE a=? AND b=?", _pair(c.user["id"], other["id"]))
         return {"message": "Arkadaşlıktan çıkarıldı."}
 
-#  CANLI KAPIŞMA  (istemci ~1 sn'de bir /api/duel/state çağırır)
 
 def _side(d, uid):
     return "a" if d["a_id"] == uid else "b"
@@ -1879,8 +1855,7 @@ def _duel_for(c, duel_id):
 
 
 def _finish_duel(d, winner_side, reason=None):
-    """winner_side: 'a' | 'b' | None (berabere). Altın ve istatistikleri işler.
-    reason: None (normal bitiş) | 'forfeit' (çekilme/ayrılma) | 'abandoned' (iki taraf da yok)."""
+    """winner_side: 'a' | 'b' | None (berabere). Altın ve istatistikleri işler."""
     t = now()
     a, b = d["a_id"], d["b_id"]
     played = len(json.loads(d["log"]))
@@ -1892,7 +1867,7 @@ def _finish_duel(d, winner_side, reason=None):
             (t - 86400, uid, uid)).fetchone()[0]
         return DUEL_GOLD[kind] if cnt < DUEL_REWARD_PER_DAY else 0
 
-    if reason == "abandoned":                      # iki taraf da yok: istatistik ve ödül yok
+    if reason == "abandoned":
         kinds = {a: None, b: None}
     elif winner_side is None:
         kinds = {a: "draw", b: "draw"}
@@ -1900,7 +1875,7 @@ def _finish_duel(d, winner_side, reason=None):
         kinds = {a: "win", b: "lose"}
     else:
         kinds = {a: "lose", b: "win"}
-    if reason == "forfeit" and not enough:         # çok erken çekilme: kazanana galibiyet/altın yazılmaz (kasma engeli)
+    if reason == "forfeit" and not enough:
         for uid in (a, b):
             if kinds[uid] == "win":
                 kinds[uid] = None
@@ -1908,7 +1883,7 @@ def _finish_duel(d, winner_side, reason=None):
     for uid, kind in kinds.items():
         if kind is None:
             continue
-        if reason == "forfeit" and (kind == "lose" or not enough):   # çekilen altın alamaz
+        if reason == "forfeit" and (kind == "lose" or not enough):
             continue
         gold[uid] = reward(uid, kind)
     winner_id = a if winner_side == "a" else b if winner_side == "b" else None
@@ -1924,7 +1899,7 @@ def _finish_duel(d, winner_side, reason=None):
 
 def _tick(d):
     """Zamana bağlı durum geçişlerini uygular (süre bitti, sıradaki tur, çekilme...)."""
-    for _ in range(DUEL_ROUNDS * 3 + 5):          # güvenlik: sonsuz döngü olmasın
+    for _ in range(DUEL_ROUNDS * 3 + 5):
         t = now()
         if d["status"] == "pending":
             if t - d["created"] > INVITE_TTL:
@@ -2003,7 +1978,7 @@ def _duel_view(d, uid):
             view["last"] = {"answer": last.get("answer"),
                             "winner": ("me" if last.get("winner") == me else "opp" if last.get("winner") == opp else None)}
     else:
-        view["phase"] = d["status"]       # finished | declined | expired | cancelled
+        view["phase"] = d["status"]
         if d["status"] == "finished":
             view["result"] = ("draw" if d["winner"] is None else "win" if d["winner"] == uid else "lose")
             view["gold"] = d[f"reward_{me}"]
@@ -2103,7 +2078,7 @@ def h_duel_cancel(c):
         if d["status"] == "pending" and d["a_id"] == c.user["id"]:
             db().execute("UPDATE duels SET status='cancelled' WHERE id=?", (d["id"],))
             return {"message": "Davet iptal edildi."}
-        if d["status"] == "active":                  # aktif kapışmayı bırakan yenilmiş sayılır
+        if d["status"] == "active":
             side = _side(d, c.user["id"])
             _finish_duel(d, "b" if side == "a" else "a", "forfeit")
             return {"message": "Kapışmadan çekildin."}
@@ -2149,23 +2124,21 @@ def h_duel_guess(c):
         db().execute(f"UPDATE duels SET lock_{me}=? WHERE id=?", (t + WRONG_LOCK_SECONDS, d["id"]))
         return {"result": "wrong", "locked_for": WRONG_LOCK_SECONDS}
 
-#  SİSTEM
 
 @route("GET", "/api/health", auth=False)
 def h_health(c):
     return {"ok": True, "version": VERSION}
 
-#  HTTP
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "Etimokart"
     sys_version = ""
-    timeout = 10                       # yavaş (slowloris) bağlantıları kes
+    timeout = 10
 
-    def log_message(self, fmt, *args):  # erişim günlüğü: gizli bilgi (token) yazılmaz
+    def log_message(self, fmt, *args):
         msg = "%s %s" % (self.client_ip(), fmt % args)
-        msg = re.sub(r"([?&](?:t|token)=)[^&\s\"]+", r"\1***", msg)       # indirme bileti günlüğe yazılmaz
+        msg = re.sub(r"([?&](?:t|token)=)[^&\s\"]+", r"\1***", msg)
         olay("erisim", msg)
         if os.environ.get("ETIMOKART_QUIET") != "1":
             sys.stderr.write(msg + "\n")
@@ -2236,8 +2209,6 @@ class Handler(BaseHTTPRequestHandler):
     def client_ip(self):
         ip = self.client_address[0]
         if TRUST_PROXY and ip in ("127.0.0.1", "::1"):
-            # Cloudflare her istekte CF-Connecting-IP ekler (istemci bunu sahtelemeye çalışsa da ezilir).
-            # Yedek olarak X-Forwarded-For'un SAĞDAKİ (proxy'nin gördüğü) değeri alınır; soldaki sahtelenebilir.
             fwd = self.headers.get("CF-Connecting-IP") or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
             if fwd:
                 return fwd[:64]
@@ -2283,7 +2254,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(404, "Bulunamadı.", "not_found")
             self._receive_upload(urllib.parse.parse_qs(parsed.query))
         except ApiError as e:
-            self.close_connection = True           # gövde okunmamış olabilir
+            self.close_connection = True
             self._send(e.status, {"error": e.msg, "code": e.code})
         except (BrokenPipeError, ConnectionResetError, TimeoutError, OSError) as e:
             self.close_connection = True
@@ -2336,7 +2307,7 @@ class Handler(BaseHTTPRequestHandler):
                 f.flush()
                 os.fsync(f.fileno())
             os.chmod(tmp, 0o644)
-            os.replace(tmp, final)                 # aynı adlı dosyanın yerini atomik olarak alır
+            os.replace(tmp, final)
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
@@ -2357,7 +2328,7 @@ class Handler(BaseHTTPRequestHandler):
         if length < 0 or length > MAX_BODY:
             self.close_connection = True
             raise ApiError(413, "İstek çok büyük.", "too_large")
-        if method != "POST" and length:                 # GET'te gövde beklenmez; bağlantıyı kapatıp devam et
+        if method != "POST" and length:
             self.close_connection = True
         return self.rfile.read(length) if length else b""
 
@@ -2393,7 +2364,7 @@ class Handler(BaseHTTPRequestHandler):
             ctx = Ctx(method, parsed.path, urllib.parse.parse_qs(parsed.query), body, ip, token)
 
             if auth == "admin" and admin_token_ok(token):
-                ctx.admin = True                     # Yönetici modu oturumu (hesap gerekmez)
+                ctx.admin = True
             elif auth:
                 if not token or len(token) > 100:
                     raise ApiError(401, "Giriş yapman gerekiyor.", "unauthorized")
@@ -2407,13 +2378,13 @@ class Handler(BaseHTTPRequestHandler):
                         db().execute("UPDATE users SET last_seen=? WHERE id=?", (now(), row["id"]))
                 ctx.user = row
                 if auth == "admin":
-                    ctx.admin = is_admin(row)        # ETIMOKART_ADMINS listesindeki hesaplar da yetkili
+                    ctx.admin = is_admin(row)
             self._send(200, fn(ctx))
         except ApiError as e:
             self._send(e.status, {"error": e.msg, "code": e.code})
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             self.close_connection = True
-        except Exception as e:                       # beklenmeyen hata: ayrıntıyı istemciye verme
+        except Exception as e:
             log_error("İstek hatası: %s %s" % (method, self.path), e)
             try:
                 self._send(500, {"error": "Sunucu hatası.", "code": "server_error"})
@@ -2433,7 +2404,6 @@ def cleanup_once():
         _close_seasons()
         db().execute("DELETE FROM games WHERE status='finished' AND finished_at>0 AND finished_at<?", (t - 7 * 86400,))
         db().execute("DELETE FROM duels WHERE status IN ('declined','expired','cancelled') AND created<?", (t - 86400,))
-        # uygulaması kapanıp bırakılmış oyunlar: puanı kaybolmasın diye hesaba işlenir
         for g in db().execute("SELECT * FROM games WHERE status='active' AND last_action<?", (t - GAME_IDLE_SECONDS,)).fetchall():
             _finish_game(g, "Oyun zaman aşımına uğradı.")
 

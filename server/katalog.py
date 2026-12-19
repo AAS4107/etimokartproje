@@ -41,7 +41,7 @@ BG_THEMES = ["Topkapı Bahçesi", "Boğaz Alacası", "Kapadokya Günbatımı", "
              "Karadeniz Yaylası", "Kaçkar Zirveleri", "Kızıl Elma Ufku", "Ay Yıldız Gecesi", "Samanyolu", "Kuzey Işıkları",
              "Ateş Böceği Ormanı", "Kiraz Çiçekleri", "Çöl Vahası", "Derin Okyanus", "Elmas Mağarası"]
 BG_PALETTE_IDX = [20, 21, 22, 23, 24, 28, 29]
-BG_PALETTE_IDX2 = [25, 26, 27, 30, 31, 32, 33]      # Altın, Safir, Yakut, Zümrüt, Ametist, Elmas, Platin
+BG_PALETTE_IDX2 = [25, 26, 27, 30, 31, 32, 33]
 WSTYLES2 = [("Gölgeli ", {"bold": True, "glow": True}), ("Antik ", {"italic": True, "bold": True}), ("Dijital ", {"mono": True}),
             ("Işıklı ", {"glow": True, "italic": True})]
 WSTYLES = [("", {}), ("Zarif ", {"italic": True}), ("Kalın ", {"bold": True}), ("Parıltılı ", {"glow": True})]
@@ -62,7 +62,7 @@ BADGE_SYMBOLS = [("🌷", "Lale"), ("🦅", "Kartal"), ("🐺", "Bozkurt"), ("�
                  ("🔮", "Küre"), ("🗝️", "Anahtar"), ("⚓", "Çıpa"), ("🛡️", "Kalkan"), ("⚔️", "Kılıç"), ("🕌", "Kubbe"),
                  ("🎻", "Kemençe"), ("🥁", "Davul"), ("🌹", "Gül"), ("🦋", "Kelebek"), ("🪁", "Uçurtma"), ("☕", "Kahve")]
 BADGE_MATS = [1, 10, 20, 28, 35]
-BADGE_MATS2 = [2, 13, 23, 30, 36, 38]          # Bronz, Gümüş, Altın, Elmas, Gök Elması
+BADGE_MATS2 = [2, 13, 23, 30, 36, 38]
 
 CAT_TITLES = {"avatar": "Resim", "bg": "Arka Resim", "frame": "Çerçeve", "wstyle": "Yazı", "fx": "Etki",
               "title": "Ünvan", "badge": "Rozet"}
@@ -101,7 +101,7 @@ def build_shop_extra():
             n += 1
             rar = min(4, max(r, 2 if obj in ("Taç", "Ejder") and r < 2 else r))
             out["avatar"].append(_item("avatar", n, "%s %s" % (mn, obj), rar, "%s işlemeli %s simgesi" % (mn, obj.lower()), c1, c2, emo))
-    for oi, (emo, obj) in enumerate(AVATAR_OBJECTS):          # ikinci geçiş (eski kimlikler değişmesin diye sona eklenir)
+    for oi, (emo, obj) in enumerate(AVATAR_OBJECTS):
         for mi, (mn, c1, c2, r) in enumerate(M):
             if (mi + oi) % 4 != 2:
                 continue
@@ -132,7 +132,7 @@ def build_shop_extra():
             n += 1
             out["bg"].append(_item("bg", n, "%s %s" % (mn, th), max(1, r), "%s tonlarında %s manzarası" % (mn.lower(), th), _shade(c1, 0.22 + (ti % 5) * 0.03), _shade(c2, 0.38), "🌄"))
     n = 0
-    for styles in (WSTYLES, WSTYLES2):                      # ikinci küme sona eklenir (eski kimlikler değişmesin)
+    for styles in (WSTYLES, WSTYLES2):
         for mi, (mn, c1, c2, r) in enumerate(M):
             for pre, extra in styles:
                 n += 1
@@ -169,7 +169,6 @@ SEASON_THEMES = {
     9: ("Hasat Zamanı", "#c68a00", "#ffe69a", "🌾"), 10: ("Altın Sonbahar", "#b8541a", "#ffd2a8", "🍁"),
     11: ("Sis ve Sır", "#5c6bc0", "#d1d7ff", "🌫️"), 12: ("Kar Sarayı", "#4fc3f7", "#ffffff", "🏰"),
 }
-# (kategori, kod, ad eki, simge yok>tema simgesi, nadirlik, özel)
 PASS_SLOTS = [("avatar", "av", "Muhafızı", 3, "premium"), ("frame", "fr", "Çerçevesi", 3, "premium"),
               ("bg", "bg", "Manzarası", 3, "premium"), ("wstyle", "ws", "Yazısı", 2, "premium"),
               ("fx", "fx", "Gösterisi", 3, "premium"), ("title", "un", "Ustası", 4, "premium"),

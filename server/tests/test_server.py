@@ -147,10 +147,10 @@ class TestGame(Base):
         self.assertEqual(r["summary"]["score"], 95)
         me = call(self.base, "GET", "/api/me", token=tok)[1]["user"]
         self.assertEqual((me["total_score"], me["best_score"]), (95, 95))
-        # ikinci finish puan eklemez
+
         call(self.base, "POST", "/api/game/finish", {"game_id": g["game_id"]}, tok)
         self.assertEqual(call(self.base, "GET", "/api/me", token=tok)[1]["user"]["total_score"], 95)
-        # bitmiş oyuna tahmin
+
         self.assertEqual(call(self.base, "POST", "/api/game/guess", {"game_id": g["game_id"], "guess": "x"}, tok)[0], 409)
 
     def test_other_users_game(self):
@@ -176,7 +176,7 @@ class TestGame(Base):
         self.assertEqual(r["result"], "gameover")
         self.assertTrue(r["finished"])
         me = call(self.base, "GET", "/api/me", token=tok)[1]["user"]
-        self.assertEqual(me["total_score"], 0)      # negatif puan eklenmez
+        self.assertEqual(me["total_score"], 0)
 
     def test_too_fast(self):
         _, tok = self.reg()
@@ -266,7 +266,7 @@ class TestSocial(Base):
         call(self.base, "POST", "/api/friends/request", {"username": n3}, t1)
         self.assertEqual(call(self.base, "POST", "/api/friends/decline", {"username": n1}, t3)[0], 200)
         self.assertEqual(call(self.base, "POST", "/api/friends/accept", {"username": n1}, t3)[0], 404)
-        # kendi isteğini kabul edemez
+
         n4, t4 = self.reg()
         call(self.base, "POST", "/api/friends/request", {"username": n4}, t1)
         self.assertEqual(call(self.base, "POST", "/api/friends/accept", {"username": n4}, t1)[0], 404)
@@ -306,10 +306,10 @@ class TestDuel(TestSocial):
         did = r["duel_id"]
         inc = call(self.base, "GET", "/api/duels", token=t2)[1]["incoming"]
         self.assertEqual(inc[0]["id"], did)
-        # davetli olmayan kabul edemez
+
         self.assertEqual(call(self.base, "POST", "/api/duel/accept", {"duel_id": did}, t1)[0], 409)
         self.assertEqual(call(self.base, "POST", "/api/duel/accept", {"duel_id": did}, t2)[0], 200)
-        # üçüncü kişi duelloyu göremez
+
         _, t3 = self.reg()
         self.assertEqual(call(self.base, "GET", "/api/duel/state?duel_id=%d" % did, token=t3)[0], 404)
         for rnd in range(3):
@@ -322,7 +322,7 @@ class TestDuel(TestSocial):
             self.assertEqual(call(self.base, "POST", "/api/duel/guess", {"duel_id": did, "guess": ans}, t2)[1]["result"], "locked")
             st, r = call(self.base, "POST", "/api/duel/guess", {"duel_id": did, "guess": ans}, t1)
             self.assertEqual(r["result"], "correct")
-            # geç gelen cevap sayılmaz
+
             self.assertEqual(call(self.base, "POST", "/api/duel/guess", {"duel_id": did, "guess": ans}, t2)[1]["result"], "late")
             if rnd < 2:
                 self.wait_phase(t2, did, "between")
@@ -333,7 +333,7 @@ class TestDuel(TestSocial):
         self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[1]["user"]["wins"], 1)
         self.assertEqual(call(self.base, "GET", "/api/me", token=t2)[1]["user"]["losses"], 1)
         self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[1]["user"]["gold"], 50 + S.DUEL_GOLD["win"])
-        # tekrar işlenmez
+
         self.state(t1, did)
         self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[1]["user"]["wins"], 1)
 
@@ -350,7 +350,7 @@ class TestDuel(TestSocial):
             time.sleep(0.1)
         self.assertEqual(s["phase"], "finished")
         self.assertEqual(s["result"], "draw")
-        # reddetme
+
         did2 = call(self.base, "POST", "/api/duel/invite", {"username": n2, "level": "orta"}, t1)[1]["duel_id"]
         self.assertEqual(call(self.base, "POST", "/api/duel/decline", {"duel_id": did2}, t2)[0], 200)
         self.assertEqual(self.state(t1, did2)["phase"], "declined")
@@ -362,17 +362,17 @@ class TestDuel(TestSocial):
         call(self.base, "POST", "/api/duel/accept", {"duel_id": did}, t2)
         end = time.time() + 5
         while time.time() < end:
-            s = self.state(t1, did)       # sadece t1 yoklar; t2 kaybolur
+            s = self.state(t1, did)
             if s["phase"] == "finished":
                 break
             time.sleep(0.1)
         self.assertEqual(s["phase"], "finished")
         self.assertEqual(s["result"], "win")
-        self.assertEqual(s["gold"], 0)                      # erken çekilmede altın yok
+        self.assertEqual(s["gold"], 0)
         me1 = call(self.base, "GET", "/api/me", token=t1)[1]["user"]
         me2 = call(self.base, "GET", "/api/me", token=t2)[1]["user"]
-        self.assertEqual((me1["wins"], me1["gold"]), (0, 50))   # galibiyet/altın kasılamaz
-        self.assertEqual(me2["losses"], 1)                      # çekilen yenilgi alır
+        self.assertEqual((me1["wins"], me1["gold"]), (0, 50))
+        self.assertEqual(me2["losses"], 1)
 
     def test_leave_active_duel(self):
         n1, t1, n2, t2 = self.befriend()
@@ -410,9 +410,9 @@ class TestHardening(Base):
         st, r2 = call(self.base, "POST", "/api/login", {"username": "  ali veli ", "password": "secret123"})
         self.assertEqual(st, 200)
         st, _ = call(self.base, "POST", "/api/login", {"username": "ALİ    VELİ", "password": "secret123"})
-        self.assertEqual(st, 200)                                  # Türkçe büyük/küçük harf + fazla boşluk
-        self.assertEqual(call(self.base, "POST", "/api/register", {"username": "\u0410li", "password": "secret123"})[0], 400)   # Kiril A
-        self.assertEqual(call(self.base, "POST", "/api/register", {"username": "Ali\u200b", "password": "secret123"})[0], 400)  # sıfır genişlik
+        self.assertEqual(st, 200)
+        self.assertEqual(call(self.base, "POST", "/api/register", {"username": "\u0410li", "password": "secret123"})[0], 400)
+        self.assertEqual(call(self.base, "POST", "/api/register", {"username": "Ali\u200b", "password": "secret123"})[0], 400)
         self.assertEqual(call(self.base, "POST", "/api/register", {"username": "Şule Çağlar", "password": "secret123"})[0], 200)
 
     def test_session_cap(self):
@@ -436,7 +436,7 @@ class TestHardening(Base):
             st, r = call(self.base, "POST", "/api/game/finish", {"game_id": gid}, tok)
             self.assertEqual((r["summary"]["score"], r["summary"]["gain"], r["summary"]["capped"]), (200, 150, True))
             self.assertEqual(call(self.base, "GET", "/api/me", token=tok)[1]["user"]["total_score"], 150)
-            # ikinci oyun: hak kalmadı
+
             st, g = call(self.base, "POST", "/api/game/start", {"level": "kolay", "lives": False}, tok)
             call(self.base, "POST", "/api/game/guess", {"game_id": g["game_id"], "guess": S.WORDS["kolay"][g["word"]["id"] - 1][-1]}, tok)
             st, r = call(self.base, "POST", "/api/game/finish", {"game_id": g["game_id"]}, tok)
@@ -487,8 +487,8 @@ class TestHardening(Base):
             fail({"CF-Connecting-IP": "9.9.9.9", "X-Forwarded-For": "6.6.6.6, 7.7.7.7"})
             fail({"X-Forwarded-For": "6.6.6.6, 7.7.7.7"})
             ips = {k[0] for k in S.FAILS if isinstance(k, tuple)}
-            self.assertIn("9.9.9.9", ips)        # Cloudflare başlığı önde
-            self.assertIn("7.7.7.7", ips)        # yedek: sağdaki değer (sahtelenemez)
+            self.assertIn("9.9.9.9", ips)
+            self.assertIn("7.7.7.7", ips)
             self.assertNotIn("6.6.6.6", ips)
         finally:
             S.TRUST_PROXY = False
@@ -519,7 +519,7 @@ class TestAdmin(Base):
 
     def test_admin_login_and_forbidden(self):
         usr, utok = self.reg()
-        # şifresiz / normal oyuncu belirteciyle yönetici uçları kapalı
+
         self.assertEqual(call(self.base, "GET", "/api/admin/stats")[0], 401)
         self.assertEqual(call(self.base, "GET", "/api/admin/stats", token=utok)[0], 403)
         self.assertEqual(call(self.base, "GET", "/api/admin/logs", token=utok)[0], 403)
@@ -538,13 +538,13 @@ class TestAdmin(Base):
         self.assertEqual(st, 200); self.assertGreaterEqual(r["users"], 1)
         st, r = call(self.base, "GET", "/api/admin/users?q=" + usr.lower(), token=atok)
         self.assertEqual(st, 200); self.assertEqual(r["users"][0]["username"], usr)
-        # altın ver / al (sıfırın altına inmez)
+
         st, r = call(self.base, "POST", "/api/admin/gold", {"username": usr, "amount": 100}, token=atok)
         self.assertEqual((st, r["gold"]), (200, 150))
         st, r = call(self.base, "POST", "/api/admin/gold", {"username": usr, "amount": -9999}, token=atok)
         self.assertEqual(r["gold"], 0)
         self.assertEqual(call(self.base, "POST", "/api/admin/gold", {"username": usr, "amount": "x"}, token=atok)[0], 400)
-        # puan ekle / kır / kesin değer
+
         st, r = call(self.base, "POST", "/api/admin/score", {"username": usr, "amount": 700}, token=atok)
         self.assertEqual((st, r["total_score"]), (200, 700))
         st, r = call(self.base, "POST", "/api/admin/score", {"username": usr, "amount": -250}, token=atok)
@@ -556,7 +556,7 @@ class TestAdmin(Base):
         self.assertEqual(call(self.base, "POST", "/api/admin/score", {"username": usr}, token=atok)[0], 400)
         self.assertEqual(call(self.base, "POST", "/api/admin/score", {"username": usr, "amount": 1, "set": 1}, token=atok)[0], 400)
         self.assertEqual(call(self.base, "GET", "/api/me", token=utok)[1]["user"]["total_score"], 1234)
-        # eşya ver / al
+
         st, r = call(self.base, "GET", "/api/admin/user?username=" + usr, token=atok)
         self.assertEqual(st, 200); self.assertIn("avatar", r["catalog"])
         st, r = call(self.base, "POST", "/api/admin/item", {"username": usr, "item_id": "av_pulse", "action": "give"}, token=atok)
@@ -567,7 +567,7 @@ class TestAdmin(Base):
         self.assertEqual(st, 200); self.assertNotIn("av_pulse", r["owned"]["avatar"]); self.assertEqual(r["active"]["avatar"], "av_free")
         self.assertEqual(call(self.base, "POST", "/api/admin/item", {"username": usr, "item_id": "av_free", "action": "take"}, token=atok)[0], 400)
         self.assertEqual(call(self.base, "POST", "/api/admin/item", {"username": usr, "item_id": "yok_boyle", "action": "give"}, token=atok)[0], 404)
-        # ban: oturum kapanır, giriş reddedilir; engel kalkınca girer
+
         st, _ = call(self.base, "POST", "/api/admin/ban", {"username": usr, "banned": True}, token=atok)
         self.assertEqual(st, 200)
         self.assertEqual(call(self.base, "GET", "/api/me", token=utok)[0], 401)
@@ -575,11 +575,11 @@ class TestAdmin(Base):
         self.assertEqual((st, r["code"]), (403, "banned"))
         call(self.base, "POST", "/api/admin/ban", {"username": usr, "banned": False}, token=atok)
         self.assertEqual(call(self.base, "POST", "/api/login", {"username": usr, "password": "secret123"})[0], 200)
-        # şifre sıfırla
+
         st, _ = call(self.base, "POST", "/api/admin/reset_password", {"username": usr, "new_password": "yenisifre1"}, token=atok)
         self.assertEqual(st, 200)
         self.assertEqual(call(self.base, "POST", "/api/login", {"username": usr, "password": "yenisifre1"})[0], 200)
-        # sil
+
         self.assertEqual(call(self.base, "POST", "/api/admin/delete_user", {"username": usr}, token=atok)[0], 200)
         self.assertEqual(call(self.base, "POST", "/api/login", {"username": usr, "password": "yenisifre1"})[0], 401)
 
@@ -634,10 +634,10 @@ class TestUpload(Base):
         self.assertEqual(self.put("target=x.apk&ticket=y", b"1")[0], 401)
         self.assertEqual(self.put("target=x.apk&ticket=y", b"1", utok)[0], 401)
         self.assertEqual(call(self.base, "GET", "/api/admin/upload_check?target=x.apk", token=utok)[0], 403)
-        st, r = self.put("target=Etimokart-5.0-Android.apk&ticket=uydurma", b"YENI", atok)    # onay (bilet) yok
+        st, r = self.put("target=Etimokart-5.0-Android.apk&ticket=uydurma", b"YENI", atok)
         self.assertEqual((st, r["code"]), (403, "confirm_required"))
         with open(os.path.join(self.dl, "Etimokart-5.0-Android.apk"), "rb") as f:
-            self.assertEqual(f.read(), b"ESKI-APK")                                           # dosya değişmedi
+            self.assertEqual(f.read(), b"ESKI-APK")
 
     def test_replace_same_name(self):
         atok = self.atok()
@@ -647,7 +647,7 @@ class TestUpload(Base):
         self.assertEqual((st, r["replaced"], r["size"]), (200, True, 16))
         with open(os.path.join(self.dl, "Etimokart-5.0-Android.apk"), "rb") as f:
             self.assertEqual(f.read(), b"YENI-APK-ICERIGI")
-        self.assertEqual(self.put("target=Etimokart-5.0-Android.apk&ticket=" + info["ticket"], b"X", atok)[0], 403)   # bilet tek kullanımlık
+        self.assertEqual(self.put("target=Etimokart-5.0-Android.apk&ticket=" + info["ticket"], b"X", atok)[0], 403)
         self.assertFalse([n for n in os.listdir(self.dl) if n.startswith(".yukleniyor")])
 
     def test_new_file_slot_and_listing(self):
@@ -658,7 +658,7 @@ class TestUpload(Base):
         st, r = self.put("target=Etimokart-5.0-Android.aab&ticket=" + info["ticket"], b"AAB-ICERIK", atok)
         self.assertEqual(st, 200)
         names = [f["name"] for f in call(self.base, "GET", "/api/downloads")[1]["files"]]
-        self.assertNotIn("Etimokart-5.0-Android.aab", names)                                  # AAB herkese görünmez
+        self.assertNotIn("Etimokart-5.0-Android.aab", names)
         st, r = call(self.base, "GET", "/api/admin/downloads", token=atok)
         slots = {x["name"]: x for x in r["slots"]}
         self.assertTrue(slots["Etimokart-5.0-Android.aab"]["present"]); self.assertFalse(slots["Etimokart-5.0-Windows-7-8.exe"]["present"])
@@ -707,7 +707,7 @@ class TestDownloads(Base):
     def test_public_list_hides_aab(self):
         st, r = call(self.base, "GET", "/api/downloads")
         names = [f["name"] for f in r["files"]]
-        self.assertEqual(names, ["Etimokart-5.0-Android.apk", "notlar.txt"])      # AAB hariç herkes görür
+        self.assertEqual(names, ["Etimokart-5.0-Android.apk", "notlar.txt"])
 
     def test_apk_download_and_range(self):
         st, body, h = self.raw("/api/download/Etimokart-5.0-Android.apk")
@@ -730,7 +730,7 @@ class TestDownloads(Base):
         self.assertEqual(st, 200)
         st, body, _ = self.raw(r["url"])
         self.assertEqual((st, body), (200, self.aab))
-        self.assertEqual(self.raw(r["url"])[0], 403)          # bilet tek kullanımlık
+        self.assertEqual(self.raw(r["url"])[0], 403)
         self.assertEqual(call(self.base, "POST", "/api/admin/download_ticket", {"name": "yok.apk"}, token=atok)[0], 404)
 
     def test_other_files_public(self):
@@ -754,7 +754,7 @@ class TestHataGunlugu(Base):
             self.assertEqual((st, r["code"]), (500, "server_error"))
             icerik = open(S.ERROR_LOG, encoding="utf-8").read()
             self.assertIn("RuntimeError: deneme patlaması", icerik)
-            self.assertIn("Traceback", icerik)            # satır numaralı tam ayrıntı
+            self.assertIn("Traceback", icerik)
         finally:
             S.ROUTES.pop(("GET", "/api/patla"), None)
             S.ERROR_LOG = eski
@@ -779,7 +779,7 @@ class TestEtimozeka(Base):
         self.assertEqual(self.ask(tok, "a" * 1001)[0], 400)
 
     def test_topics_without_model(self):
-        S.etimozeka.AI_URL = "http://127.0.0.1:9"          # kimse dinlemiyor
+        S.etimozeka.AI_URL = "http://127.0.0.1:9"
         _, tok = self.reg()
         st, r = self.ask(tok, "bugün hava nasıl olacak?")
         self.assertEqual((st, r["source"]), (200, "konu_disi"))
@@ -823,15 +823,15 @@ class TestEtimozeka(Base):
             self.assertEqual(len(seen), 1)
             self.assertEqual(seen[0]["messages"][1]["content"], "Arapça kökenli kelimeler nasıl Türkçeleşir?")
             self.assertIn("yalnızca", seen[0]["messages"][0]["content"].lower())
-            self.ask(tok, "hava durumu")                                   # konu dışı: modele gitmez
-            self.ask(tok, "ipucu kaç puan")                                 # site sorusu: modele gitmez
+            self.ask(tok, "hava durumu")
+            self.ask(tok, "ipucu kaç puan")
             self.assertEqual(len(seen), 1)
         finally:
             srv.shutdown()
 
 
 class TestPass(Base):
-    T0 = 1773144000.0            # 2026-03-10 12:00 UTC
+    T0 = 1773144000.0
 
     def setUp(self):
         self.real_now = S.now
@@ -891,7 +891,7 @@ class TestPass(Base):
         self.assertEqual(st, 200, r)
         me = r["user"]
         self.assertEqual(me["active"]["avatar"], pricey["id"])
-        self.assertIn("title", me["owned"])                      # yeni kategoriler eski hesaplarda da var
+        self.assertIn("title", me["owned"])
         self.assertEqual(call(self.base, "GET", "/api/achievements", token=tok)[1]["achievements"][0]["key"], "kelime1")
 
     def test_daily_streak(self):
@@ -909,9 +909,9 @@ class TestPass(Base):
             self.assertEqual(r["streaks"]["login_streak"], d)
         self.assertTrue(r["streaks"]["claimed_today"])
         self.assertEqual(r["streaks"]["cycle"][6]["state"], "claimed")
-        self.assertIn("bonusu", r["message"])                    # 7. gün dönüm noktası
+        self.assertIn("bonusu", r["message"])
         self.assertEqual(r["user"]["gold"], 50 + sum(S.gecis.DAILY_GOLD) + 100)
-        self.t += 3 * 86400                                      # seri kopar
+        self.t += 3 * 86400
         tok = self.login(name)
         self.assertEqual(call(self.base, "GET", "/api/streaks", token=tok)[1]["login_streak"], 0)
         r = call(self.base, "POST", "/api/streaks/claim", {}, tok)[1]
@@ -961,16 +961,16 @@ class TestPass(Base):
         st, r = call(self.base, "POST", "/api/pass/claim_all", {}, tok)
         self.assertEqual(st, 200, r)
         me = call(self.base, "GET", "/api/me", token=tok)[1]["user"]
-        self.assertIn("px%02d_rz" % month, me["owned"]["badge"])      # 5. kademe Artı ödülü
+        self.assertIn("px%02d_rz" % month, me["owned"]["badge"])
         self.assertEqual(call(self.base, "POST", "/api/pass/claim_all", {}, tok)[0], 409)
         call(self.base, "POST", "/api/streaks/claim", {}, tok)
         self.assertEqual(call(self.base, "GET", "/api/me", token=tok)[1]["user"]["claimable"], 0)
-        # sezon bitince sıfırlanır
+
         self.t += 40 * 86400
         tok = self.login(name)
         p = call(self.base, "GET", "/api/pass", token=tok)[1]
         self.assertEqual((p["jeton"], p["premium"], p["tier"]), (0, False, 0))
-        self.assertIn("px%02d_rz" % month, call(self.base, "GET", "/api/me", token=tok)[1]["user"]["owned"]["badge"])   # ürünler kalır
+        self.assertIn("px%02d_rz" % month, call(self.base, "GET", "/api/me", token=tok)[1]["user"]["owned"]["badge"])
 
     def test_free_track_gives_items(self):
         ids = {i["id"] for _, _, items in S.data.SHOP for i in items}
@@ -996,7 +996,7 @@ class TestPass(Base):
             self.assertEqual(S.jeton_add(self.uid(name), 50), 50)
 
     def test_monthly_winner_gets_1000_gold(self):
-        self.t += 400 * 86400                                   # başka testlerden bağımsız, boş bir ay
+        self.t += 400 * 86400
         a, ta = self.reg()
         b, tb = self.reg()
         self.play(ta, 1)
@@ -1006,17 +1006,17 @@ class TestPass(Base):
         self.assertEqual((top["my_rank"], top["prize_gold"]), (2, 1000))
         gold_b = call(self.base, "GET", "/api/me", token=tb)[1]["user"]["gold"]
         self.assertNotIn(b, [w["username"] for w in top["winners"]])
-        self.t += 25 * 86400                                    # ay değişti
+        self.t += 25 * 86400
         ta, tb = self.login(a), self.login(b)
         r = call(self.base, "GET", "/api/season", token=ta)[1]
         self.assertEqual([(w["username"], w["gold"]) for w in r["winners"] if w["season"] == S.season_key(self.t - 25 * 86400)], [(b, 1000)])
         me_b = call(self.base, "GET", "/api/me", token=tb)[1]["user"]
         self.assertEqual(me_b["gold"], gold_b + 1000)
         self.assertIn("sz_ayin_birincisi", me_b["owned"]["badge"])
-        call(self.base, "GET", "/api/season", token=ta)         # ikinci kez ödeme yapılmaz
+        call(self.base, "GET", "/api/season", token=ta)
         S.cleanup_once()
         self.assertEqual(call(self.base, "GET", "/api/me", token=tb)[1]["user"]["gold"], gold_b + 1000)
-        self.assertEqual(call(self.base, "GET", "/api/season", token=ta)[1]["top"], [])      # yeni ay boş
+        self.assertEqual(call(self.base, "GET", "/api/season", token=ta)[1]["top"], [])
         ach = {x["key"]: x for x in call(self.base, "GET", "/api/achievements", token=tb)[1]["achievements"]}
         self.assertTrue(ach["ay1"]["done"])
 
