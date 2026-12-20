@@ -7,7 +7,6 @@
     <meta name="description" content="Etimokart: Türkçe kelimelerin kökenlerini keşfettiren etimoloji oyunu. Tarayıcıda oyna, arkadaşlarınla kapış, sıralama tablosunda yarış.">
     <meta name="theme-color" content="#0284c7">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
         tailwind.config = {
@@ -29,7 +28,6 @@
             }
         }
     </script>
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -71,39 +69,31 @@
         html { scroll-behavior: smooth; }
         body { background-color: #eef2ff; background-image: none !important; position: relative; }
         html.dark body { background-color: #020617; }
-        /* hareketli renk bulutları */
-        body::before, body::after { content: ""; position: fixed; z-index: -1; width: 60vmax; height: 60vmax; border-radius: 50%; opacity: .35; pointer-events: none; }
+                body::before, body::after { content: ""; position: fixed; z-index: -1; width: 60vmax; height: 60vmax; border-radius: 50%; opacity: .35; pointer-events: none; }
         body::before { top: -25vmax; right: -15vmax; background: radial-gradient(circle, #38bdf8, transparent 65%); }
         body::after { bottom: -28vmax; left: -18vmax; background: radial-gradient(circle, #8b5cf6, transparent 65%); }
         html.dark body::before, html.dark body::after { opacity: .28; }
         @keyframes suzul { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-4vmax,5vmax,0) scale(1.15); } }
 
-        /* cam kartlar */
-        .screen-view, aside > div { background: var(--cam) !important; border: 1px solid var(--cam-kenar) !important; box-shadow: var(--golge) !important; border-radius: 28px !important; }
+                .screen-view, aside > div { background: var(--cam) !important; border: 1px solid var(--cam-kenar) !important; box-shadow: var(--golge) !important; border-radius: 28px !important; }
         aside > div { transition: transform .25s ease, box-shadow .25s ease; }
         aside > div:hover { transform: translateY(-3px); }
         header { background: var(--cam) !important; }
         header button { border-radius: 999px !important; }
 
-        /* başlık */
-        h1.animate-title { font-family: 'Fraunces', Georgia, serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.02; font-size: clamp(2.6rem, 9vw, 5rem) !important; background-size: 200% auto; animation: renkAkis 14s linear infinite; }
+                h1.animate-title { font-family: 'Fraunces', Georgia, serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.02; font-size: clamp(2.6rem, 9vw, 5rem) !important; }
         @keyframes renkAkis { to { background-position: 200% center; } }
         h2 { font-family: 'Fraunces', Georgia, serif; letter-spacing: -.01em; }
 
-        /* düğmeler: parlama ve yumuşak gölge */
-        button[class*="from-sky-600"], button[class*="from-sky-500"] { position: relative; overflow: hidden; box-shadow: 0 10px 28px -10px rgba(2,132,199,.7) !important; }
-        button[class*="from-sky-600"]::after, button[class*="from-sky-500"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s ease; }
-        button[class*="from-sky-600"]:hover::after, button[class*="from-sky-500"]:hover::after { transform: translateX(120%); }
+                button[class*="from-sky-600"], button[class*="from-sky-500"] { position: relative; overflow: hidden; box-shadow: 0 10px 28px -10px rgba(2,132,199,.7) !important; }
         button:active { transform: scale(.98); }
         button, a { transition-property: background-color, box-shadow, color, border-color; transition-duration: .15s; }
         button { touch-action: manipulation; }
 
-        /* alanlar */
-        input[type="text"], input[type="password"], input:not([type]), textarea, select { border-radius: 16px !important; transition: box-shadow .2s, border-color .2s; }
+                input[type="text"], input[type="password"], input:not([type]), textarea, select { border-radius: 16px !important; transition: box-shadow .2s, border-color .2s; }
         input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 4px rgba(14,165,233,.22) !important; border-color: #0ea5e9 !important; outline: none; }
 
-        /* ana ekran: örnek kart ve özellikler */
-        .evrim { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; padding: .85rem 1.1rem; border-radius: 20px; background: var(--cam); border: 1px dashed rgba(14,165,233,.45); font-weight: 800; font-size: 1.05rem; margin: 0 auto 1.6rem; }
+                .evrim { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; padding: .85rem 1.1rem; border-radius: 20px; background: var(--cam); border: 1px dashed rgba(14,165,233,.45); font-weight: 800; font-size: 1.05rem; margin: 0 auto 1.6rem; }
         .evrim span.k { padding: .25rem .7rem; border-radius: 12px; background: rgba(148,163,184,.16); }
         .evrim span.k.son { background: linear-gradient(90deg,#0ea5e9,#6366f1); color: #fff; box-shadow: 0 6px 18px -6px rgba(99,102,241,.8); }
         .evrim i { font-style: normal; color: #0ea5e9; animation: ok 1.6s ease-in-out infinite; }
@@ -143,10 +133,8 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 
-    <!-- ÜST BAR / NAVBAR -->
     <header class="w-full bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <!-- Logo -->
             <div class="flex items-center space-x-3 cursor-pointer group" onclick="showScreen('main-screen')">
                 <img src="data:image/png;base64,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" alt="Etimokart" width="40" height="40" class="w-10 h-10 rounded-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
                 <div>
@@ -157,7 +145,6 @@
                 </div>
             </div>
 
-            <!-- Sağ Menü Butonları -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <button onclick="showScreen('main-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
                     Oyun
@@ -192,15 +179,11 @@
         </div>
     </header>
 
-    <!-- ANA İÇERİK KAPSAYICI -->
     <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
 
-        <!-- SOL / ORTA ALAN: EKRANLAR (3 Kolon Kaplar) -->
         <section class="lg:col-span-3 flex flex-col justify-start">
 
-            <!-- 1. EKRAN: ANA MENÜ -->
             <div id="main-screen" class="screen-view fade-in bg-white dark:bg-slate-900 rounded-3xl p-8 md:p-12 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 text-center flex flex-col items-center justify-center min-h-[460px] relative overflow-hidden">
-                <!-- Dekoratif Arka Plan Işığı -->
                 <div class="absolute -top-24 -left-24 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -219,7 +202,6 @@
                     </p>
                 </div>
 
-                <!-- Ana Aksiyon Butonları (Küçültüldü) -->
                 <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm mb-4">
                     <button onclick="goPlay()" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-sm shadow-md shadow-sky-600/20 hover:shadow-sky-600/35 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2">
                         <span>▶</span> Hemen Oyna
@@ -245,7 +227,6 @@
                 </div>
             </div>
 
-            <!-- 3. EKRAN: ZORLUK SEÇİMİ -->
             <div id="difficulty-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 text-center flex-col items-center justify-center min-h-[460px]">
                 <div class="w-full flex justify-between items-center mb-6">
                     <button onclick="showScreen('main-screen')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
@@ -275,7 +256,6 @@
                 </div>
             </div>
 
-            <!-- 4. EKRAN: CAN SEÇİMİ -->
             <div id="lives-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 text-center flex-col items-center justify-center min-h-[460px]">
                 <div class="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-3xl mb-4">
                    
@@ -295,9 +275,7 @@
                 </div>
             </div>
 
-            <!-- 5. EKRAN: OYUN ALANI -->
             <div id="game-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px] justify-between">
-                <!-- Üst Bilgi Barı -->
                 <div class="flex flex-wrap justify-between items-center gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
                     <button onclick="exitGame()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-bold text-xs md:text-sm transition">
                         ← Çıkış
@@ -311,7 +289,6 @@
                     </div>
                 </div>
 
-                <!-- Kart Alanı -->
                 <div class="my-6 text-center">
                     <span id="game-word-id" class="inline-block mb-3 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700">
                         No: #1
@@ -325,7 +302,6 @@
                 </div>
 
                 <p id="game-flash" class="text-center text-sm font-bold min-h-[1.25rem]"></p>
-                <!-- Tahmin Giriş & Butonlar -->
                 <div class="space-y-4">
                     <form onsubmit="handleGuessSubmit(event)" class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
                         <input type="text" id="guess-input" placeholder="Tahmininizi yazın..." autocomplete="off" class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 text-center text-lg">
@@ -345,7 +321,6 @@
                 </div>
             </div>
 
-            <!-- GİRİŞ / KAYIT -->
             <div id="auth-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col items-center min-h-[460px]">
                 <div class="w-full max-w-sm my-auto">
                     <h2 class="text-2xl font-extrabold text-center mb-1 text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-500">Hesabınla Oyna</h2>
@@ -363,7 +338,6 @@
                 </div>
             </div>
 
-            <!-- ÖZET -->
             <div id="summary-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col items-center text-center min-h-[460px]">
                 <div class="my-auto w-full max-w-sm">
                     <div class="text-5xl mb-2"></div>
@@ -378,7 +352,6 @@
                 </div>
             </div>
 
-            <!-- PROFİL -->
             <div id="profile-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <h2 class="text-2xl font-extrabold mb-4">Hesabım</h2>
                 <div id="prof-body" class="space-y-2 text-sm mb-6"></div>
@@ -394,7 +367,6 @@
                 </div>
             </div>
 
-            <!-- İNDİR -->
             <div id="download-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <h2 class="text-2xl font-extrabold mb-1">İndir</h2>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Etimokart'ı telefonuna veya bilgisayarına kur.</p>
@@ -403,7 +375,6 @@
                 <p id="dl-msg" class="text-sm text-slate-500 dark:text-slate-400 mt-2"></p>
             </div>
 
-            <!-- YÖNETİCİ MODU: GİRİŞ -->
             <div id="admin-login-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col items-center justify-center min-h-[460px]">
                 <form onsubmit="admLogin(event)" class="w-full max-w-sm text-center">
                     <div class="text-5xl mb-2"></div>
@@ -415,7 +386,6 @@
                 </form>
             </div>
 
-            <!-- YÖNETİCİ MODU -->
             <div id="admin-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-4 gap-2">
                     <h2 class="text-2xl font-extrabold">Yönetici modu</h2>
@@ -459,7 +429,6 @@
                 </div>
             </div>
 
-            <!-- ARKADAŞLAR -->
             <div id="friends-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <h2 class="text-2xl font-extrabold mb-4">Arkadaşlar & Kapışma</h2>
                 <form onsubmit="addFriend(event)" class="flex gap-2 mb-4">
@@ -476,7 +445,6 @@
                 <div id="fr-body" class="space-y-5"></div>
             </div>
 
-            <!-- KAPIŞMA -->
             <div id="duel-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800">
                     <button onclick="leaveDuel()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs md:text-sm">← Ayrıl</button>
@@ -494,7 +462,6 @@
                 </form>
             </div>
 
-            <!-- MAĞAZA -->
             <div id="shop-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-2xl font-extrabold">Mağaza</h2>
@@ -513,7 +480,6 @@
                 <div id="shop-pager" class="flex items-center justify-center gap-3 mt-4 text-sm font-bold"></div>
             </div>
 
-            <!-- ETIMOYOL -->
             <div id="pass-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-2xl font-extrabold">Etimoyol</h2>
@@ -537,7 +503,6 @@
                 </form>
             </div>
 
-            <!-- NASIL OYNANIR EKRANI -->
             <div id="howto-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
                     <button onclick="showScreen('main-screen')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
@@ -636,7 +601,6 @@
                 </div>
             </div>
 
-            <!-- SIRALAMA TABLOSU EKRANI -->
             <div id="leaderboard-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col min-h-[460px]">
                 <div class="flex justify-between items-center mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
                     <button onclick="showScreen('main-screen')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
@@ -669,7 +633,6 @@
                 </p>
             </div>
 
-            <!-- 6. EKRAN: KAYNAKÇA -->
             <div id="references-screen" class="screen-view hidden fade-in bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex-col justify-between min-h-[460px]">
                 <div>
                     <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
@@ -700,10 +663,8 @@
 
         </section>
 
-        <!-- SAĞ ALAN: PROJE EKİBİ & ÖNERİ/ELEŞTİRİ FORMU -->
         <aside class="lg:col-span-1 flex flex-col gap-6">
 
-            <!-- YAPANLAR KARTI -->
             <div class="bg-gradient-to-br from-indigo-50 via-white to-sky-50 dark:from-indigo-950 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-white rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-indigo-200 dark:border-indigo-500/30 relative overflow-hidden">
                 <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-sky-500/20 dark:bg-sky-500/15 rounded-full blur-2xl"></div>
 
@@ -724,14 +685,12 @@
                 </ul>
             </div>
 
-            <!-- SIRALAMA TABLOSU ÖZETİ -->
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800">
                 <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2"><span></span> İlk 5</h3>
                 <ol id="lb-top" class="space-y-2 text-sm"><li class="text-xs text-slate-500 dark:text-slate-400">Yükleniyor…</li></ol>
                 <button onclick="showScreen('leaderboard-screen')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition">Tüm tabloyu gör</button>
             </div>
 
-            <!-- ÖNERİ VE ELEŞTİRİ FORMU -->
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-2">
@@ -757,7 +716,6 @@
                         </button>
                     </form>
 
-                    <!-- Gönderim Sonucu Bildirimi -->
                     <div id="form-status" class="hidden mt-3 p-3 rounded-xl text-xs font-semibold text-center"></div>
                 </div>
             </div>
@@ -766,13 +724,11 @@
 
     </main>
 
-    <!-- FOOTER -->
     <footer class="w-full py-5 text-center text-xs text-slate-500 border-t border-slate-200/60 dark:border-slate-900 mt-8">
         Etimokart &copy; 2026 — Ali Arda Sütcüler & İbrahim Mert Sarı
         <div class="mt-2"><button onclick="openAdmin()" class="text-[11px] font-semibold text-slate-400 hover:text-amber-500 underline-offset-2 hover:underline">Yönetici modu</button></div>
     </footer>
 
-    <!-- ÖZEL MESAJ KUTUSU MODALI -->
     <div id="custom-modal" class="fixed inset-0 bg-slate-950/70 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 text-center fade-in">
             <h4 id="modal-title" class="text-xl font-extrabold mb-2 text-slate-800 dark:text-slate-100">Bildirim</h4>
@@ -783,12 +739,7 @@
         </div>
     </div>
 
-    <!-- JAVASCRIPT OYUN MANTIĞI -->
     <script>
-        // ===== ETİMOKART WEB İSTEMCİSİ (sunucu tarafı oyun) =====
-        // Tüm kelimeler, cevaplar ve puanlar SUNUCUDADIR; bu sayfa yalnızca tahmin yollar.
-        // API adresi: nginx ile aynı alan adından (/api/...) çalışır. Başka adres için sayfadan önce
-        //   window.ETIMOKART_API = "https://api.ornek.com";  satırını ayrı bir script etiketi içinde yaz.
         const API_BASE = (typeof window.ETIMOKART_API === 'string') ? window.ETIMOKART_API.replace(/\/+$/, '') : '';
 
         const $ = id => document.getElementById(id);
@@ -800,7 +751,7 @@
         function mk(tag, cls, text) {
             const e = document.createElement(tag);
             if (cls) e.className = cls;
-            if (text !== undefined) e.textContent = text;   // metinler HTML olarak yorumlanmaz
+            if (text !== undefined) e.textContent = text;
             return e;
         }
         function tokenGet() { try { return localStorage.getItem('etimokart-token') || ''; } catch (e) { return ''; } }
@@ -838,7 +789,6 @@
             $('auth-msg').textContent = 'Oturumun sona erdi, tekrar giriş yap.';
         }
 
-        // --- EKRAN YÖNETİMİ ---
         let friendsTimer = null;
         async function loadZeka() {
             const log = $('zeka-log');
@@ -893,7 +843,6 @@
         function goPlay() { if (!needLogin('difficulty-screen')) showScreen('difficulty-screen'); }
         function goScreen(id) { if (!needLogin(id)) showScreen(id); }
 
-        // --- TEMA ---
         function toggleTheme() {
             const html = document.documentElement;
             const icon = $('theme-icon'), text = $('theme-text');
@@ -902,7 +851,6 @@
             try { localStorage.setItem('etimokart-theme', html.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {}
         }
 
-        // --- HESAP ---
         let authMode = 'login';
         function setAuthMode(m) {
             authMode = m;
@@ -959,9 +907,7 @@
                 b.appendChild(d);
             });
         }
-        // --- İNDİR (herkese açık) ---
         function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-        // Dosya adı, görünen ad, simge ve sıra sunucudan gelir (sunucuda DOSYA_YUVALARI); burada ad listesi tutulmaz.
         const dlLabel = f => f.label || f.name;
         const SVG = {
             windows: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l8-1.1v7H3zM12 4.3l9-1.3v8.4h-9zM3 12.6h8v7l-8-1.1zM12 12.6h9V21l-9-1.3z"/></svg>',
@@ -1016,7 +962,6 @@
             } catch (e) { $('dl-msg').textContent = e.message; }
         }
 
-        // --- YÖNETİCİ MODU (şifre sunucuda denetlenir; burası yalnızca arayüz) ---
         let admToken = '';
         try { admToken = sessionStorage.getItem('etimokart-admin') || ''; } catch (e) {}
         function admTokenSet(t) { admToken = t || ''; try { if (t) sessionStorage.setItem('etimokart-admin', t); else sessionStorage.removeItem('etimokart-admin'); } catch (e) {} }
@@ -1117,7 +1062,6 @@
                     smallBtn(u.banned ? 'Engeli kaldır' : 'Engelle', u.banned ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500', () => admAct('/api/admin/ban', { username: u.username, banned: !u.banned })),
                     smallBtn('Sil', 'bg-rose-700 hover:bg-rose-600', () => openConfirmModal('Oyuncuyu sil', u.username + ' kalıcı olarak silinsin mi?', () => { admOpenUser = null; box.classList.add('hidden'); admAct('/api/admin/delete_user', { username: u.username }); })));
                 card.appendChild(row1);
-                // eşyalar: sahip olunanlar (ile al) + katalogdan ver
                 const own = mk('div', 'space-y-1');
                 own.appendChild(mk('div', 'text-xs font-bold text-slate-500', 'Eşyalar (ile geri al)'));
                 const chips = mk('div', 'flex flex-wrap gap-1.5');
@@ -1156,7 +1100,6 @@
             try { const t = await aapi('POST', '/api/admin/download_ticket', { name }); window.location.href = API_BASE + t.url; }
             catch (e) { admMsg(e.message, true); }
         }
-        // Yükleme: 1) hedef adı sunucuya SOR (dosya var mı, boyutu/tarihi), 2) kullanıcı onaylarsa yükle; onaysız hiçbir şey değişmez.
         async function admUpload(file, target) {
             if (!file) return;
             let info;
@@ -1186,7 +1129,7 @@
             });
         }
         function loadAdminCount() {}
-        function admPickFile(target) {            // target: yuvanın dosya adı; null ise adı seçilen dosyadan / listeden alınır
+        function admPickFile(target) {
             const inp = document.createElement('input'); inp.type = 'file';
             inp.onchange = () => {
                 const f = inp.files[0]; if (!f) return;
@@ -1199,7 +1142,6 @@
             try {
                 const r = await aapi('GET', '/api/admin/downloads');
                 const l = $('adm-files'); l.replaceChildren();
-                // genel yükleme: hangi dosya olduğunu seç (ya da dosya adıyla)
                 const up = mk('div', 'flex flex-wrap gap-2 items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 mb-2 text-sm');
                 const sel = mk('select', 'flex-1 min-w-[12rem] px-2 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs'); sel.id = 'adm-up-slot';
                 const o0 = mk('option', '', 'Dosya adıyla (yeni dosya ya da aynı adlısının yerine)'); o0.value = ''; sel.appendChild(o0);
@@ -1235,9 +1177,8 @@
             });
         }
 
-        // --- OYUN ---
         let gameLevel = 'kolay';
-        let G = null;     // {id, level, lives, livesOn, score, word}
+        let G = null;
         function askLivesOption(level) {
             gameLevel = level;
             const t = { kolay: 'Kolay Seviye: 10 Can', orta: 'Orta Seviye: 5 Can', zor: 'Zor Seviye: 3 Can' };
@@ -1358,7 +1299,6 @@
             refreshMe();
         }
 
-        // --- ARKADAŞLAR ---
         function section(title) { const d = mk('div'); d.appendChild(mk('h3', 'font-extrabold text-sm mb-2 text-slate-600 dark:text-slate-300', title)); return d; }
         function smallBtn(text, cls, fn) { const b = mk('button', 'px-3 py-1.5 rounded-lg text-xs font-bold text-white ' + cls, text); b.onclick = fn; return b; }
         function frMsg(t, bad) { const e = $('fr-msg'); e.textContent = t || ''; e.className = 'text-xs font-semibold min-h-[1rem] mb-2 ' + (bad ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); }
@@ -1442,7 +1382,6 @@
             } catch (e) { if (e.code !== 'unauthorized') frMsg(e.message, true); }
         }
 
-        // --- CANLI KAPIŞMA (yoklama ~0,8 sn) ---
         let duelId = null, duelTimer = null, duelView = null, duelBusy = false, duelSyncAt = 0;
         function stopDuelPoll() { if (duelTimer) { clearInterval(duelTimer); duelTimer = null; } }
         function openDuel(id) {
@@ -1509,7 +1448,6 @@
             });
         }
 
-        // --- MAĞAZA ---
         function shopMsg(t, bad) { const e = $('shop-msg'); e.textContent = t || ''; e.className = 'text-xs font-semibold min-h-[1rem] mb-2 ' + (bad ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); }
         const CAT_ICON = { avatar: '', bg: '', frame: '', wstyle: '', fx: '', title: '', badge: '' };
         const HEXRE = /^#[0-9a-fA-F]{6}$/;
@@ -1636,7 +1574,6 @@
             } catch (e) { if (e.code !== 'unauthorized') shopMsg(e.message, true); }
         }
 
-        // --- ETIMOYOL, BAŞARIMLAR, SERİLER, AYLIK BİRİNCİ ---
         let passTab = 'pass';
         function passMsg(t, bad) { const e = $('pass-msg'); e.textContent = t || ''; e.className = 'text-xs font-semibold min-h-[1rem] mb-2 ' + (bad ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); }
         function fmtLeft(sec) { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60); return d ? d + ' gün ' + h + ' saat' : h + ' saat ' + m + ' dk'; }
@@ -1742,7 +1679,6 @@
             }
         }
 
-// --- MODAL VE BİLDİRİM SİSTEMİ ---
         let currentModalCallback = null;
 
         function openModal(title, message, callback = null) {
@@ -1784,7 +1720,6 @@
             }
         }
 
-        // --- SIRALAMA TABLOSU (/api/leaderboard) ---
         const LB_URL = API_BASE + '/api/leaderboard';
         let lbRows = [], lbLoadedAt = 0, lbLoading = false;
 
@@ -1812,7 +1747,7 @@
                         const td = document.createElement('td');
                         td.className = cls;
                         if (ci === 0) td.textContent = text;
-                        else {          // oyuncu adları HTML olarak yorumlanmaz (hepsi textContent)
+                        else {
                             const L = r.look || {}, row = mk('div', 'flex items-center gap-2');
                             const av = tile(L.avatar, 'avatar', 30);
                             if (L.frame && HEXRE.test(L.frame.tint || '')) av.style.boxShadow = '0 0 0 2px ' + L.frame.tint;
@@ -1870,18 +1805,16 @@
         }
 
         document.getElementById('lb-search').addEventListener('input', renderLeaderboard);
-        setInterval(() => {   // tablo açıkken dakikada bir yenile
+        setInterval(() => {
             if (!document.hidden && !document.getElementById('leaderboard-screen').classList.contains('hidden')) loadLeaderboard(true);
         }, 60000);
 
         
-        // Kayıtlı tema tercihi (varsayılan koyu), oturum ve tablo
         try { if (localStorage.getItem('etimokart-theme') === 'light') toggleTheme(); } catch (e) {}
         setAuthMode('login');
         resume();
         loadLeaderboard();
 
-// --- FORMSPREE ÖNERİ & ELEŞTİRİ FORMU ---
         async function handleFormSubmit(event) {
             event.preventDefault();
             const form = event.target;
