@@ -17,8 +17,8 @@ jobs:
       - name: install.sh soz dizimi ve shellcheck
         run: |
           bash -n install.sh
-          shellcheck -S error install.sh || true
-          shellcheck -S error -s bash install.sh | head -50
+          sed '/^__YUK_BASLANGICI__$/q' install.sh > "$RUNNER_TEMP/kod.sh"
+          shellcheck -S error -s bash "$RUNNER_TEMP/kod.sh"
       - name: install.sh icindeki paket guncel mi
         run: |
           sed -n '/^__YUK_BASLANGICI__$/,$p' install.sh | tail -n +2 | base64 -d | tar xz -C "$RUNNER_TEMP"
