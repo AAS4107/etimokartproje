@@ -22,7 +22,7 @@ jobs:
       - name: install.sh icindeki paket guncel mi
         run: |
           sed -n '/^__YUK_BASLANGICI__$/,$p' install.sh | tail -n +2 | base64 -d | tar xz -C "$RUNNER_TEMP"
-          diff -r server "$RUNNER_TEMP/server" -x tests -x __pycache__
+          diff -r server "$RUNNER_TEMP/server" -x tests -x __pycache__ -x olay.log
           diff -r site "$RUNNER_TEMP/site"
           diff -r tools "$RUNNER_TEMP/tools"
           diff -r istemciler "$RUNNER_TEMP/istemciler"
