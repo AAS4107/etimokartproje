@@ -21,7 +21,10 @@ AI_URL = os.environ.get("ETIMOKART_AI_URL", "http://127.0.0.1:11434").rstrip("/"
 AI_MODEL = os.environ.get("ETIMOKART_AI_MODEL", "qwen2.5:0.5b")
 AI_TIMEOUT = float(os.environ.get("ETIMOKART_AI_TIMEOUT", "90"))
 AI_CTX = int(os.environ.get("ETIMOKART_AI_CTX", "1536"))
-AI_PREDICT = int(os.environ.get("ETIMOKART_AI_PREDICT", "220"))
+AI_PREDICT = int(os.environ.get("ETIMOKART_AI_PREDICT", "130"))
+AI_KEEP = os.environ.get("ETIMOKART_AI_KEEP", "30m")
+_ONBELLEK = {}
+_ONBELLEK_MAX = 300
 MAX_QUESTION = 300
 
 _BUSY = threading.BoundedSemaphore(1)
@@ -204,19 +207,38 @@ def _system_prompt(context):
     return ("Sen Etimozeka'sın, Etimokart oyununun yardımcısısın. Yalnızca Türkçe yanıt ver. "
             "Yalnızca etimoloji (sözcüklerin kökeni ve tarihsel gelişimi) ve Etimokart sitesinin kullanımı hakkında yardım edersin. "
             "Başka bir konu sorulursa yalnızca şunu söyle: Bu konuda yardımcı olamam. "
-            "Emin olmadığın bilgiyi uydurma, bilmiyorum de. En çok 5 cümle yaz.\n"
+            "Emin olmadığın bilgiyi uydurma, bilmiyorum de. En çok 3 kısa cümle yaz.\n"
             "Kullanabileceğin bilgiler:\n" + context)
 
 
+def warm():
+    """Modeli bellege yukler, ilk soru beklemesin."""
+    if not model_ready():
+        return
+    try:
+        body = json.dumps({"model": AI_MODEL, "stream": False, "keep_alive": AI_KEEP, "messages": [{"role": "user", "content": "merhaba"}], "options": {"num_ctx": AI_CTX, "num_predict": 1}}).encode("utf-8")
+        urllib.request.urlopen(urllib.request.Request(AI_URL + "/api/chat", data=body, headers={"Content-Type": "application/json"}), timeout=AI_TIMEOUT).read()
+    except (OSError, ValueError, urllib.error.URLError):
+        pass
+
+
+def warm_async():
+    if AI_ENABLED:
+        threading.Thread(target=warm, daemon=True).start()
+
+
 def ask_model(question, context):
-    """Modelden yanıt ister; olmazsa None döner."""
+    """Modelden yanıt ister; olmazsa None döner. Aynı soru tekrar sorulursa önbellekten yanıtlanır."""
+    anahtar = (AI_MODEL, question.lower()[:300], context[:200])
+    if anahtar in _ONBELLEK:
+        return _ONBELLEK[anahtar]
     if not model_ready():
         return None
     if not _BUSY.acquire(timeout=3):
         return None
     try:
         body = json.dumps({
-            "model": AI_MODEL, "stream": False, "keep_alive": "5m",
+            "model": AI_MODEL, "stream": False, "keep_alive": AI_KEEP,
             "messages": [{"role": "system", "content": _system_prompt(context)}, {"role": "user", "content": question}],
             "options": {"temperature": 0.2, "num_ctx": AI_CTX, "num_predict": AI_PREDICT},
         }).encode("utf-8")
@@ -224,6 +246,10 @@ def ask_model(question, context):
         with urllib.request.urlopen(req, timeout=AI_TIMEOUT) as r:
             text = json.loads(r.read().decode("utf-8")).get("message", {}).get("content", "")
         text = re.sub(r"\s+", " ", text).strip()[:700]
+        if text:
+            if len(_ONBELLEK) >= _ONBELLEK_MAX:
+                _ONBELLEK.pop(next(iter(_ONBELLEK)))
+            _ONBELLEK[anahtar] = text
         return text or None
     except (OSError, ValueError, urllib.error.URLError):
         _STATUS["ok"] = False

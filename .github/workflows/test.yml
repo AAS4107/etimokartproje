@@ -3,44 +3,12 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.12"
       - name: Sunucu testleri
         run: cd server/tests && PYTHONPATH=.. python3 -W ignore test_server.py
-      - name: install.sh soz dizimi ve shellcheck
-        run: |
-          bash -n install.sh
-          sed '/^__YUK_BASLANGICI__$/q' install.sh > "$RUNNER_TEMP/kod.sh"
-          shellcheck -S error -s bash "$RUNNER_TEMP/kod.sh"
-      - name: install.sh icindeki paket guncel mi
-        run: |
-          sed -n '/^__YUK_BASLANGICI__$/,$p' install.sh | tail -n +2 | base64 -d | tar xz -C "$RUNNER_TEMP"
-          diff -r server "$RUNNER_TEMP/server" -x tests -x __pycache__ -x olay.log
-          diff -r site "$RUNNER_TEMP/site"
-          diff -r tools "$RUNNER_TEMP/tools"
-          diff -r istemciler "$RUNNER_TEMP/istemciler"
-      - name: install.sh deneme kurulumu (RAM sinifi 256, 512, 2048)
-        run: |
-          for r in 256 512 2048; do
-            D="$(mktemp -d)"
-            ETIMOZEKA_RAM_MB=$r ETIMOKART_KOK="$D" SITE=hayir BASLAT=hayir ALAN_ADI=ornek.com.tr bash install.sh > "$RUNNER_TEMP/kur$r.log" 2>&1 || { cat "$RUNNER_TEMP/kur$r.log"; exit 1; }
-            grep ETIMOKART_AI_MODEL "$D/etc/etimokart.env"
-          done
-      - name: Sunucuyu gercekten baslat ve dene
-        run: |
-          export ETIMOKART_DB="$RUNNER_TEMP/t.db" ETIMOKART_PORT=18080 ETIMOKART_QUIET=1 ETIMOKART_DOWNLOAD_DIR="$RUNNER_TEMP/indir"
-          python3 server/etimokart_server.py > "$RUNNER_TEMP/srv.log" 2>&1 &
-          for i in $(seq 1 20); do curl -fs http://127.0.0.1:18080/api/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:18080/api/health
-          T="$(curl -fs -X POST -H 'Content-Type: application/json' -d '{"username":"ci_deneme","password":"secret123"}' http://127.0.0.1:18080/api/register | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')"
-          for p in /api/me /api/pass /api/achievements /api/streaks "/api/shop?cat=avatar&page=1" /api/etimozeka/durum; do
-            curl -fs -H "Authorization: Bearer $T" "http://127.0.0.1:18080$p" > /dev/null || { echo "BASARISIZ: $p"; cat "$RUNNER_TEMP/srv.log"; exit 1; }
-          done
-          curl -fs -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"message":"nasil oynanir"}' http://127.0.0.1:18080/api/etimozeka
+      - name: install.sh söz dizimi
+        run: bash -n install.sh

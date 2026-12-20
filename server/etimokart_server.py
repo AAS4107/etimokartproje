@@ -2428,6 +2428,7 @@ def main():
     threading.Thread(target=cleanup_loop, daemon=True).start()
     print(f"Etimokart sunucusu {HOST}:{PORT} adresinde çalışıyor (veritabanı: {DB_PATH})", flush=True)
     try:
+        etimozeka.warm_async()
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
