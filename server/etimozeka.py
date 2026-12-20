@@ -20,6 +20,8 @@ AI_ENABLED = os.environ.get("ETIMOKART_AI", "1").strip().lower() not in ("0", "h
 AI_URL = os.environ.get("ETIMOKART_AI_URL", "http://127.0.0.1:11434").rstrip("/")
 AI_MODEL = os.environ.get("ETIMOKART_AI_MODEL", "qwen2.5:0.5b")
 AI_TIMEOUT = float(os.environ.get("ETIMOKART_AI_TIMEOUT", "90"))
+AI_CTX = int(os.environ.get("ETIMOKART_AI_CTX", "1536"))
+AI_PREDICT = int(os.environ.get("ETIMOKART_AI_PREDICT", "220"))
 MAX_QUESTION = 300
 
 _BUSY = threading.BoundedSemaphore(1)
@@ -216,7 +218,7 @@ def ask_model(question, context):
         body = json.dumps({
             "model": AI_MODEL, "stream": False, "keep_alive": "5m",
             "messages": [{"role": "system", "content": _system_prompt(context)}, {"role": "user", "content": question}],
-            "options": {"temperature": 0.2, "num_ctx": 1536, "num_predict": 220},
+            "options": {"temperature": 0.2, "num_ctx": AI_CTX, "num_predict": AI_PREDICT},
         }).encode("utf-8")
         req = urllib.request.Request(AI_URL + "/api/chat", data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=AI_TIMEOUT) as r:
