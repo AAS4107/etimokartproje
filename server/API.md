@@ -5,7 +5,7 @@ Python sunucusu (`etimokart_server.py`) ve C# sunucusu (`EtimokartServer/`) **ay
 
 * Taban adres: `https://api.etimokart.com.tr` (kendi adresin)
 * İstek/yanıt: `application/json; charset=utf-8`. Gövde en çok **4096 bayt**, `Content-Length` zorunlu (chunked yok).
-* Kimlik: giriş/kayıt sonrası gelen `token`, her istekte `Authorization: Bearer <token>` başlığıyla gönderilir. (30 gün geçerli, kullanıcı başına en çok 10 oturum.)
+* Kimlik: giriş/kayıt sonrası gelen `token`, her istekte `Authorization: Bearer <token>` başlığıyla gönderilir. (365 gün geçerli, kullandıkça uzar, kullanıcı başına en çok 10 oturum.)
 * Hata biçimi: HTTP durum kodu + `{"error": "Türkçe açıklama", "code": "kod"}`.
   Sık kodlar: `bad_request`(400) `bad_username`(400) `bad_password`(400) `unauthorized`(401) `bad_credentials`(401/403)
   `not_owned`(403) `not_friends`(403) `no_game`/`no_user`/`no_duel`/`no_item`/`no_request`(404) `name_taken`(409)

@@ -78,7 +78,7 @@ UPLOAD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,118}\.[A-Za-z0-9]{1,
 DOWNLOADS_PER_HOUR = 60
 
 MAX_BODY = 4096
-TOKEN_DAYS = 30
+TOKEN_DAYS = 365
 NAME_MIN, NAME_MAX = 2, 20
 PASS_MIN, PASS_MAX = 6, 72
 LEVELS = ("kolay", "orta", "zor")
@@ -2370,12 +2370,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(401, "Giriş yapman gerekiyor.", "unauthorized")
                 with LOCK:
                     row = db().execute(
-                        "SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?",
+                        "SELECT u.*, s.expires AS s_exp FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?",
                         (sha256(token), now())).fetchone()
                     if not row or row["banned"]:
                         raise ApiError(401, "Oturumun süresi doldu, tekrar giriş yap.", "unauthorized")
                     if now() - row["last_seen"] > 20:
                         db().execute("UPDATE users SET last_seen=? WHERE id=?", (now(), row["id"]))
+                    if row["s_exp"] - now() < TOKEN_DAYS * 43200:
+                        db().execute("UPDATE sessions SET expires=? WHERE token_hash=?", (now() + TOKEN_DAYS * 86400, sha256(token)))
                 ctx.user = row
                 if auth == "admin":
                     ctx.admin = is_admin(row)

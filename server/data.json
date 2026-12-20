@@ -529,14 +529,14 @@
     },
     {
      "id": "fr_sapphire",
-     "name": "Safir Mavisi",
+     "name": "Mavi Yakut Mavisi",
      "price": 110,
      "desc": "Derin mavi kenarlık",
      "tint": "#3498db"
     },
     {
      "id": "fr_amethyst",
-     "name": "Ametist Moru",
+     "name": "Mor Yakut Moru",
      "price": 130,
      "desc": "Asil mor kenarlık",
      "tint": "#9b59b6"
