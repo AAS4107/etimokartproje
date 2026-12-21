@@ -9,20 +9,20 @@ BASE_PRICE = {0: 100, 1: 350, 2: 900, 3: 2500, 4: 8000}
 
 # (ad, renk1, renk2, nadirlik 0-4)
 MATERIALS = [
-    ("Bakır", "#b87333", "#e0a070", 0), ("Tunç", "#cd7f32", "#e8b27a", 0), ("Demir", "#8a8d91", "#b9bcc0", 0),
+    ("Bakır", "#b87333", "#e0a070", 0), ("Bronz", "#cd7f32", "#e8b27a", 0), ("Demir", "#8a8d91", "#b9bcc0", 0),
     ("Kömür", "#36454f", "#5d7280", 0), ("Çelik", "#71797e", "#a3acb2", 0), ("Kil", "#b5651d", "#d89a5b", 0),
     ("Mercan", "#ff6f61", "#ffa396", 0), ("Yeşim", "#00a86b", "#5fd8a5", 0), ("Sedef", "#e8ddd0", "#fff5ea", 0),
     ("Fildişi", "#f5efe0", "#ffffff", 0),
-    ("Gümüş", "#c0c0c0", "#f2f2f2", 1), ("Akik", "#c0392b", "#f1948a", 1), ("Gök Taşı", "#26619c", "#6fa3d8", 1),
-    ("Turkuaz", "#30d5c8", "#9af0e8", 1), ("Kehribar", "#ffbf00", "#ffe27a", 1), ("Kara Taş", "#1c1c1c", "#575757", 1),
-    ("Süt Taşı", "#a8c3bc", "#e3f4f0", 1), ("Bilur", "#d9b3c9", "#f7e1ee", 1), ("Zeytin Taşı", "#9acd32", "#d2f27a", 1),
-    ("Nar Taşı", "#7b1e3a", "#c25a78", 1),
-    ("Altın", "#d4a017", "#ffe066", 2), ("Mavi Yakut", "#0f52ba", "#6c9bf0", 2), ("Yakut", "#e0115f", "#ff7aa8", 2),
-    ("Zümrüt", "#0b8a4a", "#58d68d", 2), ("Mor Yakut", "#9966cc", "#d2b4f0", 2), ("Bal Taşı", "#ffa500", "#ffd27f", 2),
-    ("Sarı Billur", "#e4a010", "#ffe08a", 2), ("İki Renk Taşı", "#d6336c", "#4dd0a0", 2),
-    ("Elmas", "#8fe3ff", "#ffffff", 3), ("Beyaz Altın", "#d8dde3", "#ffffff", 3), ("Ak Demir", "#aab4be", "#e9eef3", 3),
-    ("Renk Dönen Taş", "#3d8f7a", "#c2549b", 3), ("Mor Gök Taşı", "#4b3fa6", "#9d8cff", 3), ("Su Yeşili Taş", "#7fffd4", "#d0fff0", 3),
-    ("Kara Cam", "#0b0b14", "#4a3f6b", 3),
+    ("Gümüş", "#c0c0c0", "#f2f2f2", 1), ("Akik", "#c0392b", "#f1948a", 1), ("Lapis", "#26619c", "#6fa3d8", 1),
+    ("Turkuaz", "#30d5c8", "#9af0e8", 1), ("Kehribar", "#ffbf00", "#ffe27a", 1), ("Oniks", "#1c1c1c", "#575757", 1),
+    ("Opal", "#a8c3bc", "#e3f4f0", 1), ("Kuvars", "#d9b3c9", "#f7e1ee", 1), ("Peridot", "#9acd32", "#d2f27a", 1),
+    ("Granat", "#7b1e3a", "#c25a78", 1),
+    ("Altın", "#d4a017", "#ffe066", 2), ("Safir", "#0f52ba", "#6c9bf0", 2), ("Yakut", "#e0115f", "#ff7aa8", 2),
+    ("Zümrüt", "#0b8a4a", "#58d68d", 2), ("Ametist", "#9966cc", "#d2b4f0", 2), ("Topaz", "#ffa500", "#ffd27f", 2),
+    ("Sitrin", "#e4a010", "#ffe08a", 2), ("Turmalin", "#d6336c", "#4dd0a0", 2),
+    ("Elmas", "#8fe3ff", "#ffffff", 3), ("Platin", "#d8dde3", "#ffffff", 3), ("Paladyum", "#aab4be", "#e9eef3", 3),
+    ("Aleksandrit", "#3d8f7a", "#c2549b", 3), ("Tanzanit", "#4b3fa6", "#9d8cff", 3), ("Beril", "#7fffd4", "#d0fff0", 3),
+    ("Obsidyen", "#0b0b14", "#4a3f6b", 3),
     ("Gök Elması", "#00c6ff", "#e0faff", 4), ("Güneş Altını", "#ff9f00", "#fff1a8", 4), ("Ay Gümüşü", "#aebfe0", "#ffffff", 4),
     ("Kızıl Elma", "#ff1744", "#ffb199", 4), ("Tuğra Altını", "#c99700", "#fff2a0", 4),
 ]
@@ -54,7 +54,7 @@ TITLE_BASES = ["Köken Hakanı", "Kelime Sultanı", "Söz Ustası", "Dil Bilgesi
                "Kökler Paşası", "Kelime Kâşifi", "Köken Âlimi", "Etimoloji Hocası", "Bilmece Ustası", "Dilin Efendisi",
                "Kelime Muhafızı", "Tomar Bekçisi", "Söz Mimarı", "Hece Sultanı", "Kök Bilgini", "Anlam Kâhini", "Kelime Kralı",
                "Harf Büyücüsü", "Köken Şahı", "Ses Hakanı", "Dil Kahramanı"]
-TITLE_PREFIX2 = [("Gümüş ", 1), ("Mavi Yakut ", 2), ("Yakut ", 2), ("Mitik ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
+TITLE_PREFIX2 = [("Gümüş ", 1), ("Safir ", 2), ("Yakut ", 2), ("Mitik ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
 TITLE_PREFIX = [("", 0), ("Altın ", 2), ("Elmas ", 3), ("Kadim ", 3), ("Ulu ", 3), ("Yüce ", 4)]
 BADGE_SYMBOLS = [("🌷", "Lale"), ("🦅", "Kartal"), ("🐺", "Bozkurt"), ("🌙", "Hilal"), ("⭐", "Yıldız"), ("🔥", "Alev"),
                  ("💎", "Elmas"), ("🏆", "Kupa"), ("🎯", "Hedef"), ("🧠", "Zihin"), ("📚", "Kitap"), ("🪔", "Kandil"),
@@ -185,7 +185,7 @@ def pass_items():
         for cat, code, suffix, r, track in PASS_SLOTS:
             extra = {"italic": True} if code in ("ws", "wf") else {}
             out.append((cat, {"id": "px%02d_%s" % (mo, code), "name": "%s %s" % (tn, suffix), "price": 0,
-                              "desc": "Etimoyol %s ödülü (%s)" % (tn, "Artı yol" if track == "premium" else "Ücretsiz yol"),
+                              "desc": "Etimoyol %s ödülü (%s)" % (tn, "Premium yol" if track == "premium" else "Ücretsiz yol"),
                               "tint": c1, "tint2": c2, "icon": emo, "rarity": RARITIES[r], "src": "pass", "track": track, **extra}))
     return out
 

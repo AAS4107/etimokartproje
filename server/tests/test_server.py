@@ -432,6 +432,14 @@ class TestHardening(Base):
                            (S.tr_lower(name),)).fetchone()[0]
         self.assertLessEqual(n, S.MAX_SESSIONS_PER_USER)
 
+    def test_session_last_at_least_one_year(self):
+        name, token = self.reg()
+        row = S.db().execute(
+            "SELECT s.expires-s.created AS lifetime FROM sessions s JOIN users u ON u.id=s.user_id "
+            "WHERE s.token_hash=?",
+            (S.sha256(token),)).fetchone()
+        self.assertGreaterEqual(row["lifetime"], 364 * 86400)
+
     def test_daily_cap(self):
         _, tok = self.reg()
         old = S.DAILY_SCORE_CAP
@@ -931,7 +939,7 @@ class TestPass(Base):
         s = self.play(tok, 5)
         self.assertEqual(s["jeton"], 5 * 2 + 10)
         p = call(self.base, "GET", "/api/pass", token=tok)[1]
-        self.assertEqual((p["jeton"], p["tier"], len(p["rewards"])), (20, 0, 25))
+        self.assertEqual((p["jeton"], p["tier"], len(p["rewards"])), (20, 0, 50))
         a = {x["key"]: x for x in call(self.base, "GET", "/api/achievements", token=tok)[1]["achievements"]}
         self.assertTrue(a["oyun1"]["done"] and a["seri1"]["done"] and not a["kelime2"]["done"])
         self.assertEqual(call(self.base, "POST", "/api/achievements/claim", {"key": "kelime2"}, tok)[0], 403)
@@ -973,7 +981,6 @@ class TestPass(Base):
         self.assertIn("px%02d_rz" % month, me["owned"]["badge"])
         self.assertEqual(call(self.base, "POST", "/api/pass/claim_all", {}, tok)[0], 409)
         call(self.base, "POST", "/api/streaks/claim", {}, tok)
-        call(self.base, "POST", "/api/achievements/claim", {"key": "hepsi"}, tok)
         self.assertEqual(call(self.base, "GET", "/api/me", token=tok)[1]["user"]["claimable"], 0)
 
         self.t += 40 * 86400
@@ -985,13 +992,13 @@ class TestPass(Base):
     def test_free_track_gives_items(self):
         ids = {i["id"] for _, _, items in S.data.SHOP for i in items}
         for month in range(1, 13):
-            free_items = [S.gecis.tier_rewards(month, t)["free"].get("item") for t in range(1, 26)]
+            free_items = [S.gecis.tier_rewards(month, t)["free"].get("item") for t in range(1, 51)]
             self.assertEqual(len([x for x in free_items if x]), 5)
             self.assertTrue(all(x in ids for x in free_items if x))
         name, tok = self.reg()
         with S.LOCK:
             S.jeton_add(self.uid(name), 1000, force=True)
-        st, r = call(self.base, "POST", "/api/pass/claim", {"track": "free", "tier": 5}, tok)
+        st, r = call(self.base, "POST", "/api/pass/claim", {"track": "free", "tier": 10}, tok)
         self.assertEqual(st, 200, r)
         month = int(S.season_key()[5:7])
         self.assertIn("px%02d_rf" % month, call(self.base, "GET", "/api/me", token=tok)[1]["user"]["owned"]["badge"])
@@ -1042,3 +1049,4 @@ class TestPass(Base):
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+

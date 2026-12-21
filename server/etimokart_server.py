@@ -2380,14 +2380,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(401, "Giriş yapman gerekiyor.", "unauthorized")
                 with LOCK:
                     row = db().execute(
-                        "SELECT u.*, s.expires AS s_exp FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?",
+                        "SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?",
                         (sha256(token), now())).fetchone()
                     if not row or row["banned"]:
                         raise ApiError(401, "Oturumun süresi doldu, tekrar giriş yap.", "unauthorized")
                     if now() - row["last_seen"] > 20:
                         db().execute("UPDATE users SET last_seen=? WHERE id=?", (now(), row["id"]))
-                    if row["s_exp"] - now() < TOKEN_DAYS * 43200:
-                        db().execute("UPDATE sessions SET expires=? WHERE token_hash=?", (now() + TOKEN_DAYS * 86400, sha256(token)))
+                    db().execute("UPDATE sessions SET expires=? WHERE token_hash=?",
+                                 (now() + TOKEN_DAYS * 86400, sha256(token)))
                 ctx.user = row
                 if auth == "admin":
                     ctx.admin = is_admin(row)
