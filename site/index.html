@@ -981,10 +981,11 @@
                     ['Windows', 'windows', bul(/^Etimokart-Kurulum/i, /Windows-10-11/i, /\.exe$/i)],
                     ['Android', 'android', bul(/\.apk$/i)],
                     ['macOS', 'mac', bul(/AppleSilicon.*\.dmg$/i, /\.dmg$/i)],
+                    ['Linux', 'linux', bul(/Debian-Ubuntu-amd64/i, /amd64.*\.deb$/i, /\.deb$/i)],
                     ['Pardus', 'linux', bul(/Pardus/i)]
                 ].filter(x => x[2]);
                 const kullanildi = new Set(oneCikan.map(x => x[2].name));
-                const grid = mk('div', 'grid grid-cols-2 lg:grid-cols-4 gap-3');
+                const grid = mk('div', 'grid grid-cols-2 lg:grid-cols-5 gap-3');
                 oneCikan.forEach(([ad, tur, f]) => {
                     const a = dlLink(f);
                     a.className = 'flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-gradient-to-br ' + DL_RENK[tur] + ' text-white font-bold shadow-lg text-center';
