@@ -35,7 +35,7 @@ import data  # noqa: E402
 import etimozeka  # noqa: E402
 import gecis  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "6.0"
 
 
 DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "etimokart.db"))
@@ -54,7 +54,7 @@ DOWNLOAD_DIR = os.environ.get("ETIMOKART_DOWNLOAD_DIR", os.path.join(os.path.dir
 ADMIN_ONLY_EXT = (".aab",)
 MAX_UPLOAD_BYTES = int(os.environ.get("ETIMOKART_MAX_UPLOAD_MB", "600")) * 1024 * 1024
 
-SURUM = os.environ.get("ETIMOKART_SURUM", "5.0")
+SURUM = os.environ.get("ETIMOKART_SURUM", "6.0")
 DOSYA_YUVALARI = [
     ("android-apk",      f"Etimokart-{SURUM}-Android.apk",                  "Android (APK)", "", 0),
     ("android-aab",      f"Etimokart-{SURUM}-Android.aab",                  "Android (AAB · Play Store paketi)", "", 1),
@@ -2128,6 +2128,16 @@ def h_duel_guess(c):
 @route("GET", "/api/health", auth=False)
 def h_health(c):
     return {"ok": True, "version": VERSION}
+
+
+@route("GET", "/api/sources", auth=False)
+def h_sources(c):
+    import kelime_havuzu
+    return {
+        "sources": kelime_havuzu.KAYNAKLAR,
+        "word_count": len(WORDS["kolay"]),
+        "note": "Kelime adlari ve kaynaklar hakkinda bilgi verir; kelime bazli kaynak onayini garanti etmez.",
+    }
 
 
 class Handler(BaseHTTPRequestHandler):

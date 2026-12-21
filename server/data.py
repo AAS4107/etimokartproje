@@ -1,5 +1,7 @@
 """Sunucu verileri: kelime listeleri, mağaza, ünvanlar. (core.py ile aynı içerik)"""
 
+import kelime_havuzu
+
 EASY_LIST = [
     'alma -> almıla -> elma',
     'araq -> araqı -> rakı',
@@ -337,3 +339,4 @@ SHOP = [
 BASE_SHOP = SHOP
 import katalog  # noqa: E402
 SHOP = katalog.extend_shop(BASE_SHOP)
+EASY_LIST += kelime_havuzu.expanded_chains()

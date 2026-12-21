@@ -384,6 +384,15 @@ class TestDuel(TestSocial):
         self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[1]["user"]["wins"], 0)
 
 
+class TestV60(Base):
+    def test_large_word_pool_and_sources(self):
+        self.assertGreaterEqual(len(S.WORDS["kolay"]), 1000)
+        st, r = call(self.base, "GET", "/api/sources")
+        self.assertEqual(st, 200)
+        self.assertGreaterEqual(len(r["sources"]), 3)
+        self.assertGreaterEqual(r["word_count"], 1000)
+
+
 class TestHardening(Base):
     def raw(self, data, read=True):
         import socket
@@ -608,7 +617,7 @@ class TestUpload(Base):
         S.DOWNLOAD_DIR = self.dl
         for n in os.listdir(self.dl):
             os.unlink(os.path.join(self.dl, n))
-        with open(os.path.join(self.dl, "Etimokart-5.0-Android.apk"), "wb") as f:
+        with open(os.path.join(self.dl, "Etimokart-6.0-Android.apk"), "wb") as f:
             f.write(b"ESKI-APK")
 
     def put(self, query, data, token=None):
@@ -634,34 +643,34 @@ class TestUpload(Base):
         self.assertEqual(self.put("target=x.apk&ticket=y", b"1")[0], 401)
         self.assertEqual(self.put("target=x.apk&ticket=y", b"1", utok)[0], 401)
         self.assertEqual(call(self.base, "GET", "/api/admin/upload_check?target=x.apk", token=utok)[0], 403)
-        st, r = self.put("target=Etimokart-5.0-Android.apk&ticket=uydurma", b"YENI", atok)
+        st, r = self.put("target=Etimokart-6.0-Android.apk&ticket=uydurma", b"YENI", atok)
         self.assertEqual((st, r["code"]), (403, "confirm_required"))
-        with open(os.path.join(self.dl, "Etimokart-5.0-Android.apk"), "rb") as f:
+        with open(os.path.join(self.dl, "Etimokart-6.0-Android.apk"), "rb") as f:
             self.assertEqual(f.read(), b"ESKI-APK")
 
     def test_replace_same_name(self):
         atok = self.atok()
-        info = self.check(atok, "Etimokart-5.0-Android.apk")
+        info = self.check(atok, "Etimokart-6.0-Android.apk")
         self.assertTrue(info["exists"]); self.assertEqual(info["size"], 8); self.assertEqual(info["label"], "Android (APK)")
-        st, r = self.put("target=Etimokart-5.0-Android.apk&ticket=" + info["ticket"], b"YENI-APK-ICERIGI", atok)
+        st, r = self.put("target=Etimokart-6.0-Android.apk&ticket=" + info["ticket"], b"YENI-APK-ICERIGI", atok)
         self.assertEqual((st, r["replaced"], r["size"]), (200, True, 16))
-        with open(os.path.join(self.dl, "Etimokart-5.0-Android.apk"), "rb") as f:
+        with open(os.path.join(self.dl, "Etimokart-6.0-Android.apk"), "rb") as f:
             self.assertEqual(f.read(), b"YENI-APK-ICERIGI")
-        self.assertEqual(self.put("target=Etimokart-5.0-Android.apk&ticket=" + info["ticket"], b"X", atok)[0], 403)
+        self.assertEqual(self.put("target=Etimokart-6.0-Android.apk&ticket=" + info["ticket"], b"X", atok)[0], 403)
         self.assertFalse([n for n in os.listdir(self.dl) if n.startswith(".yukleniyor")])
 
     def test_new_file_slot_and_listing(self):
         atok = self.atok()
-        info = self.check(atok, "Etimokart-5.0-Android.aab")
+        info = self.check(atok, "Etimokart-6.0-Android.aab")
         if not info["exists"]:
             self.assertEqual(info["label"], "Android (AAB · Play Store paketi)")
-        st, r = self.put("target=Etimokart-5.0-Android.aab&ticket=" + info["ticket"], b"AAB-ICERIK", atok)
+        st, r = self.put("target=Etimokart-6.0-Android.aab&ticket=" + info["ticket"], b"AAB-ICERIK", atok)
         self.assertEqual(st, 200)
         names = [f["name"] for f in call(self.base, "GET", "/api/downloads")[1]["files"]]
-        self.assertNotIn("Etimokart-5.0-Android.aab", names)
+        self.assertNotIn("Etimokart-6.0-Android.aab", names)
         st, r = call(self.base, "GET", "/api/admin/downloads", token=atok)
         slots = {x["name"]: x for x in r["slots"]}
-        self.assertTrue(slots["Etimokart-5.0-Android.aab"]["present"]); self.assertFalse(slots["Etimokart-5.0-Windows-7-8.exe"]["present"])
+        self.assertTrue(slots["Etimokart-6.0-Android.aab"]["present"]); self.assertFalse(slots["Etimokart-6.0-Windows-7-8.exe"]["present"])
         self.assertEqual(len(r["slots"]), 16)
 
     def test_ticket_bound_to_target_and_bad_names(self):
@@ -692,7 +701,7 @@ class TestDownloads(Base):
         S.DOWNLOAD_DIR = cls.dl
         cls.apk = os.urandom(300000)
         cls.aab = os.urandom(5000)
-        for n, b in (("Etimokart-5.0-Android.apk", cls.apk), ("Etimokart-5.0-Android.aab", cls.aab), ("notlar.txt", b"x")):
+        for n, b in (("Etimokart-6.0-Android.apk", cls.apk), ("Etimokart-6.0-Android.aab", cls.aab), ("notlar.txt", b"x")):
             with open(os.path.join(cls.dl, n), "wb") as f:
                 f.write(b)
 
@@ -707,26 +716,26 @@ class TestDownloads(Base):
     def test_public_list_hides_aab(self):
         st, r = call(self.base, "GET", "/api/downloads")
         names = [f["name"] for f in r["files"]]
-        self.assertEqual(names, ["Etimokart-5.0-Android.apk", "notlar.txt"])
+        self.assertEqual(names, ["Etimokart-6.0-Android.apk", "notlar.txt"])
 
     def test_apk_download_and_range(self):
-        st, body, h = self.raw("/api/download/Etimokart-5.0-Android.apk")
+        st, body, h = self.raw("/api/download/Etimokart-6.0-Android.apk")
         self.assertEqual((st, body), (200, self.apk))
         self.assertIn("attachment", h["Content-Disposition"])
-        st, body, h = self.raw("/api/download/Etimokart-5.0-Android.apk", {"Range": "bytes=100-199"})
+        st, body, h = self.raw("/api/download/Etimokart-6.0-Android.apk", {"Range": "bytes=100-199"})
         self.assertEqual((st, body), (206, self.apk[100:200]))
-        st, body, h = self.raw("/api/download/Etimokart-5.0-Android.apk", {"Range": "bytes=-50"})
+        st, body, h = self.raw("/api/download/Etimokart-6.0-Android.apk", {"Range": "bytes=-50"})
         self.assertEqual((st, body), (206, self.apk[-50:]))
 
     def test_aab_needs_admin(self):
-        self.assertEqual(self.raw("/api/download/Etimokart-5.0-Android.aab")[0], 403)
-        self.assertEqual(self.raw("/api/download/Etimokart-5.0-Android.aab?t=uydurma")[0], 403)
+        self.assertEqual(self.raw("/api/download/Etimokart-6.0-Android.aab")[0], 403)
+        self.assertEqual(self.raw("/api/download/Etimokart-6.0-Android.aab?t=uydurma")[0], 403)
         _, utok = self.reg()
-        self.assertEqual(call(self.base, "POST", "/api/admin/download_ticket", {"name": "Etimokart-5.0-Android.aab"}, token=utok)[0], 403)
+        self.assertEqual(call(self.base, "POST", "/api/admin/download_ticket", {"name": "Etimokart-6.0-Android.aab"}, token=utok)[0], 403)
         atok = call(self.base, "POST", "/api/admin/login", {"password": S.ADMIN_PASSWORD})[1]["token"]
         st, r = call(self.base, "GET", "/api/admin/downloads", token=atok)
-        self.assertEqual(sorted(f["name"] for f in r["files"]), ["Etimokart-5.0-Android.aab", "Etimokart-5.0-Android.apk", "notlar.txt"])
-        st, r = call(self.base, "POST", "/api/admin/download_ticket", {"name": "Etimokart-5.0-Android.aab"}, token=atok)
+        self.assertEqual(sorted(f["name"] for f in r["files"]), ["Etimokart-6.0-Android.aab", "Etimokart-6.0-Android.apk", "notlar.txt"])
+        st, r = call(self.base, "POST", "/api/admin/download_ticket", {"name": "Etimokart-6.0-Android.aab"}, token=atok)
         self.assertEqual(st, 200)
         st, body, _ = self.raw(r["url"])
         self.assertEqual((st, body), (200, self.aab))

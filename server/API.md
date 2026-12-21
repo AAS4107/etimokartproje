@@ -1,4 +1,4 @@
-# Etimokart API (sürüm 1.0)
+# Etimokart API (sürüm 6.0)
 
 Python sunucusu (`etimokart_server.py`) ve C# sunucusu (`EtimokartServer/`) **aynı API'yi** konuşur; tüm istemciler
 (Kivy Android/PC, Tkinter, web sitesi, C# PC, C# Android) bu belgeye göre yazılmıştır.
@@ -111,7 +111,7 @@ yanlış tahminde 1,5 sn beklenir; 45 sn haber vermeyen taraf çekilmiş sayıl�
 * `POST /api/duel/guess {duel_id,guess}` > `{result:"correct"|"wrong"|"locked"|"late"|"empty", locked_for?}`
 
 ## Sistem
-`GET /api/health` > `{ok:true,version:"1.0"}`
+`GET /api/health` > `{ok:true,version:"6.0"}`
 
 ## Güvenlik özeti (sunucu tarafı)
 Puan/altın yalnızca sunucuda hesaplanır · scrypt (Python) / PBKDF2-SHA256 (C#) şifre özeti · rastgele oturum anahtarı, veritabanında yalnızca SHA-256 özeti ·
