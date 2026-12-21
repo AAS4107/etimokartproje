@@ -2,7 +2,7 @@
 <html lang="tr" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ETİMOKART - Türkçe Etimoloji Oyunu</title>
     <meta name="description" content="Etimokart: Türkçe kelimelerin kökenlerini keşfettiren etimoloji oyunu. Tarayıcıda oyna, arkadaşlarınla kapış, sıralama tablosunda yarış.">
     <meta name="theme-color" content="#0284c7">
@@ -130,6 +130,33 @@
         .bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #8b5cf6); }
         .gunk { border-radius: 16px; border: 1px solid rgba(148,163,184,.3); padding: .6rem; text-align: center; font-size: .75rem; font-weight: 700; }
         .gunk.today { border: 2px solid #f59e0b; background: rgba(245,158,11,.12); } .gunk.claimed { opacity: .6; background: rgba(16,185,129,.12); }
+    </style>
+    <style id="telefon">
+        html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+        img, svg { max-width: 100%; }
+        @media (max-width: 767px) {
+            header > div { padding: .55rem .75rem !important; gap: .35rem !important; flex-wrap: wrap !important; }
+            header > div > div:first-child img { width: 34px !important; height: 34px !important; }
+            header > div > div:first-child span:first-child { font-size: 1.05rem !important; }
+            header > div > div:last-child { order: 3; width: 100%; flex-wrap: nowrap !important; overflow-x: auto; gap: .3rem !important;
+                padding: .15rem 0 .25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            header > div > div:last-child::-webkit-scrollbar { display: none; }
+            header > div > div:last-child > button { flex: none; white-space: nowrap; padding: .45rem .8rem !important; font-size: .82rem !important; }
+            main { padding: .75rem !important; gap: .9rem !important; }
+            .screen-view { padding: 1.1rem !important; min-height: 0 !important; border-radius: 22px !important; }
+            #main-screen { padding: 1.4rem 1rem !important; }
+            .ozellikler { grid-template-columns: repeat(2, 1fr); margin-top: 1.2rem; }
+            .ozellik { padding: .8rem; }
+            .evrim { font-size: .85rem; padding: .6rem .7rem; gap: .3rem; }
+            h2 { font-size: 1.35rem !important; }
+            input, select, textarea { font-size: 16px !important; }
+            aside > div:hover, .ozellik:hover { transform: none; }
+            body::before, body::after { width: 90vmax; height: 90vmax; opacity: .22 !important; }
+            #zeka-fab { bottom: calc(.9rem + env(safe-area-inset-bottom)) !important; right: .9rem !important; padding: .65rem 1rem !important; }
+            #zeka-panel { right: .6rem !important; left: .6rem; width: auto !important; bottom: calc(4.6rem + env(safe-area-inset-bottom)) !important; max-height: 70vh !important; }
+            footer { padding-bottom: 4.5rem; }
+        }
+        @media (max-width: 380px) { h1.animate-title { font-size: 2.3rem !important; } }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
