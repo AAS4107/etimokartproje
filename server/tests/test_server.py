@@ -922,7 +922,7 @@ class TestPass(Base):
         s = self.play(tok, 5)
         self.assertEqual(s["jeton"], 5 * 2 + 10)
         p = call(self.base, "GET", "/api/pass", token=tok)[1]
-        self.assertEqual((p["jeton"], p["tier"], len(p["rewards"])), (20, 0, 50))
+        self.assertEqual((p["jeton"], p["tier"], len(p["rewards"])), (20, 0, 25))
         a = {x["key"]: x for x in call(self.base, "GET", "/api/achievements", token=tok)[1]["achievements"]}
         self.assertTrue(a["oyun1"]["done"] and a["seri1"]["done"] and not a["kelime2"]["done"])
         self.assertEqual(call(self.base, "POST", "/api/achievements/claim", {"key": "kelime2"}, tok)[0], 403)
@@ -964,6 +964,7 @@ class TestPass(Base):
         self.assertIn("px%02d_rz" % month, me["owned"]["badge"])
         self.assertEqual(call(self.base, "POST", "/api/pass/claim_all", {}, tok)[0], 409)
         call(self.base, "POST", "/api/streaks/claim", {}, tok)
+        call(self.base, "POST", "/api/achievements/claim", {"key": "hepsi"}, tok)
         self.assertEqual(call(self.base, "GET", "/api/me", token=tok)[1]["user"]["claimable"], 0)
 
         self.t += 40 * 86400
@@ -975,13 +976,13 @@ class TestPass(Base):
     def test_free_track_gives_items(self):
         ids = {i["id"] for _, _, items in S.data.SHOP for i in items}
         for month in range(1, 13):
-            free_items = [S.gecis.tier_rewards(month, t)["free"].get("item") for t in range(1, 51)]
+            free_items = [S.gecis.tier_rewards(month, t)["free"].get("item") for t in range(1, 26)]
             self.assertEqual(len([x for x in free_items if x]), 5)
             self.assertTrue(all(x in ids for x in free_items if x))
         name, tok = self.reg()
         with S.LOCK:
             S.jeton_add(self.uid(name), 1000, force=True)
-        st, r = call(self.base, "POST", "/api/pass/claim", {"track": "free", "tier": 10}, tok)
+        st, r = call(self.base, "POST", "/api/pass/claim", {"track": "free", "tier": 5}, tok)
         self.assertEqual(st, 200, r)
         month = int(S.season_key()[5:7])
         self.assertIn("px%02d_rf" % month, call(self.base, "GET", "/api/me", token=tok)[1]["user"]["owned"]["badge"])

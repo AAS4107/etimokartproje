@@ -132,16 +132,23 @@
         .gunk.today { border: 2px solid #f59e0b; background: rgba(245,158,11,.12); } .gunk.claimed { opacity: .6; background: rgba(16,185,129,.12); }
     </style>
     <style id="telefon">
+        #menu-btn { display: none; }
         html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
         img, svg { max-width: 100%; }
         @media (max-width: 767px) {
             header > div { padding: .55rem .75rem !important; gap: .35rem !important; flex-wrap: wrap !important; }
             header > div > div:first-child img { width: 34px !important; height: 34px !important; }
             header > div > div:first-child span:first-child { font-size: 1.05rem !important; }
-            header > div > div:last-child { order: 3; width: 100%; flex-wrap: nowrap !important; overflow-x: auto; gap: .3rem !important;
-                padding: .15rem 0 .25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-            header > div > div:last-child::-webkit-scrollbar { display: none; }
-            header > div > div:last-child > button { flex: none; white-space: nowrap; padding: .45rem .8rem !important; font-size: .82rem !important; }
+            header > div > div:last-child { position: fixed; top: 0; bottom: 0; left: 0; width: 17rem; max-width: 82vw; z-index: 60;
+                flex-direction: column !important; align-items: stretch !important; flex-wrap: nowrap !important; gap: .25rem !important;
+                padding: 4.2rem .8rem 1rem; overflow-y: auto; background: var(--cam-sol, #fff); box-shadow: 12px 0 40px -10px rgba(0,0,0,.5);
+                transform: translateX(-105%); transition: transform .25s ease; -webkit-overflow-scrolling: touch; }
+            html.dark header > div > div:last-child { --cam-sol: #0f172a; }
+            body.menu-acik header > div > div:last-child { transform: none; }
+            header > div > div:last-child > button { text-align: left; white-space: nowrap; padding: .8rem 1rem !important; font-size: .95rem !important; }
+            #menu-perde { display: none; position: fixed; inset: 0; z-index: 39; background: rgba(2,6,23,.55); }
+            body.menu-acik #menu-perde { display: block; }
+            #menu-btn { display: inline-flex; }
             main { padding: .75rem !important; gap: .9rem !important; }
             .screen-view { padding: 1.1rem !important; min-height: 0 !important; border-radius: 22px !important; }
             #main-screen { padding: 1.4rem 1rem !important; }
@@ -152,7 +159,7 @@
             input, select, textarea { font-size: 16px !important; }
             aside > div:hover, .ozellik:hover { transform: none; }
             body::before, body::after { width: 90vmax; height: 90vmax; opacity: .22 !important; }
-            #zeka-fab { bottom: calc(.9rem + env(safe-area-inset-bottom)) !important; right: .9rem !important; padding: .65rem 1rem !important; }
+            #zeka-fab { bottom: calc(.9rem + env(safe-area-inset-bottom)) !important; right: .9rem !important; }
             #zeka-panel { right: .6rem !important; left: .6rem; width: auto !important; bottom: calc(4.6rem + env(safe-area-inset-bottom)) !important; max-height: 70vh !important; }
             footer { padding-bottom: 4.5rem; }
         }
@@ -172,6 +179,10 @@
                     <span class="text-[10px] font-semibold text-slate-400 tracking-widest uppercase">Etimoloji Oyunu</span>
                 </div>
             </div>
+
+            <button id="menu-btn" type="button" aria-label="Menüyü aç" onclick="document.body.classList.toggle('menu-acik')" class="items-center justify-center w-11 h-11 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
 
             <div class="flex items-center gap-2 sm:gap-3">
                 <button onclick="showScreen('main-screen')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
@@ -206,6 +217,8 @@
             </div>
         </div>
     </header>
+
+    <div id="menu-perde" onclick="document.body.classList.remove('menu-acik')"></div>
 
     <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
 
@@ -518,9 +531,8 @@
                 <div id="pass-body" class="space-y-3"></div>
             </div>
 
-            <button id="zeka-fab" type="button" aria-label="Etimozeka'yı aç" onclick="zekaToggle()" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 pl-4 pr-5 py-3 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg shadow-sky-900/30 transition">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/></svg>
-                Etimozeka
+            <button id="zeka-fab" type="button" aria-label="Etimozeka'yı aç" onclick="zekaToggle()" title="Etimozeka" class="fixed bottom-5 right-5 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg shadow-sky-900/30 transition">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/></svg>
             </button>
             <div id="zeka-panel" class="hidden fixed bottom-20 right-5 z-40 w-[calc(100vw-2.5rem)] sm:w-96 max-h-[75vh] flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl shadow-black/30 border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div class="flex items-center justify-between px-4 py-3 bg-sky-600 text-white">
@@ -850,6 +862,7 @@
             } catch (e) { $('zeka-state').textContent = ''; }
         }
         function zekaToggle(open) {
+            document.body.classList.remove('menu-acik');
             const p = $('zeka-panel');
             const goster = open === undefined ? p.classList.contains('hidden') : open;
             p.classList.toggle('hidden', !goster);
@@ -886,6 +899,7 @@
         });
 
         function showScreen(screenId) {
+            document.body.classList.remove('menu-acik');
             document.querySelectorAll('.screen-view').forEach(s => { s.classList.add('hidden'); s.classList.remove('flex'); });
             const target = $(screenId);
             if (target) { target.classList.remove('hidden'); target.classList.add('flex'); }
@@ -909,7 +923,7 @@
         }
         let pendingScreen = 'main-screen';
         function goPlay() { if (!needLogin('difficulty-screen')) showScreen('difficulty-screen'); }
-        function goScreen(id) { if (!needLogin(id)) showScreen(id); }
+        function goScreen(id) { document.body.classList.remove('menu-acik'); if (!needLogin(id)) showScreen(id); }
 
         function toggleTheme() {
             const html = document.documentElement;

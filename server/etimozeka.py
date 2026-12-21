@@ -59,7 +59,7 @@ def _kilavuz():
         (["altin", "para", "kazan"],
          "Altını doğru cevaplardan, kapışmalardan, Etimoyol, başarımlar ve günlük giriş ödülünden kazanırsın. Altınla mağazadan kozmetik alırsın."),
         (["etimoyol", "sezon", "kademe", "jeton", "artı", "arti"],
-         "Etimoyol her ay yenilenen 50 kademeli ödül yoludur. Kademe başına 100 jeton gerekir; jetonu doğru cevap, oyun bitirme, kapışma ve günlük "
+         "Etimoyol her ay yenilenen 25 kademeli ödül yoludur. Kademe başına 100 jeton gerekir; jetonu doğru cevap, oyun bitirme, kapışma ve günlük "
          "ödülle kazanırsın. Ücretsiz yolda her kademede altın, 5 kademede ürün vardır. Etimoyol Artı 500 altınla açılır ve ek ödül verir. "
          "Ay bitince ilerleme sıfırlanır, kazandığın ürünler kalır."),
         (["basarim", "rozet kazan"],
