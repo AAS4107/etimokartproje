@@ -905,7 +905,7 @@ class TestPass(Base):
         self.assertEqual(call(self.base, "POST", "/api/shop/buy", {"item_id": r["items"][0]["id"]}, tok)[1]["code"], "not_for_sale")
         self.set_gold(name, 10 ** 6)
         pricey = call(self.base, "GET", "/api/shop?cat=avatar&sort=nadirlik&only=satilik&per=6", token=tok)[1]["items"][0]
-        self.assertEqual(pricey["rarity"], "Mitik")
+        self.assertEqual(pricey["rarity"], "Söylencesel")
         st, r = call(self.base, "POST", "/api/shop/buy", {"item_id": pricey["id"]}, tok)
         self.assertEqual(st, 200, r)
         me = r["user"]

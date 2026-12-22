@@ -4,7 +4,7 @@ Her ürün: id, name, price, desc, tint, tint2, icon, rarity, src ('shop' | 'pas
 src != 'shop' olan ürünler satın alınamaz; Etimoyol, başarım veya aylık birincilikten gelir.
 """
 
-RARITIES = ["Yaygın", "Nadir", "Destansı", "Efsanevi", "Mitik"]
+RARITIES = ["Sıradan", "Seyrek", "Destansı", "Ulu", "Söylencesel"]
 BASE_PRICE = {0: 100, 1: 350, 2: 900, 3: 2500, 4: 8000}
 
 # (ad, renk1, renk2, nadirlik 0-4)
@@ -48,13 +48,13 @@ WSTYLES = [("", {}), ("Zarif ", {"italic": True}), ("Kalın ", {"bold": True}), 
 FX_KINDS = [("🎉", "Konfeti"), ("🌟", "Yıldız"), ("❤️", "Kalp"), ("🪙", "Altın"), ("🎆", "Havai Fişek"), ("💎", "Elmas"),
             ("🔥", "Alev"), ("❄️", "Kar"), ("🌸", "Çiçek"), ("🍂", "Yaprak"), ("⚡", "Şimşek"), ("👑", "Taç"),
             ("🦋", "Kelebek"), ("🌷", "Lale"), ("🌙", "Hilal"), ("🕊️", "Güvercin"), ("🐉", "Ejder"), ("⚔️", "Kılıç")]
-FX_ADJ2 = [("Altın", 2), ("Gümüş", 1), ("Elmas", 3), ("Mitik", 4), ("Gece", 1), ("Zafer", 2)]
+FX_ADJ2 = [("Altın", 2), ("Gümüş", 1), ("Elmas", 3), ("Söylencesel", 4), ("Gece", 1), ("Zafer", 2)]
 FX_ADJ = [("Gösterişli", 0), ("Saray", 1), ("Sultan", 2), ("Kozmik", 3), ("Efsun", 3), ("Kadim", 4)]
 TITLE_BASES = ["Köken Hakanı", "Kelime Sultanı", "Söz Ustası", "Dil Bilgesi", "Anlam Avcısı", "Harf Şövalyesi", "Sözlük Beyi",
                "Kökler Paşası", "Kelime Kâşifi", "Köken Âlimi", "Etimoloji Hocası", "Bilmece Ustası", "Dilin Efendisi",
                "Kelime Muhafızı", "Tomar Bekçisi", "Söz Mimarı", "Hece Sultanı", "Kök Bilgini", "Anlam Kâhini", "Kelime Kralı",
                "Harf Büyücüsü", "Köken Şahı", "Ses Hakanı", "Dil Kahramanı"]
-TITLE_PREFIX2 = [("Gümüş ", 1), ("Safir ", 2), ("Yakut ", 2), ("Mitik ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
+TITLE_PREFIX2 = [("Gümüş ", 1), ("Safir ", 2), ("Yakut ", 2), ("Söylencesel ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
 TITLE_PREFIX = [("", 0), ("Altın ", 2), ("Elmas ", 3), ("Kadim ", 3), ("Ulu ", 3), ("Yüce ", 4)]
 BADGE_SYMBOLS = [("🌷", "Lale"), ("🦅", "Kartal"), ("🐺", "Bozkurt"), ("🌙", "Hilal"), ("⭐", "Yıldız"), ("🔥", "Alev"),
                  ("💎", "Elmas"), ("🏆", "Kupa"), ("🎯", "Hedef"), ("🧠", "Zihin"), ("📚", "Kitap"), ("🪔", "Kandil"),
@@ -185,7 +185,7 @@ def pass_items():
         for cat, code, suffix, r, track in PASS_SLOTS:
             extra = {"italic": True} if code in ("ws", "wf") else {}
             out.append((cat, {"id": "px%02d_%s" % (mo, code), "name": "%s %s" % (tn, suffix), "price": 0,
-                              "desc": "Etimoyol %s ödülü (%s)" % (tn, "Premium yol" if track == "premium" else "Ücretsiz yol"),
+                              "desc": "Etimoyol %s ödülü (%s)" % (tn, "Artı yol" if track == "premium" else "Ücretsiz yol"),
                               "tint": c1, "tint2": c2, "icon": emo, "rarity": RARITIES[r], "src": "pass", "track": track, **extra}))
     return out
 
@@ -208,7 +208,7 @@ ACH_ITEMS = [
     ("bg", "ba_kizil_elma", "Kızıl Elma Ufku (Efsane)", "#3d0a0a", "#7a1a1a", "🍎", 4),
 ]
 SEASON_ITEM = ("badge", {"id": "sz_ayin_birincisi", "name": "Ayın Birincisi Rozeti", "price": 0, "desc": "Bir ayın puan birincisine verilir",
-                         "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Mitik", "src": "sezon"})
+                         "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Söylencesel", "src": "sezon"})
 
 
 def ach_items():
@@ -235,7 +235,7 @@ def extend_shop(base):
             d = dict(it)
             d.setdefault("tint2", None)
             d.setdefault("icon", BASE_ICONS.get(d["id"]))
-            d.setdefault("rarity", "Yaygın")
+            d.setdefault("rarity", "Sıradan")
             d.setdefault("src", "shop")
             lst.append(d)
         have = {d["name"] for d in lst}
@@ -247,6 +247,6 @@ def extend_shop(base):
             continue
         free = {"title": ("un_free", "Çaylak", "#7f8c8d"), "badge": ("rz_free", "Rozetsiz", "#7f8c8d")}[key]
         first = {"id": free[0], "name": free[1], "price": 0, "desc": "Başlangıç", "tint": free[2], "tint2": None, "icon": None,
-                 "rarity": "Yaygın", "src": "shop"}
+                 "rarity": "Sıradan", "src": "shop"}
         shop.append((key, CAT_TITLES[key], [first] + extra[key] + special[key]))
     return shop

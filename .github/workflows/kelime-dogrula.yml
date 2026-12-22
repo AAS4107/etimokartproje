@@ -1,0 +1,33 @@
+name: Kelime dogrulama
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Denenecek kelime sayisi (0 = hepsi)"
+        default: "40"
+
+permissions:
+  contents: write
+
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sozluklerde denetle
+        run: python3 tools/kelime_dogrula.py tools/kelime_adaylari.jsonl /tmp/sonuc.json "${{ inputs.limit }}"
+      - name: Sonucu depoya yaz
+        if: ${{ inputs.limit == '0' }}
+        run: |
+          cp /tmp/sonuc.json server/kelime_sonuc.json
+          git config user.name "Etimokart Dogrulama"
+          git config user.email "etimokart@gmail.com"
+          git add server/kelime_sonuc.json
+          git commit -m "Kelime dogrulama sonuclari" || exit 0
+          git pull --rebase
+          git push

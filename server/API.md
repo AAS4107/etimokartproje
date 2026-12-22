@@ -64,9 +64,9 @@ Toplam puana yalnızca oyun BİTİNCE `max(0, oyun_puanı)` eklenir; 24 saatte e
 
 ## Mağaza (1000'den fazla kozmetik)
 * Kategoriler: `avatar` (Resim) `bg` (Arka Resim) `frame` (Çerçeve) `wstyle` (Yazı) `fx` (Etki) `title` (Ünvan) `badge` (Rozet). Ürün: `{id,name,price,desc,tint,tint2,icon,rarity,src,owned,active,locked}`.
-  `rarity`: Yaygın · Nadir · Destansı · Efsanevi · Mitik. `src`: `shop` (satılık) | `pass` (Etimoyol ödülü) | `basarim` | `sezon` (aylık birinci). `src != shop` olanlar satın alınamaz (403 `not_for_sale`). `tint`: `#rrggbb` | `"rainbow"` | `null`.
+  `rarity`: Sıradan · Seyrek · Destansı · Ulu · Söylencesel. `src`: `shop` (satılık) | `pass` (Etimoyol ödülü) | `basarim` | `sezon` (aylık birinci). `src != shop` olanlar satın alınamaz (403 `not_for_sale`). `tint`: `#rrggbb` | `"rainbow"` | `null`.
 * `GET /api/shop` (parametresiz, eski istemciler için) > `{gold, categories:[{key,title,items:[...]}]}` yalnızca temel ürünler + sahip olunanlar.
-* `GET /api/shop?cat=avatar&page=1&per=24&q=sultan&rarity=Mitik&only=satilik|sahip|ozel&sort=fiyat|nadirlik|ad` > `{gold,tabs,cat,title,total,page,pages,items}` (sayfalı, süzgeçli tam katalog).
+* `GET /api/shop?cat=avatar&page=1&per=24&q=sultan&rarity=Söylencesel&only=satilik|sahip|ozel&sort=fiyat|nadirlik|ad` > `{gold,tabs,cat,title,total,page,pages,items}` (sayfalı, süzgeçli tam katalog).
 * `POST /api/shop/buy {item_id}` > `{message,user}` (satın alır ve kuşanır; 402 `no_gold`, 409 `already_owned`, 404 `no_item`, 403 `not_for_sale`)
 * `POST /api/shop/equip {item_id}` > `{message,user}` (sahip olunan ürünü kuşanır; 403 `not_owned`)
 * `user.look` kuşanılan ürünlerin özeti, `user.claimable` alınmayı bekleyen ödül sayısıdır.

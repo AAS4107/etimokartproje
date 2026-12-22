@@ -117,13 +117,13 @@
         body::after { background: radial-gradient(circle, var(--bg2, #8b5cf6), transparent 65%) !important; }
         html.dark body { background-color: var(--bgc, #020617); }
         .kz { --r: #94a3b8; width: 56px; height: 56px; flex: none; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; position: relative; overflow: hidden; box-shadow: 0 0 0 2px var(--r), 0 8px 22px -8px var(--r); }
-        .kz.k-Nadir { --r: #38bdf8; } .kz.k-Destansı { --r: #a855f7; } .kz.k-Efsanevi { --r: #f59e0b; } .kz.k-Mitik { --r: #f43f5e; }
-        .kz.k-Efsanevi::after, .kz.k-Mitik::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-130%); animation: parilti 3.2s ease-in-out infinite; }
-        .kz.k-Mitik { animation: mitik 2.4s ease-in-out infinite alternate; }
+        .kz.k-Seyrek { --r: #38bdf8; } .kz.k-Destansı { --r: #a855f7; } .kz.k-Ulu { --r: #f59e0b; } .kz.k-Söylencesel { --r: #f43f5e; }
+        .kz.k-Ulu::after, .kz.k-Söylencesel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-130%); animation: parilti 3.2s ease-in-out infinite; }
+        .kz.k-Söylencesel { animation: mitik 2.4s ease-in-out infinite alternate; }
         @keyframes parilti { 60%, 100% { transform: translateX(130%); } }
         @keyframes mitik { to { box-shadow: 0 0 0 2px var(--r), 0 0 30px 2px var(--r); } }
         .rar { font-size: .65rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px; color: #fff; background: #94a3b8; }
-        .rar.k-Nadir { background: #0ea5e9; } .rar.k-Destansı { background: #9333ea; } .rar.k-Efsanevi { background: #d97706; } .rar.k-Mitik { background: #e11d48; }
+        .rar.k-Seyrek { background: #0ea5e9; } .rar.k-Destansı { background: #9333ea; } .rar.k-Ulu { background: #d97706; } .rar.k-Söylencesel { background: #e11d48; }
         .fxp { position: fixed; z-index: 90; pointer-events: none; font-size: 1.6rem; animation: fxdus 1.5s ease-out forwards; }
         @keyframes fxdus { from { transform: translate3d(0,0,0) scale(.6); opacity: 1; } to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.3) rotate(var(--rot)); opacity: 0; } }
         .bar { height: .6rem; border-radius: 999px; background: rgba(148,163,184,.25); overflow: hidden; }
@@ -165,8 +165,48 @@
         }
         @media (max-width: 380px) { h1.animate-title { font-size: 2.3rem !important; } }
     </style>
+    <style id="yolcss">
+        .yol-seri { display: flex; gap: .5rem; align-items: stretch; }
+        .yol-etiket { flex: none; width: 4.2rem; display: flex; flex-direction: column; gap: .4rem; }
+        .yol-e { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: .7rem; font-weight: 800; border-radius: 14px; background: rgba(148,163,184,.14); padding: .2rem; }
+        .yol-e.artik { background: linear-gradient(160deg, #f59e0b, #ef4444); color: #fff; }
+        .yol-e.kademe-e { flex: 0 0 2.2rem; }
+        .yol-kaydir { flex: 1; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: .6rem; -webkit-overflow-scrolling: touch; }
+        .yol-sira { display: flex; gap: .5rem; width: max-content; }
+        .yol-kolon { width: 6.4rem; display: flex; flex-direction: column; gap: .4rem; scroll-snap-align: center; }
+        .yol-hucre { flex: 1; min-height: 8.2rem; border-radius: 16px; padding: .5rem .35rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .3rem; text-align: center;
+            border: 2px solid rgba(148,163,184,.25); background: rgba(148,163,184,.08); transition: transform .18s ease, box-shadow .18s ease; }
+        .yol-kolon.ulasildi .yol-hucre.ucretsiz { border-color: #38bdf8; background: rgba(56,189,248,.12); }
+        .yol-kolon.ulasildi .yol-hucre.artik { border-color: #f59e0b; background: rgba(245,158,11,.14); }
+        .yol-hucre:hover { transform: translateY(-3px); box-shadow: 0 10px 22px -12px rgba(0,0,0,.5); }
+        .yol-hucre.alindi { opacity: .6; }
+        .yol-ikon { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+        .yol-para { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b); color: #78350f; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+        .yol-yazi { font-size: .68rem; font-weight: 700; line-height: 1.2; word-break: break-word; }
+        .yol-no { height: 2.2rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 900; background: rgba(148,163,184,.25); }
+        .yol-kolon.ulasildi .yol-no { background: linear-gradient(90deg, #0ea5e9, #6366f1); color: #fff; }
+        .yol-kolon.simdi .yol-no { animation: yolnabiz 1.6s ease-in-out infinite; box-shadow: 0 0 0 3px rgba(250,204,21,.9); }
+        @keyframes yolnabiz { 50% { transform: scale(1.12); } }
+        .yol-al { padding: .3rem .9rem; border-radius: 999px; background: linear-gradient(180deg, #34d399, #059669); color: #fff; font-weight: 900; font-size: .8rem; box-shadow: 0 4px 0 #047857; animation: yolzipla 1.4s ease-in-out infinite; }
+        .yol-al:active { transform: translateY(3px); box-shadow: 0 1px 0 #047857; }
+        @keyframes yolzipla { 50% { transform: translateY(-3px); } }
+        .yol-durum { font-size: .68rem; font-weight: 800; color: #94a3b8; min-height: 1rem; }
+        .yol-durum.ok { color: #10b981; }
+        .yol-ilerleme { height: .9rem; border-radius: 999px; background: rgba(148,163,184,.25); overflow: hidden; margin-bottom: .6rem; }
+        .yol-ilerleme > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #fbbf24, #f97316, #ec4899); background-size: 200% 100%; animation: yolakis 3s linear infinite; transition: width .8s ease; }
+        @keyframes yolakis { to { background-position: -200% 0; } }
+    </style>
+    <style id="arkaplan">
+        #arka { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        #arka span { position: absolute; bottom: -12vh; font-family: 'Fraunces', Georgia, serif; font-weight: 800; color: #0ea5e9; opacity: 0; animation: arkaYuksel linear infinite; will-change: transform, opacity; }
+        html.dark #arka span { color: #7dd3fc; }
+        @keyframes arkaYuksel { 0% { transform: translate3d(0, 0, 0) rotate(-8deg); opacity: 0; } 12% { opacity: .16; } 85% { opacity: .12; } 100% { transform: translate3d(var(--x, 30px), -118vh, 0) rotate(10deg); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { #arka { display: none; } }
+        @media (max-width: 767px) { #arka span:nth-child(n+9) { display: none; } }
+    </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+    <div id="arka" aria-hidden="true"></div>
 
     <header class="w-full bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
@@ -513,7 +553,7 @@
                 <div id="shop-tabs" class="flex flex-wrap gap-1.5 mb-3"></div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
                     <input id="shop-q" type="search" aria-label="Mağazada ara" placeholder="Ara…" autocomplete="off" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
-                    <select id="shop-rar" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="">Tüm nadirlikler</option><option>Yaygın</option><option>Nadir</option><option>Destansı</option><option>Efsanevi</option><option>Mitik</option></select>
+                    <select id="shop-rar" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="">Tüm nadirlikler</option><option>Sıradan</option><option>Seyrek</option><option>Destansı</option><option>Ulu</option><option>Söylencesel</option></select>
                     <select id="shop-only" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="">Hepsi</option><option value="satilik">Satın alınabilir</option><option value="sahip">Sahip olduklarım</option><option value="ozel">Özel (Pass/Başarım)</option></select>
                     <select id="shop-sort" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="fiyat">Fiyat: düşükten yükseğe</option><option value="nadirlik">Nadirlik: yüksekten</option><option value="ad">Ada göre</option></select>
                 </div>
@@ -1542,7 +1582,7 @@
             return a ? 'linear-gradient(135deg,' + a + ',' + b + ')' : 'linear-gradient(135deg,#94a3b8,#e2e8f0)';
         }
         function tile(it, cat, size) {
-            const t = mk('div', 'kz k-' + ((it && it.rarity) || 'Yaygın'));
+            const t = mk('div', 'kz k-' + ((it && it.rarity) || 'Sıradan'));
             t.style.background = gradOf(it);
             if (size) { t.style.width = t.style.height = size + 'px'; t.style.fontSize = (size * 0.5) + 'px'; }
             if (cat === 'wstyle') {
@@ -1637,7 +1677,7 @@
                     const l = mk('div', 'min-w-0 flex items-center gap-3');
                     const t = mk('div', 'min-w-0');
                     const nm = mk('div', 'flex items-center gap-1.5 flex-wrap');
-                    nm.append(mk('span', 'font-bold text-sm', it.name), mk('span', 'rar k-' + (it.rarity || 'Yaygın'), it.rarity || 'Yaygın'));
+                    nm.append(mk('span', 'font-bold text-sm', it.name), mk('span', 'rar k-' + (it.rarity || 'Sıradan'), it.rarity || 'Sıradan'));
                     t.append(nm);
                     l.append(tile(it, s.cat), t);
                     let btn;
@@ -1693,22 +1733,31 @@
             else bt.appendChild(mk('span', 'text-xs font-bold text-amber-600', 'Artı yol açık'));
             bt.appendChild(smallBtn('Hepsini al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/pass/claim_all')));
             head.appendChild(bt); body.appendChild(head);
-            const list = mk('div', 'space-y-2');
-            const hd = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 text-xs font-extrabold text-slate-500'); hd.append(mk('div', '', 'Kademe'), mk('div', '', 'Etimoyol'), mk('div', '', 'Etimoyol Artı')); list.appendChild(hd);
+            const track = mk('div', 'yol-seri'); const rail = mk('div', 'yol-ray');
+            const sol = mk('div', 'yol-etiket'); sol.append(mk('div', 'yol-e artik', 'Etimoyol Artı'), mk('div', 'yol-e kademe-e', 'Kademe'), mk('div', 'yol-e', 'Ücretsiz'));
+            const yol = mk('div', 'yol-kaydir'); const sira = mk('div', 'yol-sira');
+            let guncel = null;
             p.rewards.forEach(r => {
-                const row = mk('div', 'grid grid-cols-[3rem_1fr_1fr] gap-2 items-stretch');
-                row.appendChild(mk('div', 'flex items-center justify-center rounded-xl font-extrabold ' + (r.reached ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), String(r.tier)));
-                [['free', r.free], ['premium', r.premium]].forEach(([track, x]) => {
-                    const cell = mk('div', 'p-2 rounded-xl border flex items-center justify-between gap-2 ' + (x.claimed ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-200 dark:border-slate-700'));
-                    cell.appendChild(rewardChips(x));
-                    if (x.claimed) cell.appendChild(mk('span', 'text-emerald-600 font-bold text-xs shrink-0', ''));
-                    else if (r.reached && (track === 'free' || p.premium)) cell.appendChild(smallBtn('Al', 'bg-emerald-600 hover:bg-emerald-500 shrink-0', () => passAct('/api/pass/claim', { track, tier: r.tier })));
-                    else cell.appendChild(mk('span', 'text-xs shrink-0', r.reached ? '' : ''));
-                    row.appendChild(cell);
-                });
-                list.appendChild(row);
+                const col = mk('div', 'yol-kolon' + (r.reached ? ' ulasildi' : '') + (r.tier === p.tier ? ' simdi' : ''));
+                if (r.tier === Math.max(1, p.tier)) guncel = col;
+                const hucre = (track, x) => {
+                    const c = mk('div', 'yol-hucre ' + (track === 'premium' ? 'artik' : 'ucretsiz') + (x.claimed ? ' alindi' : ''));
+                    const ic = mk('div', 'yol-ikon');
+                    if (x.item) ic.appendChild(tile(x.item, x.item.category, 44)); else ic.appendChild(mk('div', 'yol-para', x.jeton && !x.gold ? 'J' : 'A'));
+                    c.appendChild(ic);
+                    const yazi = []; if (x.gold) yazi.push(num(x.gold) + ' altın'); if (x.jeton) yazi.push(num(x.jeton) + ' jeton'); if (x.item) yazi.push(x.item.name);
+                    c.appendChild(mk('div', 'yol-yazi', yazi.join(' · ')));
+                    if (x.claimed) c.appendChild(mk('div', 'yol-durum ok', 'Alındı'));
+                    else if (r.reached && (track === 'free' || p.premium)) { const b = mk('button', 'yol-al', 'Al'); b.onclick = () => passAct('/api/pass/claim', { track, tier: r.tier }); c.appendChild(b); }
+                    else c.appendChild(mk('div', 'yol-durum', track === 'premium' && !p.premium ? 'Artı' : (r.reached ? '' : 'Kilitli')));
+                    return c;
+                };
+                col.append(hucre('premium', r.premium), mk('div', 'yol-no', String(r.tier)), hucre('free', r.free));
+                sira.appendChild(col);
             });
-            body.appendChild(list);
+            yol.appendChild(sira); track.append(sol, yol); body.appendChild(track);
+            const ilerle = mk('div', 'yol-ilerleme'); const dolu = mk('i'); dolu.style.width = Math.min(100, p.tier / p.tiers_total * 100) + '%'; ilerle.appendChild(dolu); body.insertBefore(ilerle, track);
+            requestAnimationFrame(() => { if (guncel) yol.scrollTo({ left: Math.max(0, guncel.offsetLeft - yol.clientWidth / 2 + 60), behavior: 'smooth' }); });
         }
         async function renderAch() {
             const r = await get('/api/achievements'); const body = $('pass-body'); body.replaceChildren();
@@ -1933,6 +1982,16 @@
                 submitBtn.textContent = "Gönder";
             }
         }
-    </script>
+            (function arkaKur() {
+            const k = ['ç', 'ğ', 'ı', 'ö', 'ş', 'ü', 'tėmür', 'demir', 'ağaç', 'kök', 'ǵ', 'ŋ', 'bil', 'söz', 'ata', 'yol'];
+            const a = document.getElementById('arka'); if (!a) return;
+            k.forEach((s, i) => {
+                const e = document.createElement('span'); e.textContent = s;
+                e.style.left = (4 + (i * 37) % 90) + '%'; e.style.fontSize = (1.6 + (i * 7) % 28 / 10) + 'rem';
+                e.style.animationDuration = (22 + (i * 5) % 17) + 's'; e.style.animationDelay = (-(i * 3.3) % 25) + 's';
+                e.style.setProperty('--x', ((i % 2 ? 1 : -1) * (20 + i * 4)) + 'px'); a.appendChild(e);
+            });
+        })();
+</script>
 </body>
 </html>
