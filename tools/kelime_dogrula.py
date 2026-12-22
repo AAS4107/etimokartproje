@@ -33,6 +33,31 @@ KOD = {"ar": "Arapça", "fa": "Farsça", "fr": "Fransızca", "it": "İtalyanca",
        "ml": "Latince", "VL.": "Latince", "VL": "Latince", "pt": "Portekizce", "nl": "Felemenkçe", "sq": "Arnavutça",
        "bg": "Bulgarca", "sr": "Sırpça", "ro": "Romence", "ku": "Kürtçe", "he": "İbranice", "syc": "Süryanice"}
 
+TURK_KODLARI = ("ota", "tr", "otk", "oui", "trk", "tut", "chg", "ota-", "xqa", "kjh", "ky", "az", "tk", "crh", "uz", "kk", "tt")
+
+
+def kod_dil(k):
+    k = k.strip()
+    if k in KOD:
+        return KOD[k]
+    ana = k.split("-")[0]
+    if ana == "ar":
+        return "Arapça"
+    if ana in ("fa", "peo", "pal"):
+        return "Farsça"
+    if ana in ("grc", "gkm", "el"):
+        return "Yunanca"
+    if ana in ("la", "ml"):
+        return "Latince"
+    if ana in ("fr", "fro", "frm"):
+        return "Fransızca"
+    if ana == "it":
+        return "İtalyanca"
+    if ana in TURK_KODLARI or k.startswith(TURK_KODLARI):
+        return "~tr"
+    return None
+
+
 _kilit = {}
 _son = {}
 
@@ -92,53 +117,91 @@ def tdk(w):
     return {"durum": "yok"}
 
 
-def _metinler(o, out):
-    if isinstance(o, str):
-        out.append(o)
-    elif isinstance(o, dict):
-        for k, v in o.items():
-            if k.lower() in ("etymology", "köken", "origin", "originaltext", "languages", "etymologies", "text", "name", "kaynak"):
-                _metinler(v, out)
-            elif isinstance(v, (dict, list)):
-                _metinler(v, out)
-    elif isinstance(o, list):
-        for v in o:
-            _metinler(v, out)
+TURK_ADLARI = ["Eski Anadolu Türkçesi", "Eski Türkçe", "Orta Türkçe", "Karahanlıca", "Çağatayca", "Kıpçakça", "Osmanlıca", "Türkçe"]
+
+
+def aciklamadan_dil(html, w):
+    m = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', html) or re.search(r'<meta\s+content="([^"]*)"\s+name="description"', html)
+    if not m:
+        return {"durum": "belirsiz"}
+    metin = m.group(1)
+    bas = re.search(r"<title>(.*?)</title>", html, re.S)
+    bas = norm(bas.group(1)) if bas else ""
+    if not re.match(r"^" + re.escape(norm(w)) + r"(\b|\s|-|\()", bas):
+        return {"durum": "yok"}
+    en_erken, dil = 10 ** 9, None
+    for ad in DILLER + TURK_ADLARI:
+        for mm in re.finditer(re.escape(ad), metin):
+            if mm.start() < en_erken or (mm.start() == en_erken and dil and len(ad) > len(dil)):
+                en_erken, dil = mm.start(), ad
+    if dil is None:
+        return {"durum": "belirsiz", "ayrinti": metin[:100]}
+    if dil in TURK_ADLARI:
+        dil = "Türkçe"
+    return {"durum": "var", "dil": dil}
 
 
 def nisanyan(w):
-    ham = getir("https://www.nisanyansozluk.com/api/words/" + urllib.parse.quote(w) + "?session=1&dil=tr",
-                "nisanyan", 0.5)
+    ham = getir("https://www.nisanyansozluk.com/kelime/" + urllib.parse.quote(w), "nisanyan", 0.6)
     if ham.startswith("HATA:"):
         return {"durum": "hata", "ayrinti": ham[:120]}
-    try:
-        veri = json.loads(ham)
-    except ValueError:
-        return {"durum": "hata", "ayrinti": "json degil: " + ham[:80]}
-    kayitlar = veri.get("words") if isinstance(veri, dict) else None
-    if not kayitlar:
+    return aciklamadan_dil(ham, w)
+
+
+def etimoloji(w):
+    ham = getir("https://www.etimolojiturkce.com/kelime/" + urllib.parse.quote(w), "etimoloji", 0.6)
+    if ham.startswith("HATA:"):
+        return {"durum": "hata", "ayrinti": ham[:120]}
+    return aciklamadan_dil(ham, w)
+
+
+def vikisozluk_tr(basliklar):
+    sonuc = {}
+    for i in range(0, len(basliklar), 40):
+        grup = basliklar[i:i + 40]
+        url = ("https://tr.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main"
+               "&format=json&formatversion=2&titles=" + urllib.parse.quote("|".join(grup)))
+        ham = getir(url, "wiktr", 0.6)
+        try:
+            veri = json.loads(ham)
+        except ValueError:
+            for w in grup:
+                sonuc[w] = {"durum": "hata", "ayrinti": ham[:100]}
+            continue
+        for sayfa in veri.get("query", {}).get("pages", []):
+            ad = sayfa.get("title", "")
+            try:
+                viki = sayfa["revisions"][0]["slots"]["main"]["content"]
+            except (KeyError, IndexError):
+                sonuc[ad] = {"durum": "yok"}
+                continue
+            sonuc[ad] = _viki_tr_dil(viki)
+    return sonuc
+
+
+def _viki_tr_dil(viki):
+    m = re.search(r"(?m)^==\s*Türkçe\s*==\s*$", viki)
+    if not m:
         return {"durum": "yok"}
-    secili = None
-    for k in kayitlar:
-        if norm(str(k.get("name", ""))) == norm(w):
-            secili = k
-            break
-    if secili is None:
-        return {"durum": "yok"}
-    metin = []
-    et = secili.get("etymology", secili)
-    _metinler(et, metin)
-    tum = " ".join(metin)
-    en_erken, dil = 10 ** 9, None
-    for ad in DILLER + ["Türkçe", "Eski Türkçe", "Karahanlıca"]:
-        for m in re.finditer(re.escape(ad), tum):
-            if m.start() < en_erken:
-                en_erken, dil = m.start(), ad
-    if dil is None:
-        return {"durum": "belirsiz", "ayrinti": tum[:120]}
-    if dil in ("Eski Türkçe", "Karahanlıca"):
-        dil = "Türkçe"
-    return {"durum": "var", "dil": dil}
+    bolum = viki[m.end():]
+    s = re.search(r"(?m)^==[^=]", bolum)
+    if s:
+        bolum = bolum[:s.start()]
+    e = re.search(r"(?m)^===+\s*Köken[^=]*===+\s*$", bolum)
+    if not e:
+        return {"durum": "belirsiz"}
+    bolum = bolum[e.end():]
+    s = re.search(r"(?m)^===+[^=]", bolum)
+    if s:
+        bolum = bolum[:s.start()]
+    kodlar = re.findall(r"\{\{\s*(?:kökenli|devralınan|türetilmiş|alıntı|öğrenilmiş alıntı|bor\+?|inh\+?|der\+?)\s*\|\s*tr\s*\|\s*([A-Za-z-]+)", bolum)
+    for k in kodlar:
+        dil = kod_dil(k)
+        if dil and dil != "~tr":
+            return {"durum": "var", "dil": dil}
+        if dil is None:
+            return {"durum": "var", "dil": "?" + k}
+    return {"durum": "var", "dil": "Türkçe"} if kodlar else {"durum": "belirsiz"}
 
 
 def vikisozluk(basliklar):
@@ -184,7 +247,7 @@ def _viki_dil(viki):
     if not kodlar:
         kodlar = re.findall(r"\{\{\s*(?:m|l|cog)\s*\|\s*([a-z-]+)\s*\|", bolum)
     for k in kodlar:
-        dil = KOD.get(k)
+        dil = kod_dil(k)
         if dil and dil != "~tr":
             return {"durum": "var", "dil": dil}
         if dil is None:
@@ -192,12 +255,14 @@ def _viki_dil(viki):
     return {"durum": "var", "dil": "Türkçe"} if kodlar else {"durum": "belirsiz"}
 
 
-KAYNAK_ADI = {"tdk": "TDK Güncel Türkçe Sözlük", "nisanyan": "Nişanyan Sözlük", "vikisozluk": "Vikisözlük (İngilizce)"}
+KAYNAK_ADI = {"tdk": "TDK Güncel Türkçe Sözlük", "nisanyan": "Nişanyan Sözlük", "etimoloji": "Etimoloji Türkçe",
+              "vikisozluk_tr": "Vikisözlük (Türkçe)", "vikisozluk": "Vikisözlük (İngilizce)"}
 
 
 def kaynak_baglantisi(k, w):
     q = urllib.parse.quote(w)
     return {"tdk": "https://sozluk.gov.tr/?ara=" + q, "nisanyan": "https://www.nisanyansozluk.com/kelime/" + q,
+            "etimoloji": "https://www.etimolojiturkce.com/kelime/" + q, "vikisozluk_tr": "https://tr.wiktionary.org/wiki/" + q,
             "vikisozluk": "https://en.wiktionary.org/wiki/" + q}[k]
 
 
@@ -209,17 +274,19 @@ def main():
         adaylar = adaylar[:limit]
     kelimeler = [a["w"] for a in adaylar]
     viki = vikisozluk(kelimeler)
+    viki_tr = vikisozluk_tr(kelimeler)
 
     def isle(a):
         w = a["w"]
-        sonuc = {"tdk": tdk(w), "nisanyan": nisanyan(w), "vikisozluk": viki.get(w, {"durum": "yok"})}
+        sonuc = {"tdk": tdk(w), "nisanyan": nisanyan(w), "etimoloji": etimoloji(w),
+                 "vikisozluk_tr": viki_tr.get(w, {"durum": "yok"}), "vikisozluk": viki.get(w, {"durum": "yok"})}
         uyan = [k for k, v in sonuc.items() if v.get("durum") == "var" and v.get("dil") == a["d"]]
         return {**a, "kaynaklar": sonuc, "uyan": uyan, "dogrulandi": len(uyan) >= 3}
 
     with ThreadPoolExecutor(max_workers=4) as ex:
         sonuc = list(ex.map(isle, adaylar))
     ozet = {"toplam": len(sonuc), "dogrulandi": sum(1 for s in sonuc if s["dogrulandi"])}
-    for k in ("tdk", "nisanyan", "vikisozluk"):
+    for k in ("tdk", "nisanyan", "etimoloji", "vikisozluk_tr", "vikisozluk"):
         ozet[k + "_var"] = sum(1 for s in sonuc if s["kaynaklar"][k].get("durum") == "var")
         ozet[k + "_uyan"] = sum(1 for s in sonuc if k in s["uyan"])
         ozet[k + "_hata"] = sum(1 for s in sonuc if s["kaynaklar"][k].get("durum") == "hata")
