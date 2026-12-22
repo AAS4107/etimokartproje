@@ -2132,12 +2132,14 @@ def h_health(c):
 
 @route("GET", "/api/sources", auth=False)
 def h_sources(c):
-    import kelime_havuzu
-    return {
-        "sources": kelime_havuzu.KAYNAKLAR,
-        "word_count": len(WORDS["kolay"]),
-        "note": "Kelime adlari ve kaynaklar hakkinda bilgi verir; kelime bazli kaynak onayini garanti etmez.",
-    }
+    return {"sources": SOZLUKLER, "word_count": {k: len(v) for k, v in WORDS.items()}}
+
+
+SOZLUKLER = [
+    "https://sozluk.gov.tr/",
+    "https://www.nisanyansozluk.com/",
+    "https://www.etimolojiturkce.com/",
+]
 
 
 class Handler(BaseHTTPRequestHandler):

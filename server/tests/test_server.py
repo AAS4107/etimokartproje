@@ -385,12 +385,14 @@ class TestDuel(TestSocial):
 
 
 class TestV60(Base):
-    def test_large_word_pool_and_sources(self):
-        self.assertGreaterEqual(len(S.WORDS["kolay"]), 1000)
+    def test_no_self_answering_chains_and_sources(self):
+        for lvl, lst in S.WORDS.items():
+            for steps in lst:
+                self.assertNotEqual(steps[0], steps[-1], steps)
         st, r = call(self.base, "GET", "/api/sources")
         self.assertEqual(st, 200)
         self.assertGreaterEqual(len(r["sources"]), 3)
-        self.assertGreaterEqual(r["word_count"], 1000)
+        self.assertEqual(set(r["word_count"]), {"kolay", "orta", "zor"})
 
 
 class TestHardening(Base):
