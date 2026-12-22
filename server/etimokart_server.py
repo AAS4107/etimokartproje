@@ -373,7 +373,7 @@ def _build_words():
                 continue
             seen.add(raw)
             steps = [p.strip() for p in raw.split("->") if p.strip()]
-            if len(steps) >= 2:
+            if len(steps) >= 2 and steps[0] != steps[-1]:
                 words.append(steps)
         out[level] = words
     return out
