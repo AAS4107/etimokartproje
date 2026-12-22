@@ -26,7 +26,7 @@ Sunucu kurulunca `http://alanadin.com/indir/Etimokart_Windows_Araclari.zip` indi
   Oyuncular: altın/puan ver-kır, eşya ver-al, şifre sıfırla, engelle, sil · Sunucu logları (olaylar, yönetici işlemleri, hatalar, HTTP erişimi) · Dosyalar.
 
 ## Etimoyol, başarımlar, seriler ve mağaza
-* **Etimoyol** (üst menü): her ay yenilenen 25 kademeli ödül yolu (ücretsiz + Artı), **Başarımlar** (56 başarım), **Seriler** (günlük giriş ödülü, 7/14/30/60/100 gün bonusları, doğru ve galibiyet serileri) ve **Aylık Birinci**: her ay en çok puan toplayana 1000 altın + rozet otomatik verilir. Hesabınla siteye girip ödülleri alırsın.
+* **Etimoyol** (üst menü): her ay yenilenen 50 kademeli ödül yolu (ücretsiz + Artı), **Başarımlar** (56 başarım), **Seriler** (günlük giriş ödülü, 7/14/30/60/100 gün bonusları, doğru ve galibiyet serileri) ve **Aylık Birinci**: her ay en çok puan toplayana 1000 altın + rozet otomatik verilir. Hesabınla siteye girip ödülleri alırsın.
 * **Etimozeka** (üst menü): yalnızca etimoloji ve site kullanımı sorularını yanıtlayan yardımcı. Kurulum RAM'e göre küçük bir yerel model (Ollama) seçer: 400 MB altı için smollm2:135m (92 MB), 1 GB altı için smollm2:360m (q4), daha fazlası için qwen2.5:0.5b. Kurmamak için `sudo ETIMOZEKA=hayir bash install.sh`, sonradan kurmak için `sudo bash install.sh etimozeka`.
 * **Mağaza**: 2400'den fazla satılık kozmetik (Resim, Arka Resim, Çerçeve, Yazı, Etki, Ünvan, Rozet), nadirlik: Yaygın → Mitik; arama, süzgeç ve sayfalama var. Kozmetikler profilde, sıralama tablosunda ve oyunda görünür.
 * Kataloğu değiştirmek: `server/katalog.py` (ürün üretimi), `server/gecis.py` (Pass ödülleri, başarımlar, seri ödülleri). Testler: `cd server/tests && PYTHONPATH=.. python3 test_server.py`.
