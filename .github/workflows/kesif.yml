@@ -10,11 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 tools/kesif.py \
-            "https://www.nisanyansozluk.com/api/words/abajur?session=1&dil=tr" \
             "https://www.nisanyansozluk.com/kelime/abajur" \
+            "https://www.nisanyansozluk.com/kelime/ağaç" \
             "https://www.etimolojiturkce.com/kelime/abajur" \
-            "https://www.etimolojiturkce.com/?s=abajur" \
-            "https://tr.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&titles=abajur" \
-            "https://en.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&titles=abajur" \
-            "https://sozluk.gov.tr/gts?ara=abajur" \
-            "https://sozluk.gov.tr/gts?ara=ağaç"
+            "https://www.etimolojiturkce.com/kelime/ağaç"
