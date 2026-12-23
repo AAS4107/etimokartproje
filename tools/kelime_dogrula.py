@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Aday kelimelerin köken dilini üç sözlükte denetler.
+"""Aday kelimelerin köken dilini beş sözlükte denetler.
 
-Kaynaklar: TDK Güncel Türkçe Sözlük, Nişanyan Sözlük, İngilizce Vikisözlük.
+Kaynaklar: TDK Güncel Türkçe Sözlük, Nişanyan Sözlük, Etimoloji Türkçe, Türkçe ve İngilizce Vikisözlük.
+(Nişanyan ile Etimoloji Türkçe büyük ölçüde örtüşür; bu yüzden sonuçta "bagimsiz" sayısı ayrıca tutulur.)
 Bir kelime ancak en az üç kaynak aday listedeki köken diliyle aynı dili gösterirse "dogrulandi" sayılır.
 
 Kullanım: kelime_dogrula.py aday.jsonl cikti.json [en_fazla_kelime]

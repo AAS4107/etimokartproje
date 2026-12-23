@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import data  # noqa: E402
 import etimozeka  # noqa: E402
 import gecis  # noqa: E402
+import kelimeler  # noqa: E402
 
 VERSION = "6.0"
 
@@ -375,8 +376,17 @@ def _build_words():
             steps = [p.strip() for p in raw.split("->") if p.strip()]
             if len(steps) >= 2 and steps[0] != steps[-1]:
                 words.append(steps)
+        bilinen = {tr_lower(w[-1]) for w in words}
+        for steps in kelimeler.ZINCIRLER[level]:
+            if tr_lower(steps[-1]) not in bilinen:
+                bilinen.add(tr_lower(steps[-1]))
+                words.append(steps)
         out[level] = words
     return out
+
+
+def _info(w):
+    return kelimeler.META.get(tr_lower(w))
 
 
 WORDS = _build_words()
@@ -1110,12 +1120,12 @@ def h_game_guess(c):
                 g = db().execute("SELECT * FROM games WHERE id=?", (g["id"],)).fetchone()
                 summary = _finish_game(g, "Tebrikler! Bu seviyedeki tüm kelimeleri tamamladın!")
                 return {"result": "correct", "gold": earned, "score": score, "lives": g["lives"],
-                        "finished": True, "summary": summary, "word": None}
+                        "finished": True, "summary": summary, "word": None, "info": _info(steps[-1])}
             db().execute("UPDATE games SET score=?,gold=?,correct=?,pool=?,cur=?,hint_used=0,issued=?,last_action=? WHERE id=?",
                          (score, gold, correct, json.dumps(pool), nxt, t, t, g["id"]))
             g = db().execute("SELECT * FROM games WHERE id=?", (g["id"],)).fetchone()
             return {"result": "correct", "gold": earned, "score": score, "lives": g["lives"],
-                    "finished": False, "word": _word_payload(g, pool)}
+                    "finished": False, "word": _word_payload(g, pool), "info": _info(steps[-1])}
         # yanlış
         penalty = data.WRONG_PENALTY[level]
         score, wrong = g["score"] - penalty, g["wrong"] + 1
@@ -1128,7 +1138,7 @@ def h_game_guess(c):
         if g["lives_enabled"] and lives <= 0:
             summary = _finish_game(g, f"Canların bitti! Doğru cevap: {steps[-1]}", steps[-1])
             return {"result": "gameover", "penalty": penalty, "score": score, "lives": 0,
-                    "answer": steps[-1], "finished": True, "summary": summary}
+                    "answer": steps[-1], "finished": True, "summary": summary, "info": _info(steps[-1])}
         return {"result": "wrong", "penalty": penalty, "score": score, "lives": lives, "finished": False}
 
 
@@ -1161,17 +1171,17 @@ def h_game_reveal(c):
         if g["lives_enabled"] and lives <= 0:
             summary = _finish_game(g, f"Canların bitti! Doğru cevap: {steps[-1]}", steps[-1])
             return {"result": "gameover", "answer": steps[-1], "score": score, "lives": 0,
-                    "finished": True, "summary": summary}
+                    "finished": True, "summary": summary, "info": _info(steps[-1])}
         nxt = _advance(g, pool)
         if nxt is None:
             summary = _finish_game(g, "Tebrikler! Bu seviyedeki tüm kelimeleri tamamladın!")
             return {"result": "revealed", "answer": steps[-1], "score": score, "lives": lives,
-                    "finished": True, "summary": summary, "word": None}
+                    "finished": True, "summary": summary, "word": None, "info": _info(steps[-1])}
         db().execute("UPDATE games SET pool=?,cur=?,hint_used=0,issued=?,last_action=? WHERE id=?",
                      (json.dumps(pool), nxt, t, t, g["id"]))
         g = db().execute("SELECT * FROM games WHERE id=?", (g["id"],)).fetchone()
         return {"result": "revealed", "answer": steps[-1], "score": score, "lives": lives,
-                "finished": False, "word": _word_payload(g, pool)}
+                "finished": False, "word": _word_payload(g, pool), "info": _info(steps[-1])}
 
 
 @route("POST", "/api/game/finish", limit=(60, 600))
@@ -2132,13 +2142,17 @@ def h_health(c):
 
 @route("GET", "/api/sources", auth=False)
 def h_sources(c):
-    return {"sources": SOZLUKLER, "word_count": {k: len(v) for k, v in WORDS.items()}}
+    return {"sources": SOZLUKLER, "word_count": {k: len(v) for k, v in WORDS.items()},
+            "verified_count": len(kelimeler.META),
+            "note": "Doğrulanan kelimeler köken dili açısından en az üç kaynakta kontrol edilir; Nişanyan ve Etimoloji Türkçe içerik olarak örtüşebilir."}
 
 
 SOZLUKLER = [
     "https://sozluk.gov.tr/",
     "https://www.nisanyansozluk.com/",
     "https://www.etimolojiturkce.com/",
+    "https://tr.wiktionary.org/",
+    "https://en.wiktionary.org/",
 ]
 
 

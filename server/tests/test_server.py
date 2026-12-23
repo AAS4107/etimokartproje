@@ -810,9 +810,20 @@ class TestEtimozeka(Base):
         r = self.ask(tok, "Etimoyol nasıl çalışır?")[1]
         self.assertIn("500 altın", r["answer"])
         r = self.ask(tok, "elma kelimesinin kökeni nedir")[1]
-        self.assertEqual(r["source"], "kilavuz")
+        self.assertIn(r["source"], ("kilavuz", "kayit"))
         self.assertIn("alma -> almıla -> elma", r["answer"])
         self.assertEqual(self.ask(tok, "merhaba")[1]["source"], "tanitim")
+
+    def test_verified_record_answer(self):
+        import kelimeler
+        self.assertGreater(len(kelimeler.META), 500)
+        _, tok = self.reg()
+        r = self.ask(tok, "kitap kelimesi nereden geliyor?")[1]
+        self.assertEqual(r["source"], "kayit")
+        self.assertIn("Arapça", r["answer"])
+        self.assertIn("kaynakta doğruladık", r["answer"])
+        for k in kelimeler.META.values():
+            self.assertGreaterEqual(len(k["kaynaklar"]), 3)
 
     def test_model_path_and_fallback(self):
         import http.server

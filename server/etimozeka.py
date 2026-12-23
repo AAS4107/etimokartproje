@@ -15,6 +15,7 @@ import urllib.error
 import urllib.request
 
 import data
+import kelimeler
 
 AI_ENABLED = os.environ.get("ETIMOKART_AI", "1").strip().lower() not in ("0", "hayir", "hayır", "no", "false", "kapali")
 AI_URL = os.environ.get("ETIMOKART_AI_URL", "http://127.0.0.1:11434").rstrip("/")
@@ -119,7 +120,22 @@ def _kelime_zincirleri():
                 k = fold(p)
                 if len(k) >= 3 and re.fullmatch(r"[a-z0-9]+", k):
                     out.setdefault(k, line)
+    for seviye in kelimeler.ZINCIRLER.values():
+        for zincir in seviye:
+            line = " -> ".join(zincir)
+            for p in zincir:
+                k = fold(p)
+                if len(k) >= 3 and re.fullmatch(r"[a-z0-9]+", k):
+                    out.setdefault(k, line)
     return out
+
+
+def _meta_haritasi():
+    """{aksansız kelime: (kelime, bilgi)} - doğrulanmış kelime kayıtlarından."""
+    return {fold(w): (w, m) for w, m in kelimeler.META.items() if re.fullmatch(r"[a-z0-9]+", fold(w))}
+
+
+_META = _meta_haritasi()
 
 
 _KILAVUZ = _kilavuz()
@@ -153,6 +169,29 @@ def find_chains(question):
     return out
 
 
+def find_meta(question):
+    """Sorudaki kelimelerden doğrulanmış kaydı olan ilkini döndürür: (kelime, bilgi) ya da None."""
+    for w in words_of(question):
+        if len(w) >= 3 and w not in SIK_SOZCUK and w in _META:
+            return _META[w]
+    return None
+
+
+def meta_yaniti(kelime, m):
+    """Kayıttan, çocukların da anlayacağı kısa ve kaynaklı yanıt."""
+    zincir = _ZINCIR.get(fold(kelime))
+    metin = "\"%s\" sözcüğü %s kökenli" % (kelime, m["dil"]) if m["dil"] != "Türkçe" else "\"%s\" sözcüğü özbeöz Türkçedir" % kelime
+    if m.get("anlam"):
+        metin += "; anlamı: %s" % m["anlam"].rstrip(".")
+    metin += "."
+    if zincir:
+        metin += " Oyundaki yolculuğu: " + zincir + "."
+    adlar = ", ".join(k["ad"] for k in m.get("kaynaklar", []))
+    if adlar:
+        metin += " Bunu %d kaynakta doğruladık (%s); bağlantıları oyunda doğru cevaptan sonra ve Kaynakça ekranında bulabilirsin." % (len(m["kaynaklar"]), adlar)
+    return metin
+
+
 def find_guide(question):
     """En çok anahtar sözcüğü eşleşen kılavuz metni (yoksa None)."""
     padded = " " + fold(question) + " "
@@ -175,10 +214,11 @@ def classify(question):
         return "selam"
     if any(x in f for x in SITE_FIIL):
         return "site"
+    acik_etimoloji = any(x in f for x in ("koken", "etimoloji", "nereden", "kelimenin", "sozcugun", "ne demek"))
+    if not acik_etimoloji and any(hit(padded, k) for k in SITE_ANAHTAR) and find_guide(question):
+        return "site"
     if find_chains(question):
         return "etimoloji"
-    if any(hit(padded, k) for k in SITE_ANAHTAR) and find_guide(question):
-        return "site"
     if any(hit(padded, k) for k in ETIMOLOJI_ANAHTAR):
         return "etimoloji"
     if any(hit(padded, k) for k in SITE_ANAHTAR):
@@ -270,6 +310,9 @@ def answer(message):
         guide = find_guide(q)
         if guide:
             return {"answer": guide, "source": "kilavuz"}
+    bulunan = find_meta(q)
+    if bulunan and any(x in fold(q) for x in ("nereden", "koken", "etimoloji", "anlam", "ne demek", "nasil", "hangi dil", "kaynak")):
+        return {"answer": meta_yaniti(*bulunan), "source": "kayit"}
     chains = find_chains(q)
     context = SES_OLAYLARI
     if chains:

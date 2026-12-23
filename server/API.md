@@ -161,3 +161,10 @@ Yalnızca etimoloji ve site kullanımı sorularını yanıtlayan yardımcı. Kon
 - `GET /api/etimozeka/durum`: `{"enabled", "model_ready", "model"}`.
 
 Etimoloji yanıtları yerel Ollama modelinden (varsayılan `qwen2.5:0.5b`, yaklaşık 1 GB RAM) gelir. Model yoksa hazır yanıtlar kullanılır. Ayarlar: `ETIMOKART_AI`, `ETIMOKART_AI_URL`, `ETIMOKART_AI_MODEL`.
+
+## Kelime doğrulama ve kaynaklar
+
+- `GET /api/sources` — Kaynakça ekranının verisi: kullanılan sözlükler (ad + adres), seviye başına kelime sayısı (`word_count`), doğrulanmış kelime sayısı (`verified_count`) ve Nişanyan ile Etimoloji Türkçe arasındaki örtüşmeye dair not.
+- Oyun yanıtlarında (`/api/game/guess` doğru/oyun sonu, `/api/game/reveal`) `info` alanı bulunur: `{dil, anlam, kaynaklar:[{ad,url}], bagimsiz}`. Kelime yalnızca elle yazılmış eski listeden geliyorsa `info` boş olabilir.
+- Doğrulanmış kelimeler `server/kelime_sonuc.json` içindedir; `tools/kelime_dogrula.py` betiği ve `.github/workflows/kelime-dogrula.yml` iş akışı bunu üretir. Bir kelime, aday listedeki köken diliyle en az **üç** sözlük eşleşirse sayılır (TDK, Nişanyan, Etimoloji Türkçe, Türkçe ve İngilizce Vikisözlük). Zincirin ara biçimleri öğretici amaçlıdır; doğrulanan şey köken dilidir.
+- Seviye ataması: zincirdeki ilk biçim güncel kelimeye ne kadar benziyorsa o kadar kolay sayılır (en az benzeyen %30 zor, sonraki %32 orta, kalanı kolay).
