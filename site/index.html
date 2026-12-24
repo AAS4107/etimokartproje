@@ -958,7 +958,52 @@
             zekaBusy = false; $('zeka-send').disabled = false; $('zeka-q').focus();
         });
 
-        function showScreen(screenId) {
+        // --- Adres yolları: her ekranın kendi adresi var (/siralama, /magaza ...). Geri/ileri düğmesi çalışır.
+        const ROTALAR = {
+            'main-screen': ['/', 'ETİMOKART - Türkçe Etimoloji Oyunu'], 'difficulty-screen': ['/seviye', 'Seviye seç - Etimokart'],
+            'leaderboard-screen': ['/siralama', 'Sıralama - Etimokart'], 'shop-screen': ['/magaza', 'Mağaza - Etimokart'],
+            'pass-screen': ['/etimoyol', 'Etimoyol - Etimokart'], 'friends-screen': ['/arkadaslar', 'Arkadaşlar ve Kapışma - Etimokart'],
+            'profile-screen': ['/profil', 'Profilim - Etimokart'], 'download-screen': ['/indirmeler', 'İndir - Etimokart'],
+            'howto-screen': ['/nasil-oynanir', 'Nasıl oynanır? - Etimokart'], 'references-screen': ['/kaynakca', 'Kaynakça - Etimokart'],
+            'auth-screen': ['/giris', 'Giriş yap - Etimokart'], 'admin-login-screen': ['/yonetim', 'Yönetici girişi - Etimokart'],
+            'admin-screen': ['/yonetim/panel', 'Yönetim - Etimokart'], 'lives-screen': ['/can', 'Etimokart'],
+            'game-screen': ['/oyun', 'Oyun - Etimokart'], 'summary-screen': ['/sonuc', 'Sonuç - Etimokart'], 'duel-screen': ['/kapisma', 'Kapışma - Etimokart']
+        };
+        // Doğrudan adresle açılamayanlar (oyun sürerken oluşan durumlar): ana ekrana dönülür.
+        const GECICI_EKRAN = ['lives-screen', 'game-screen', 'summary-screen', 'duel-screen', 'admin-screen', 'auth-screen'];
+        const KORUMALI = ['friends-screen', 'pass-screen', 'shop-screen', 'profile-screen', 'difficulty-screen'];
+        function rotaEkran(yol) {
+            yol = (yol.replace(/\/+$/, '') || '/');
+            for (const k in ROTALAR) if (ROTALAR[k][0] === yol) return k;
+            return null;
+        }
+        function rotaYaz(screenId, geri) {
+            const r = ROTALAR[screenId]; if (!r) return;
+            document.title = r[1];
+            const kan = document.querySelector('link[rel="canonical"]');
+            if (kan) { try { kan.href = new URL(r[0], kan.href).href; } catch (e) {} }
+            if (geri) return;
+            try {
+                if ((location.pathname.replace(/\/+$/, '') || '/') !== r[0]) history.pushState({ s: screenId }, '', r[0]);
+            } catch (e) { }
+        }
+        window.addEventListener('popstate', () => {
+            let id = rotaEkran(location.pathname) || 'main-screen';
+            if (GECICI_EKRAN.includes(id)) id = 'main-screen';
+            if (!user && KORUMALI.includes(id)) { pendingScreen = id; id = 'auth-screen'; }
+            showScreen(id, true);
+        });
+        function ilkRota() {
+            const id = rotaEkran(location.pathname);
+            if (!id || id === 'main-screen' || GECICI_EKRAN.includes(id)) {
+                try { history.replaceState({ s: 'main-screen' }, '', '/'); } catch (e) { }
+                return;
+            }
+            if (KORUMALI.includes(id) && needLogin(id)) return;
+            showScreen(id, true);
+        }
+        function showScreen(screenId, geri) {
+            rotaYaz(screenId, geri);
             document.body.classList.remove('menu-acik');
             document.querySelectorAll('.screen-view').forEach(s => { s.classList.add('hidden'); s.classList.remove('flex'); });
             const target = $(screenId);
@@ -1993,7 +2038,7 @@
         
         try { if (localStorage.getItem('etimokart-theme') === 'light') toggleTheme(); } catch (e) {}
         setAuthMode('login');
-        resume();
+        resume().then(ilkRota);
         loadLeaderboard();
 
         async function handleFormSubmit(event) {

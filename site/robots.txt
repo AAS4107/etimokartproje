@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /yonetim
+Disallow: /giris
+Disallow: /profil
 
 Sitemap: https://etimokart.com.tr/sitemap.xml
