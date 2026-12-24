@@ -1476,6 +1476,24 @@
             try {
                 const [f, d] = await Promise.all([get('/api/friends'), get('/api/duels')]);
                 const body = $('fr-body'); body.replaceChildren();
+                if (d.active && randomAraniyor) { randomAraniyor = false; openDuel(d.active); return; }
+                if (!d.searching) randomAraniyor = false;
+                if (!d.active) {
+                    const r = section('Rastgele rakip');
+                    if (d.searching) {
+                        r.appendChild(mk('div', 'text-sm mb-2 animate-pulse', 'Rakip aranıyor... (' + d.searching.level + ' seviye)'));
+                        r.appendChild(smallBtn('Aramayı bırak', 'bg-slate-500 hover:bg-slate-400', async () => { randomAraniyor = false; try { await post('/api/duel/random_cancel', {}); } catch (e) { } loadFriends(); }));
+                    } else {
+                        r.appendChild(mk('div', 'text-xs text-slate-500 dark:text-slate-400 mb-2', 'Arkadaşın olmasa da aynı seviyede bekleyen biriyle eşleş. Seviyeyi yukarıdan seç.'));
+                        r.appendChild(smallBtn('Rastgele rakip bul', 'bg-fuchsia-600 hover:bg-fuchsia-500', async () => {
+                            try {
+                                const m = await post('/api/duel/random', { level: $('duel-level').value });
+                                if (m.matched) { frMsg(m.message); openDuel(m.duel_id); } else { randomAraniyor = true; frMsg(m.message); loadFriends(); }
+                            } catch (e) { frMsg(e.message, true); }
+                        }));
+                    }
+                    body.appendChild(r);
+                }
                 if (d.active) {
                     const s = section('Devam eden kapışma');
                     s.appendChild(smallBtn('Kapışmaya dön', 'bg-indigo-600 hover:bg-indigo-500', () => openDuel(d.active)));
@@ -1527,6 +1545,7 @@
             } catch (e) { if (e.code !== 'unauthorized') frMsg(e.message, true); }
         }
 
+        let randomAraniyor = false;
         let duelId = null, duelTimer = null, duelView = null, duelBusy = false, duelSyncAt = 0;
         function stopDuelPoll() { if (duelTimer) { clearInterval(duelTimer); duelTimer = null; } }
         function openDuel(id) {

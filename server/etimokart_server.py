@@ -2052,7 +2052,56 @@ def h_duels(c):
             hist.append({"opponent": opp["username"] if opp else "?", "level": d["level"],
                          "my_score": d[f"score_{side}"], "opp_score": d["score_b" if side == "a" else "score_a"],
                          "result": "draw" if d["winner"] is None else "win" if d["winner"] == me else "lose"})
-        return {"incoming": incoming, "active": act["id"] if act else None, "history": hist}
+        kuyruk = RANDOM_KUYRUK.get(me)
+        return {"incoming": incoming, "active": act["id"] if act else None, "history": hist,
+                "searching": ({"level": kuyruk[0]} if kuyruk and t - kuyruk[1] <= RANDOM_BEKLEME else None)}
+
+
+RANDOM_KUYRUK = {}  # kullanıcı_id -> (seviye, zaman); yalnızca bellekte, LOCK altında
+RANDOM_BEKLEME = 90.0
+
+
+def _kuyruk_temizle():
+    t = now()
+    for uid in [u for u, (_, z) in RANDOM_KUYRUK.items() if t - z > RANDOM_BEKLEME or _has_active_duel(u)]:
+        RANDOM_KUYRUK.pop(uid, None)
+
+
+@route("POST", "/api/duel/random", limit=(40, 600))
+def h_duel_random(c):
+    """Rastgele rakip: aynı seviyede bekleyen biri varsa hemen eşleşir, yoksa sıraya girer."""
+    level = c.body.get("level")
+    if level not in LEVELS:
+        raise ApiError(400, "Geçersiz seviye.", "bad_level")
+    me = c.user["id"]
+    with LOCK:
+        if _has_active_duel(me):
+            raise ApiError(409, "Devam eden bir kapışman var.", "busy")
+        _kuyruk_temizle()
+        RANDOM_KUYRUK.pop(me, None)
+        db().execute("UPDATE duels SET status='cancelled' WHERE a_id=? AND status='pending'", (me,))
+        adaylar = [u for u, (lv, _) in RANDOM_KUYRUK.items() if lv == level and u != me]
+        if not adaylar:
+            RANDOM_KUYRUK[me] = (level, now())
+            return {"matched": False, "waiting": True, "level": level, "message": "Rakip aranıyor..."}
+        rakip = random.choice(adaylar)
+        RANDOM_KUYRUK.pop(rakip, None)
+        ids = list(range(len(WORDS[level])))
+        words = random.sample(ids, DUEL_ROUNDS)
+        t = now()
+        cur = db().execute(
+            "INSERT INTO duels(a_id,b_id,level,status,created,words,round,round_started,seen_a,seen_b) VALUES(?,?,?,'active',?,?,0,?,?,?)",
+            (rakip, me, level, t, json.dumps(words), t + COUNTDOWN_SECONDS, t, t))
+        opp = user_by_id(rakip)
+        return {"matched": True, "duel_id": cur.lastrowid, "opponent": opp["username"] if opp else "?",
+                "message": "Rakip bulundu!"}
+
+
+@route("POST", "/api/duel/random_cancel", limit=(60, 600))
+def h_duel_random_cancel(c):
+    with LOCK:
+        RANDOM_KUYRUK.pop(c.user["id"], None)
+        return {"ok": True}
 
 
 @route("POST", "/api/duel/accept", limit=(60, 600))

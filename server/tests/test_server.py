@@ -271,6 +271,25 @@ class TestSocial(Base):
         call(self.base, "POST", "/api/friends/request", {"username": n4}, t1)
         self.assertEqual(call(self.base, "POST", "/api/friends/accept", {"username": n4}, t1)[0], 404)
 
+    def test_random_opponent(self):
+        n1, t1 = self.reg()
+        n2, t2 = self.reg()
+        n3, t3 = self.reg()
+        self.assertEqual(call(self.base, "POST", "/api/duel/random", {"level": "x"}, t1)[0], 400)
+        st, r = call(self.base, "POST", "/api/duel/random", {"level": "kolay"}, t1)
+        self.assertEqual((st, r["matched"], r["waiting"]), (200, False, True))
+        self.assertEqual(call(self.base, "GET", "/api/duels", token=t1)[1]["searching"], {"level": "kolay"})
+        # farklı seviyedeki oyuncu eşleşmez
+        self.assertFalse(call(self.base, "POST", "/api/duel/random", {"level": "zor"}, t3)[1]["matched"])
+        call(self.base, "POST", "/api/duel/random_cancel", {}, t3)
+        st, r = call(self.base, "POST", "/api/duel/random", {"level": "kolay"}, t2)
+        self.assertEqual((st, r["matched"]), (200, True))
+        self.assertEqual(r["opponent"], n1)
+        d1 = call(self.base, "GET", "/api/duels", token=t1)[1]
+        self.assertEqual(d1["active"], r["duel_id"])
+        self.assertIsNone(d1["searching"])
+        self.assertEqual(call(self.base, "POST", "/api/duel/random", {"level": "kolay"}, t1)[0], 409)
+
     def test_duel_requires_friends(self):
         n1, t1 = self.reg()
         n2, t2 = self.reg()

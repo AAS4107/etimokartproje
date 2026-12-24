@@ -168,3 +168,9 @@ Etimoloji yanıtları yerel Ollama modelinden (varsayılan `qwen2.5:0.5b`, yakla
 - Oyun yanıtlarında (`/api/game/guess` doğru/oyun sonu, `/api/game/reveal`) `info` alanı bulunur: `{dil, anlam, kaynaklar:[{ad,url}], bagimsiz}`. Kelime yalnızca elle yazılmış eski listeden geliyorsa `info` boş olabilir.
 - Doğrulanmış kelimeler `server/kelime_sonuc.json` içindedir; `tools/kelime_dogrula.py` betiği ve `.github/workflows/kelime-dogrula.yml` iş akışı bunu üretir. Bir kelime, aday listedeki köken diliyle en az **üç** sözlük eşleşirse sayılır (TDK, Nişanyan, Etimoloji Türkçe, Türkçe ve İngilizce Vikisözlük). Zincirin ara biçimleri öğretici amaçlıdır; doğrulanan şey köken dilidir.
 - Seviye ataması: zincirdeki ilk biçim güncel kelimeye ne kadar benziyorsa o kadar kolay sayılır (en az benzeyen %30 zor, sonraki %32 orta, kalanı kolay).
+
+## Rastgele rakip (kapışma)
+
+- `POST /api/duel/random` `{level}` — aynı seviyede sırada bekleyen biri varsa hemen eşleşir ve kapışma başlar: `{matched:true, duel_id, opponent}`. Yoksa sıraya girer: `{matched:false, waiting:true}`. Sıra yalnızca bellektedir, 90 sn sonra kendiliğinden düşer.
+- `POST /api/duel/random_cancel` — sıradan çıkar.
+- `GET /api/duels` yanıtında `searching` alanı (`{level}` ya da `null`) arama sürerken dolu gelir; eşleşme olunca `active` dolar.
