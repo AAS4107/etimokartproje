@@ -798,6 +798,66 @@ class TestHataGunlugu(Base):
             S.ERROR_LOG = eski
 
 
+class TestHesapGuvenligi(Base):
+    def test_weak_passwords_blocked(self):
+        for pw in ("123456", "password", "aaaaaa", "ababab", "Etimokart"):
+            st, r = call(self.base, "POST", "/api/register", {"username": "ZayifOyuncu", "password": pw})
+            self.assertEqual((st, r["code"]), (400, "bad_password" if len(pw) < 6 else "weak_password"), pw)
+        st, r = call(self.base, "POST", "/api/register", {"username": "kendisi1", "password": "kendisi1"})
+        self.assertEqual((st, r["code"]), (400, "weak_password"))
+
+    def test_register_gives_recovery_code_and_recover_flow(self):
+        st, r = call(self.base, "POST", "/api/register", {"username": "KurtarmaDeneme", "password": "secret123"})
+        self.assertEqual(st, 200)
+        kod, eski = r["recovery_code"], r["token"]
+        self.assertRegex(kod, r"^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$")
+        # yanlış kod
+        st, e = call(self.base, "POST", "/api/recover", {"username": "KurtarmaDeneme", "recovery_code": "AAAA-BBBB-CCCC-DDDD", "new_password": "yenisifre9"})
+        self.assertEqual((st, e["code"]), (403, "bad_credentials"))
+        # doğru kod (küçük harf ve boşluklu yazılsa da)
+        st, r2 = call(self.base, "POST", "/api/recover", {"username": "kurtarmadeneme", "recovery_code": kod.lower().replace("-", " "), "new_password": "yenisifre9"})
+        self.assertEqual(st, 200, r2)
+        self.assertNotEqual(r2["recovery_code"], kod)
+        # eski oturum düştü, eski kod geçersiz, yeni şifre çalışıyor
+        self.assertEqual(call(self.base, "GET", "/api/me", token=eski)[0], 401)
+        st, _ = call(self.base, "POST", "/api/recover", {"username": "KurtarmaDeneme", "recovery_code": kod, "new_password": "bambaska77"})
+        self.assertEqual(st, 403)
+        self.assertEqual(call(self.base, "POST", "/api/login", {"username": "KurtarmaDeneme", "password": "yenisifre9"})[0], 200)
+
+    def test_change_password_revokes_other_sessions(self):
+        n, t1 = self.reg()
+        st, r = call(self.base, "POST", "/api/login", {"username": n, "password": "secret123"})
+        t2 = r["token"]
+        st, e = call(self.base, "POST", "/api/change_password", {"old_password": "yanlis1", "new_password": "yepyeni456"}, t1)
+        self.assertEqual((st, e["code"]), (403, "bad_credentials"))
+        self.assertEqual(call(self.base, "POST", "/api/change_password", {"old_password": "secret123", "new_password": "secret123"}, t1)[0], 400)
+        self.assertEqual(call(self.base, "POST", "/api/change_password", {"old_password": "secret123", "new_password": "yepyeni456"}, t1)[0], 200)
+        self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[0], 200)
+        self.assertEqual(call(self.base, "GET", "/api/me", token=t2)[0], 401)
+        self.assertEqual(call(self.base, "POST", "/api/login", {"username": n, "password": "yepyeni456"})[0], 200)
+
+    def test_security_log_and_logout_all(self):
+        n, t1 = self.reg()
+        call(self.base, "POST", "/api/login", {"username": n, "password": "yanlis99"})
+        st, r = call(self.base, "GET", "/api/security", token=t1)
+        self.assertEqual(st, 200)
+        olaylar = [x["event"] for x in r["events"]]
+        self.assertIn("kayit", olaylar)
+        self.assertIn("giris_hatali", olaylar)
+        self.assertTrue(r["has_recovery"])
+        for x in r["events"]:
+            self.assertTrue(x["ip"].endswith("*"), x)   # IP maskeli saklanır
+        self.assertEqual(call(self.base, "POST", "/api/logout_all", {}, t1)[0], 200)
+        self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[0], 401)
+
+    def test_recovery_new_needs_password(self):
+        n, t = self.reg()
+        self.assertEqual(call(self.base, "POST", "/api/recovery/new", {"password": "yanlis1"}, t)[0], 403)
+        st, r = call(self.base, "POST", "/api/recovery/new", {"password": "secret123"}, t)
+        self.assertEqual(st, 200)
+        self.assertRegex(r["recovery_code"], r"^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$")
+
+
 class TestEtimozeka(Base):
     def setUp(self):
         self.old = (S.etimozeka.AI_URL, S.etimozeka.AI_ENABLED)

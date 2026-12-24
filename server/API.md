@@ -174,3 +174,13 @@ Etimoloji yanıtları yerel Ollama modelinden (varsayılan `qwen2.5:0.5b`, yakla
 - `POST /api/duel/random` `{level}` — aynı seviyede sırada bekleyen biri varsa hemen eşleşir ve kapışma başlar: `{matched:true, duel_id, opponent}`. Yoksa sıraya girer: `{matched:false, waiting:true}`. Sıra yalnızca bellektedir, 90 sn sonra kendiliğinden düşer.
 - `POST /api/duel/random_cancel` — sıradan çıkar.
 - `GET /api/duels` yanıtında `searching` alanı (`{level}` ya da `null`) arama sürerken dolu gelir; eşleşme olunca `active` dolar.
+
+## Hesap güvenliği
+
+- `POST /api/register` yanıtı artık tek seferlik `recovery_code` içerir (16 karakter, `ABCD-EFGH-JKLM-NPQR`). Sunucuda yalnızca özeti saklanır.
+- `POST /api/recover` `{username, recovery_code, new_password}` — şifreyi unutanlar için. Başarılıysa tüm oturumlar kapanır, yeni oturum ve yeni kurtarma kodu döner. Hatalı denemeler kilitlenir.
+- `POST /api/recovery/new` `{password}` — yeni kurtarma kodu üretir (eskisi geçersiz olur).
+- `POST /api/change_password` `{old_password,new_password}` — şifre değişince bu oturum dışındaki oturumlar kapanır.
+- `POST /api/logout_all` — tüm cihazlardaki oturumları kapatır.
+- `GET /api/security` — son güvenlik hareketleri (IP'nin yalnızca ilk iki bölümü saklanır), açık oturum sayısı, kurtarma kodu var mı.
+- Çok bilinen şifreler (`123456`, `password`, `qwerty`…), kullanıcı adıyla aynı şifreler ve en çok iki farklı karakterden oluşan şifreler reddedilir (`weak_password`).

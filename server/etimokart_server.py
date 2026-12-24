@@ -247,6 +247,14 @@ CREATE TABLE IF NOT EXISTS sessions(
   created REAL NOT NULL,
   expires REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS security_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  t REAL NOT NULL,
+  event TEXT NOT NULL,
+  ip TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS security_log_user ON security_log(user_id, t);
 CREATE TABLE IF NOT EXISTS games(
   id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -353,6 +361,8 @@ def db():
         ucols = {r[1] for r in _db.execute("PRAGMA table_info(users)").fetchall()}
         if "banned" not in ucols:
             _db.execute("ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0")
+        if "recovery_hash" not in ucols:
+            _db.execute("ALTER TABLE users ADD COLUMN recovery_hash TEXT NOT NULL DEFAULT ''")
     return _db
 
 
@@ -437,12 +447,53 @@ def validate_username(name):
     return name
 
 
-def validate_password(pw):
+SIK_SIFRELER = frozenset("""123456 1234567 12345678 123456789 1234567890 111111 000000 654321 123123 121212 112233 123321 654321
+password password1 parola sifre sifre123 şifre şifre123 qwerty qwerty123 qwertyuiop asdfgh asdfghjkl zxcvbnm abc123 abcdef
+iloveyou admin admin123 letmein welcome etimokart etimokart1 etimokart123 galatasaray fenerbahce besiktas trabzonspor
+türkiye turkiye 1q2w3e4r 1qaz2wsx q1w2e3r4 aaaaaa aaaaaaaa""".split())
+
+
+def validate_password(pw, username=None):
+    """Uzunluk, çok bilinen şifreler, kullanıcı adının aynısı ve tek karakterlik şifreleri engeller."""
     if not isinstance(pw, str) or len(pw) < PASS_MIN:
         raise ApiError(400, f"Şifre en az {PASS_MIN} karakter olmalı.", "bad_password")
     if len(pw) > PASS_MAX:
         raise ApiError(400, f"Şifre en fazla {PASS_MAX} karakter olabilir.", "bad_password")
+    k = tr_lower(pw)
+    if k in SIK_SIFRELER or len(set(k)) <= 2:
+        raise ApiError(400, "Bu şifre çok kolay tahmin edilir. Başka bir şifre seç.", "weak_password")
+    if username and k == tr_lower(" ".join(str(username).split())):
+        raise ApiError(400, "Şifre kullanıcı adınla aynı olamaz.", "weak_password")
     return pw
+
+
+def mask_ip(ip):
+    """Güvenlik günlüğünde IP'nin yalnızca ilk bölümü saklanır (gizlilik)."""
+    ip = str(ip or "")
+    if ":" in ip:
+        return ":".join(ip.split(":")[:2]) + ":*"
+    p = ip.split(".")
+    return ".".join(p[:2]) + ".*.*" if len(p) == 4 else "?"
+
+
+def guvenlik(uid, event, ip):
+    db().execute("INSERT INTO security_log(user_id,t,event,ip) VALUES(?,?,?,?)", (uid, now(), event, mask_ip(ip)))
+    db().execute("DELETE FROM security_log WHERE user_id=? AND id NOT IN "
+                 "(SELECT id FROM security_log WHERE user_id=? ORDER BY id DESC LIMIT 40)", (uid, uid))
+
+
+KURTARMA_HARFLER = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def yeni_kurtarma_kodu():
+    """16 karakter (80 bit), 4'lü gruplar: ABCD-EF23-..."""
+    ham = "".join(secrets.choice(KURTARMA_HARFLER) for _ in range(16))
+    return "-".join(ham[i:i + 4] for i in range(0, 16, 4))
+
+
+def _kurtarma_ozeti(kod):
+    ham = "".join(ch for ch in str(kod).upper() if ch in KURTARMA_HARFLER)
+    return sha256("etimokart-kurtarma:" + ham)
 
 
 def user_by_name(name):
@@ -553,22 +604,24 @@ def _clear_fails(ip, lc):
 @route("POST", "/api/register", auth=False, limit=(40, 3600))
 def h_register(c):
     name = validate_username(c.body.get("username"))
-    pw = validate_password(c.body.get("password"))
+    pw = validate_password(c.body.get("password"), name)
     pw_hash = hash_pw(pw)
+    kurtarma = yeni_kurtarma_kodu()
     with LOCK:
         if user_by_name(name):
             raise ApiError(409, "Bu kullanıcı adı zaten alınmış.", "name_taken")
         t = now()
         try:
             cur = db().execute(
-                "INSERT INTO users(username,username_lc,pw_hash,created,last_seen,owned,active) VALUES(?,?,?,?,?,?,?)",
-                (name, tr_lower(name), pw_hash, t, t, json.dumps(default_owned()), json.dumps(default_active())))
+                "INSERT INTO users(username,username_lc,pw_hash,created,last_seen,owned,active,recovery_hash) VALUES(?,?,?,?,?,?,?,?)",
+                (name, tr_lower(name), pw_hash, t, t, json.dumps(default_owned()), json.dumps(default_active()), _kurtarma_ozeti(kurtarma)))
         except sqlite3.IntegrityError:
             raise ApiError(409, "Bu kullanıcı adı zaten alınmış.", "name_taken")
         uid = cur.lastrowid
         token = new_session(uid)
+        guvenlik(uid, "kayit", c.ip)
         olay("olay", "Yeni kayıt: %s (%s)" % (name, c.ip))
-        return {"token": token, "user": public_user(user_by_id(uid), True)}
+        return {"token": token, "user": public_user(user_by_id(uid), True), "recovery_code": kurtarma}
 
 
 @route("POST", "/api/login", auth=False, limit=(100, 600))
@@ -586,6 +639,9 @@ def h_login(c):
     ok = check_pw(pw, row["pw_hash"] if row else _DUMMY_HASH)
     if not row or not ok:
         _register_fail(c.ip, lc)
+        if row:
+            with LOCK:
+                guvenlik(row["id"], "giris_hatali", c.ip)
         olay("olay", "Başarısız giriş: %s (%s)" % (lc[:40], c.ip))
         raise ApiError(401, "Kullanıcı adı veya şifre hatalı.", "bad_credentials")
     _clear_fails(c.ip, lc)
@@ -595,6 +651,7 @@ def h_login(c):
     olay("olay", "Giriş: %s (%s)" % (row["username"], c.ip))
     with LOCK:
         token = new_session(row["id"])
+        guvenlik(row["id"], "giris", c.ip)
         db().execute("UPDATE users SET last_seen=? WHERE id=?", (now(), row["id"]))
         return {"token": token, "user": public_user(user_by_id(row["id"]), True)}
 
@@ -610,6 +667,99 @@ def h_logout(c):
 def h_me(c):
     with LOCK:
         return {"user": public_user(c.user, True)}
+
+
+@route("POST", "/api/change_password", limit=(10, 600))
+def h_change_password(c):
+    """Eski şifreyi isteyerek şifre değiştirir; bu oturum dışındaki tüm oturumları kapatır (çalınmış oturumlar düşer)."""
+    old, new = c.body.get("old_password"), c.body.get("new_password")
+    if not isinstance(old, str) or not old or len(old) > 200:
+        raise ApiError(400, "Eski şifreni gir.", "bad_request")
+    anahtar = (c.ip, "chg:" + c.user["username_lc"])
+    wait = _lock_state([(anahtar, 5)])
+    if wait:
+        raise ApiError(429, f"Çok fazla hatalı deneme. {wait} saniye sonra tekrar dene.", "locked")
+    if not check_pw(old, c.user["pw_hash"]):
+        _register_fail(c.ip, "chg:" + c.user["username_lc"])
+        raise ApiError(403, "Eski şifre hatalı.", "bad_credentials")
+    validate_password(new, c.user["username"])
+    if new == old:
+        raise ApiError(400, "Yeni şifre eskisiyle aynı olamaz.", "weak_password")
+    with LOCK:
+        db().execute("UPDATE users SET pw_hash=? WHERE id=?", (hash_pw(new), c.user["id"]))
+        db().execute("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", (c.user["id"], sha256(c.token)))
+        guvenlik(c.user["id"], "sifre_degisti", c.ip)
+    _clear_fails(c.ip, "chg:" + c.user["username_lc"])
+    return {"ok": True, "message": "Şifren değişti. Diğer cihazlardaki oturumların kapatıldı."}
+
+
+@route("POST", "/api/logout_all")
+def h_logout_all(c):
+    with LOCK:
+        db().execute("DELETE FROM sessions WHERE user_id=?", (c.user["id"],))
+        guvenlik(c.user["id"], "her_yerden_cikis", c.ip)
+    return {"ok": True, "message": "Tüm cihazlardaki oturumlar kapatıldı."}
+
+
+@route("GET", "/api/security")
+def h_security(c):
+    with LOCK:
+        olaylar = [{"t": r["t"], "event": r["event"], "ip": r["ip"]} for r in db().execute(
+            "SELECT t,event,ip FROM security_log WHERE user_id=? ORDER BY id DESC LIMIT 20", (c.user["id"],)).fetchall()]
+        n = db().execute("SELECT COUNT(*) FROM sessions WHERE user_id=? AND expires>?", (c.user["id"], now())).fetchone()[0]
+        return {"events": olaylar, "sessions": n, "has_recovery": bool(c.user["recovery_hash"])}
+
+
+@route("POST", "/api/recovery/new", limit=(10, 600))
+def h_recovery_new(c):
+    """Yeni kurtarma kodu üretir (eskisi geçersiz olur). Şifre ister; kod yalnızca bu yanıtta gösterilir."""
+    pw = c.body.get("password")
+    if not isinstance(pw, str) or not pw or len(pw) > 200:
+        raise ApiError(400, "Şifreni gir.", "bad_request")
+    if _lock_state([((c.ip, "rec:" + c.user["username_lc"]), 5)]):
+        raise ApiError(429, "Çok fazla hatalı deneme. Biraz sonra tekrar dene.", "locked")
+    if not check_pw(pw, c.user["pw_hash"]):
+        _register_fail(c.ip, "rec:" + c.user["username_lc"])
+        raise ApiError(403, "Şifre hatalı.", "bad_credentials")
+    kod = yeni_kurtarma_kodu()
+    with LOCK:
+        db().execute("UPDATE users SET recovery_hash=? WHERE id=?", (_kurtarma_ozeti(kod), c.user["id"]))
+        guvenlik(c.user["id"], "kurtarma_kodu_yenilendi", c.ip)
+    return {"recovery_code": kod, "message": "Yeni kurtarma kodun hazır. Güvenli bir yere yaz; bir daha gösterilmez."}
+
+
+@route("POST", "/api/recover", auth=False, limit=(20, 3600))
+def h_recover(c):
+    """Şifreni unuttuysan: kullanıcı adı + kurtarma kodu + yeni şifre. Başarılıysa tüm oturumlar kapanır, yeni kod verilir."""
+    name, kod, new = c.body.get("username"), c.body.get("recovery_code"), c.body.get("new_password")
+    if not isinstance(name, str) or not isinstance(kod, str) or not name or not kod or len(kod) > 64:
+        raise ApiError(400, "Kullanıcı adını ve kurtarma kodunu gir.", "bad_request")
+    lc = "rec:" + tr_lower(" ".join(name.split()))
+    wait = _lock_state([((c.ip, lc), 5), (lc, 10)])
+    if wait:
+        raise ApiError(429, f"Çok fazla hatalı deneme. {wait} saniye sonra tekrar dene.", "locked")
+    with LOCK:
+        row = user_by_name(name)
+    beklenen = row["recovery_hash"] if row and row["recovery_hash"] else sha256("yok")
+    ok = hmac.compare_digest(_kurtarma_ozeti(kod), beklenen) and bool(row and row["recovery_hash"])
+    if not ok:
+        _register_fail(c.ip, lc)
+        olay("olay", "Başarısız kurtarma: %s (%s)" % (lc[4:44], c.ip))
+        raise ApiError(403, "Kullanıcı adı ya da kurtarma kodu hatalı.", "bad_credentials")
+    if row["banned"]:
+        raise ApiError(403, "Hesabın yönetici tarafından engellendi.", "banned")
+    validate_password(new, row["username"])
+    yeni_kod = yeni_kurtarma_kodu()
+    with LOCK:
+        db().execute("UPDATE users SET pw_hash=?, recovery_hash=? WHERE id=?",
+                     (hash_pw(new), _kurtarma_ozeti(yeni_kod), row["id"]))
+        db().execute("DELETE FROM sessions WHERE user_id=?", (row["id"],))
+        guvenlik(row["id"], "kurtarma_ile_sifre_yenilendi", c.ip)
+        token = new_session(row["id"])
+    _clear_fails(c.ip, lc)
+    olay("olay", "Kurtarma koduyla şifre yenilendi: %s (%s)" % (row["username"], c.ip))
+    return {"token": token, "user": public_user(user_by_id(row["id"]), True), "recovery_code": yeni_kod,
+            "message": "Şifren yenilendi. Yeni kurtarma kodunu güvenli bir yere yaz."}
 
 
 @route("POST", "/api/delete_account", limit=(5, 600))
@@ -836,6 +986,7 @@ def h_admin_reset_password(c):
     with LOCK:
         db().execute("UPDATE users SET pw_hash=? WHERE id=?", (hash_pw(pw), u["id"]))
         db().execute("DELETE FROM sessions WHERE user_id=?", (u["id"],))
+        guvenlik(u["id"], "yonetici_sifre_sifirladi", c.ip)
     _admin_log(c, "Şifre sıfırlandı: %s" % u["username"])
     return {"ok": True, "message": f"{u['username']} için yeni şifre ayarlandı."}
 

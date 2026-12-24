@@ -422,9 +422,11 @@
                     <form onsubmit="submitAuth(event)" class="space-y-3">
                         <input id="auth-user" type="text" maxlength="20" placeholder="Kullanıcı adı" autocomplete="username" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <input id="auth-pass" type="password" maxlength="72" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <input id="auth-code" type="text" maxlength="24" placeholder="Kurtarma kodu (ABCD-EFGH-...)" autocomplete="off" autocapitalize="characters" class="hidden w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono uppercase tracking-wider">
                         <p id="auth-msg" class="text-xs font-semibold text-rose-500 min-h-[1rem]"></p>
                         <button id="auth-btn" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-sky-600/25 transition">Giriş Yap</button>
                     </form>
+                    <button id="auth-forgot" type="button" onclick="setAuthMode('recover')" class="mt-3 w-full text-center text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">Şifremi unuttum (kurtarma koduyla)</button>
                 </div>
             </div>
 
@@ -448,6 +450,7 @@
                 <div class="flex flex-wrap gap-3 mb-6">
                     <button onclick="doLogout()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">Çıkış Yap</button>
                 </div>
+                <div id="sec-body" class="mb-6 space-y-3 text-sm"></div>
                 <div class="mt-auto pt-4 border-t border-slate-200 dark:border-slate-800">
                     <h3 class="font-bold text-rose-500 mb-2 text-sm">Hesabı Sil (geri alınamaz)</h3>
                     <div class="flex flex-col sm:flex-row gap-2">
@@ -1044,9 +1047,33 @@
             const on = 'bg-sky-600 text-white', off = 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
             $('tab-login').className = 'py-2.5 rounded-xl font-bold text-sm transition ' + (m === 'login' ? on : off);
             $('tab-register').className = 'py-2.5 rounded-xl font-bold text-sm transition ' + (m === 'register' ? on : off);
-            $('auth-btn').textContent = m === 'login' ? 'Giriş Yap' : 'Kayıt Ol';
+            $('auth-btn').textContent = m === 'login' ? 'Giriş Yap' : m === 'register' ? 'Kayıt Ol' : 'Şifremi Yenile';
             $('auth-pass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+            $('auth-pass').placeholder = m === 'recover' ? 'Yeni şifre (en az 6 karakter)' : 'Şifre (en az 6 karakter)';
+            $('auth-code').classList.toggle('hidden', m !== 'recover');
+            $('auth-forgot').classList.toggle('hidden', m === 'recover');
             $('auth-msg').textContent = '';
+        }
+        // Kurtarma kodunu büyük gösterir; "yazdım" işaretlenmeden devam edilmez.
+        function kurtarmaKutusu(kod, baslik, devam) {
+            const ust = mk('div', 'fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60');
+            const kutu = mk('div', 'w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-700');
+            kutu.appendChild(mk('h3', 'text-xl font-extrabold mb-1', baslik));
+            kutu.appendChild(mk('p', 'text-xs text-slate-500 dark:text-slate-400 mb-3', 'Şifreni unutursan hesabını bu kodla geri alırsın. Başka kimseyle paylaşma; bir kâğıda yaz ya da güvenli bir yere kaydet. Bu kod bir daha gösterilmez.'));
+            const k = mk('div', 'select-all text-center font-mono text-xl font-extrabold tracking-widest p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3 break-all', kod);
+            kutu.appendChild(k);
+            const kopya = mk('button', 'w-full mb-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm', 'Kodu kopyala');
+            kopya.onclick = async () => { try { await navigator.clipboard.writeText(kod); kopya.textContent = 'Kopyalandı'; } catch (e) { kopya.textContent = 'Kodu elle seç ve kopyala'; } };
+            kutu.appendChild(kopya);
+            const satir = mk('label', 'flex items-center gap-2 text-sm font-semibold mb-3');
+            const kutucuk = mk('input'); kutucuk.type = 'checkbox';
+            satir.append(kutucuk, mk('span', '', 'Kodu güvenli bir yere yazdım'));
+            kutu.appendChild(satir);
+            const git = mk('button', 'w-full py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-bold opacity-50', 'Devam');
+            git.disabled = true;
+            kutucuk.onchange = () => { git.disabled = !kutucuk.checked; git.classList.toggle('opacity-50', !kutucuk.checked); };
+            git.onclick = () => { ust.remove(); if (devam) devam(); };
+            kutu.appendChild(git); ust.appendChild(kutu); document.body.appendChild(ust);
         }
         async function submitAuth(ev) {
             ev.preventDefault();
@@ -1054,12 +1081,16 @@
             const name = $('auth-user').value.trim(), pw = $('auth-pass').value;
             if (name.length < 2) { $('auth-msg').textContent = 'Kullanıcı adı en az 2 karakter olmalı.'; return; }
             if (pw.length < 6) { $('auth-msg').textContent = 'Şifre en az 6 karakter olmalı.'; return; }
+            if (authMode === 'recover' && $('auth-code').value.trim().length < 12) { $('auth-msg').textContent = 'Kurtarma kodunu gir.'; return; }
             busy = true; $('auth-btn').disabled = true; $('auth-msg').textContent = '';
             try {
-                const r = await post(authMode === 'login' ? '/api/login' : '/api/register', { username: name, password: pw });
-                tokenSet(r.token); user = r.user; $('auth-pass').value = '';
+                const r = authMode === 'recover'
+                    ? await post('/api/recover', { username: name, recovery_code: $('auth-code').value.trim(), new_password: pw })
+                    : await post(authMode === 'login' ? '/api/login' : '/api/register', { username: name, password: pw });
+                tokenSet(r.token); user = r.user; $('auth-pass').value = ''; $('auth-code').value = '';
                 updateAcct();
-                showScreen(pendingScreen || 'main-screen'); pendingScreen = 'main-screen';
+                const git = () => { showScreen(pendingScreen || 'main-screen'); pendingScreen = 'main-screen'; };
+                if (r.recovery_code) kurtarmaKutusu(r.recovery_code, authMode === 'register' ? 'Kurtarma kodun' : 'Yeni kurtarma kodun', git); else git();
             } catch (e) { $('auth-msg').textContent = e.message; }
             finally { busy = false; $('auth-btn').disabled = false; }
         }
@@ -1093,6 +1124,45 @@
                 d.append(mk('span', 'text-slate-500 dark:text-slate-400', k), mk('strong', '', String(v)));
                 b.appendChild(d);
             });
+            renderGuvenlik();
+        }
+        const GUVENLIK_ADI = { kayit: 'Hesap açıldı', giris: 'Giriş yapıldı', giris_hatali: 'Hatalı şifre denemesi', sifre_degisti: 'Şifre değiştirildi',
+            her_yerden_cikis: 'Her yerden çıkış yapıldı', kurtarma_kodu_yenilendi: 'Kurtarma kodu yenilendi',
+            kurtarma_ile_sifre_yenilendi: 'Şifre kurtarma koduyla yenilendi', yonetici_sifre_sifirladi: 'Yönetici şifreyi sıfırladı' };
+        async function renderGuvenlik() {
+            const b = $('sec-body'); if (!b || !user) return;
+            b.replaceChildren();
+            const baslik = mk('h3', 'font-extrabold text-sm text-slate-600 dark:text-slate-300', 'Hesap güvenliği');
+            const msg = mk('p', 'text-xs font-semibold min-h-[1rem]');
+            const durum = (t, kotu) => { msg.textContent = t || ''; msg.className = 'text-xs font-semibold min-h-[1rem] ' + (kotu ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); };
+            const alan = (ph, ac) => { const i = mk('input', 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700'); i.type = 'password'; i.placeholder = ph; i.maxLength = 72; i.autocomplete = ac; return i; };
+            const eski = alan('Şu anki şifren', 'current-password'), yeni = alan('Yeni şifre (en az 6 karakter)', 'new-password');
+            const degistir = smallBtn('Şifreyi değiştir', 'bg-sky-600 hover:bg-sky-500', async () => {
+                try { const r = await post('/api/change_password', { old_password: eski.value, new_password: yeni.value }); eski.value = yeni.value = ''; durum(r.message); renderGuvenlik(); }
+                catch (e) { durum(e.message, true); }
+            });
+            const kod = smallBtn('Yeni kurtarma kodu üret', 'bg-indigo-600 hover:bg-indigo-500', async () => {
+                if (!eski.value) { durum('Önce "Şu anki şifren" kutusuna şifreni yaz.', true); return; }
+                try { const r = await post('/api/recovery/new', { password: eski.value }); eski.value = ''; kurtarmaKutusu(r.recovery_code, 'Yeni kurtarma kodun'); durum(r.message); }
+                catch (e) { durum(e.message, true); }
+            });
+            const cik = smallBtn('Her yerden çıkış yap', 'bg-rose-600 hover:bg-rose-500', () => openConfirmModal('Her yerden çık', 'Tüm cihazlardaki oturumların kapatılsın mı? Yeniden giriş yapman gerekir.', async () => {
+                try { await post('/api/logout_all', {}); tokenSet(''); user = null; updateAcct(); showScreen('main-screen'); } catch (e) { durum(e.message, true); }
+            }));
+            const btns = mk('div', 'flex flex-wrap gap-2'); btns.append(degistir, kod, cik);
+            b.append(baslik, mk('p', 'text-xs text-slate-500 dark:text-slate-400', 'Şifreni kimseyle paylaşma. Şifre değişince diğer cihazlardaki oturumlar kapanır, çalınmış bir oturum işe yaramaz.'), eski, yeni, btns, msg);
+            try {
+                const g = await get('/api/security');
+                const l = mk('div', 'mt-2');
+                l.appendChild(mk('h4', 'font-bold text-xs text-slate-600 dark:text-slate-300 mb-1', 'Son hareketler (' + g.sessions + ' açık oturum)'));
+                if (!g.has_recovery) l.appendChild(mk('p', 'text-xs text-amber-600 dark:text-amber-400 font-semibold mb-1', 'Kurtarma kodun yok. Şifreni unutursan hesabını geri alamazsın; yukarıdan üret.'));
+                g.events.slice(0, 8).forEach(x => {
+                    const t = new Date(x.t * 1000).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                    l.appendChild(mk('div', 'text-xs flex justify-between border-b border-slate-100 dark:border-slate-800 py-1' + (x.event === 'giris_hatali' ? ' text-rose-500 font-semibold' : ''), ''))
+                        .append(mk('span', '', t + ' · ' + (GUVENLIK_ADI[x.event] || x.event)), mk('span', 'text-slate-400', x.ip));
+                });
+                b.appendChild(l);
+            } catch (e) { }
         }
         function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
         const dlLabel = f => f.label || f.name;
