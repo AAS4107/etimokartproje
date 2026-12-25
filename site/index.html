@@ -209,6 +209,17 @@
         #arka span { position: absolute; bottom: -12vh; font-family: 'Fraunces', Georgia, serif; font-weight: 800; color: #0ea5e9; opacity: 0; animation: arkaYuksel linear infinite; will-change: transform, opacity; }
         html.dark #arka span { color: #7dd3fc; }
         @keyframes arkaYuksel { 0% { transform: translate3d(0, 0, 0) rotate(-8deg); opacity: 0; } 12% { opacity: .16; } 85% { opacity: .12; } 100% { transform: translate3d(var(--x, 30px), -118vh, 0) rotate(10deg); opacity: 0; } }
+
+        /* --- Kutlama: herkese açık konfeti ve kombo rozeti --- */
+        .konfeti { position: fixed; z-index: 70; width: 10px; height: 14px; border-radius: 2px; pointer-events: none; animation: konfetiUc 1.5s cubic-bezier(.2,.7,.3,1) forwards; }
+        @keyframes konfetiUc { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+        .kombo-rozet { display: inline-block; padding: 2px 12px; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; font-weight: 800; animation: komboZipla .5s ease-out; }
+        @keyframes komboZipla { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); } 100% { transform: scale(1); opacity: 1; } }
+        .gorev-bar { height: 8px; border-radius: 999px; background: rgba(148,163,184,.3); overflow: hidden; }
+        .gorev-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #84cc16); border-radius: 999px; transition: width .6s ease; }
+        .gorev-kart.hazir { animation: gorevNabiz 1.8s ease-in-out infinite; border-color: #f59e0b; }
+        @keyframes gorevNabiz { 50% { transform: scale(1.015); box-shadow: 0 0 18px rgba(245,158,11,.35); } }
+        @media (prefers-reduced-motion: reduce) { .konfeti { display: none; } }
         @media (prefers-reduced-motion: reduce) { #arka { display: none; } }
         @media (max-width: 767px) { #arka span:nth-child(n+9) { display: none; } }
     </style>
@@ -1481,6 +1492,24 @@
             if (r.lives !== undefined && r.lives !== null) G.lives = r.lives;
             if (r.word) G.word = r.word;
         }
+        const RENKLER = ['#f59e0b', '#ef4444', '#22c55e', '#0ea5e9', '#a855f7', '#ec4899'];
+        function kutla(adet) {
+            adet = adet || 24;
+            for (let i = 0; i < adet; i++) {
+                const e = mk('span', 'konfeti');
+                e.style.background = RENKLER[i % RENKLER.length];
+                e.style.left = (35 + Math.random() * 30) + 'vw'; e.style.top = (45 + Math.random() * 10) + 'vh';
+                e.style.setProperty('--dx', ((Math.random() - 0.5) * 80) + 'vw'); e.style.setProperty('--dy', (-35 - Math.random() * 45) + 'vh');
+                e.style.setProperty('--rot', ((Math.random() - 0.5) * 720) + 'deg');
+                document.body.appendChild(e); setTimeout(() => e.remove(), 1600);
+            }
+        }
+        const KOMBO_SOZ = { 3: 'Üç tane üst üste!', 5: 'Beş! Ateş hattındasın!', 8: 'Sekiz! Durdurulamazsın!', 10: 'On! Etimoloji ustası!', 15: 'On beş! Sözlük gibisin!', 20: 'Yirmi! Efsane gidiyorsun!' };
+        function komboMesaji(n) {
+            if (KOMBO_SOZ[n]) return KOMBO_SOZ[n];
+            if (n > 20 && n % 5 === 0) return n + ' üst üste! Kimse seni tutamıyor!';
+            return '';
+        }
         function flash(msg, ok) {
             const d = $('game-evolution-display');
             d.classList.remove('ring-2', 'ring-emerald-500', 'ring-rose-500');
@@ -1502,9 +1531,14 @@
                 if (r.result === 'correct') {
                     inp.value = '';
                     if (r.finished) { endGame(r.summary); return; }
+                    G.kombo = (G.kombo || 0) + 1;
                     flash('Doğru! +100' + (r.gold ? ' · +' + r.gold + ' altın' : ''), true); burst(); renderGame(); showInfo(r.info);
+                    const km = komboMesaji(G.kombo);
+                    if (km) { const b = mk('span', 'kombo-rozet ml-2', km); $('game-flash').appendChild(b); kutla(G.kombo >= 10 ? 48 : 28); }
+                    else if (G.kombo === 1) kutla(8);
                 } else if (r.result === 'wrong') {
-                    flash('Yanlış!' + (r.penalty ? ' −' + r.penalty + ' puan' : ''), false); renderGame();
+                    const kayip = G.kombo || 0; G.kombo = 0;
+                    flash('Yanlış!' + (r.penalty ? ' −' + r.penalty + ' puan' : '') + (kayip >= 3 ? ' · ' + kayip + 'lik serin bozuldu, yeniden başla!' : ''), false); renderGame();
                     inp.select();
                 } else if (r.result === 'gameover') {
                     inp.value = '';
@@ -1861,7 +1895,7 @@
             } catch (e) { if (e.code !== 'unauthorized') shopMsg(e.message, true); }
         }
 
-        let passTab = 'pass';
+        let passTab = 'quest';
         function passMsg(t, bad) { const e = $('pass-msg'); e.textContent = t || ''; e.className = 'text-xs font-semibold min-h-[1rem] mb-2 ' + (bad ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'); }
         function fmtLeft(sec) { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60); return d ? d + ' gün ' + h + ' saat' : h + ' saat ' + m + ' dk'; }
         function rewardChips(r) {
@@ -1878,12 +1912,12 @@
         function loadPassScreen() {
             if (!user) return;
             const tabs = $('pass-tabs'); tabs.replaceChildren();
-            [['pass', 'Etimoyol'], ['ach', 'Başarımlar'], ['streak', 'Seriler'], ['season', 'Aylık Birinci']].forEach(([k, t]) => {
+            [['quest', 'Görevler'], ['pass', 'Etimoyol'], ['ach', 'Başarımlar'], ['streak', 'Seriler'], ['season', 'Aylık Birinci']].forEach(([k, t]) => {
                 const b = mk('button', 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (k === passTab ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800'), t);
                 b.onclick = () => { passTab = k; passMsg(''); loadPassScreen(); }; tabs.appendChild(b);
             });
             $('pass-gold').textContent = 'Altın ' + num(user.gold);
-            ({ pass: renderPass, ach: renderAch, streak: renderStreak, season: renderSeason })[passTab]().catch(e => { if (e.code !== 'unauthorized') passMsg(e.message, true); });
+            ({ quest: renderQuests, pass: renderPass, ach: renderAch, streak: renderStreak, season: renderSeason })[passTab]().catch(e => { if (e.code !== 'unauthorized') passMsg(e.message, true); });
         }
         async function renderPass() {
             const p = await get('/api/pass'); const body = $('pass-body'); body.replaceChildren();
@@ -1941,6 +1975,31 @@
                 else if (a.done) c.appendChild(smallBtn('Al', 'bg-amber-600 hover:bg-amber-500', () => passAct('/api/achievements/claim', { key: a.key })));
                 body.appendChild(c);
             });
+        }
+        async function renderQuests() {
+            const q = await get('/api/quests'); const body = $('pass-body'); body.replaceChildren();
+            const ust = mk('div', 'text-center mb-3');
+            ust.append(mk('div', 'text-xl font-extrabold', 'Bugünün görevleri'), mk('div', 'text-xs text-slate-500 dark:text-slate-400', q.done + ' / ' + q.total + ' tamamlandı · her gece yenilenir'));
+            body.appendChild(ust);
+            const liste = mk('div', 'space-y-3');
+            q.quests.forEach(x => {
+                const hazir = x.done && !x.claimed;
+                const c = mk('div', 'gorev-kart p-3 rounded-2xl border flex flex-col gap-2 ' + (x.claimed ? 'opacity-60 border-emerald-500/40' : 'border-slate-200 dark:border-slate-700') + (hazir ? ' hazir' : ''));
+                const satir = mk('div', 'flex items-center justify-between gap-2');
+                const sol = mk('div', 'min-w-0'); sol.append(mk('div', 'font-extrabold', x.name), mk('div', 'text-xs text-slate-500 dark:text-slate-400', x.desc + ' (' + x.value + '/' + x.target + ')'));
+                satir.appendChild(sol);
+                if (x.claimed) satir.appendChild(mk('span', 'text-emerald-600 font-bold text-xs', 'Alındı'));
+                else if (x.done) satir.appendChild(smallBtn('Al: ' + x.gold + ' altın, ' + x.jeton + ' jeton', 'bg-amber-600 hover:bg-amber-500', async () => { await passAct('/api/quests/claim', { key: x.key }); kutla(30); }));
+                else satir.appendChild(mk('span', 'text-xs font-bold text-slate-500', x.gold + ' altın · ' + x.jeton + ' jeton'));
+                const bar = mk('div', 'gorev-bar'); const i = mk('i'); i.style.width = Math.round(100 * x.value / x.target) + '%'; bar.appendChild(i);
+                c.append(satir, bar); liste.appendChild(c);
+            });
+            body.appendChild(liste);
+            const sd = mk('div', 'mt-4 p-4 rounded-2xl border-2 border-dashed text-center ' + (q.chest.ready ? 'border-amber-400 gorev-kart hazir' : 'border-slate-300 dark:border-slate-700'));
+            sd.append(mk('div', 'font-extrabold', 'Günün sandığı'), mk('div', 'text-xs text-slate-500 dark:text-slate-400 mb-2', 'Üç görevin ödülünü de alınca açılır: ' + q.chest.gold + ' altın + ' + q.chest.jeton + ' jeton'));
+            if (q.chest.claimed) sd.appendChild(mk('div', 'text-emerald-600 font-bold text-sm', 'Bugünün sandığı açıldı. Yarın yeni görevlerle gel!'));
+            else { const b = smallBtn(q.chest.ready ? 'Sandığı aç' : 'Kilitli', q.chest.ready ? 'bg-amber-600 hover:bg-amber-500' : 'bg-slate-400', async () => { await passAct('/api/quests/claim', { key: 'sandik' }); kutla(70); }); b.disabled = !q.chest.ready; sd.appendChild(b); }
+            body.appendChild(sd);
         }
         async function renderStreak() {
             const s = await get('/api/streaks'); const body = $('pass-body'); body.replaceChildren();

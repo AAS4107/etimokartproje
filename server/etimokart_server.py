@@ -247,6 +247,19 @@ CREATE TABLE IF NOT EXISTS sessions(
   created REAL NOT NULL,
   expires REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS daily_progress(
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  stat TEXT NOT NULL,
+  value INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(user_id, day, stat)
+);
+CREATE TABLE IF NOT EXISTS daily_claims(
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  key TEXT NOT NULL,
+  PRIMARY KEY(user_id, day, key)
+);
 CREATE TABLE IF NOT EXISTS security_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1573,6 +1586,11 @@ def _after_game(u, g, gain, t):
         kw["perfect_games"] = 1
     stat_add(uid, **kw)
     stat_max(uid, "best_correct_streak", g["best_streak"])
+    gorev_ilerlet(uid, "oyun", 1)
+    gorev_ilerlet(uid, "dogru", g["correct"])
+    if lv == "zor":
+        gorev_ilerlet(uid, "zor_dogru", g["correct"])
+    gorev_ilerlet(uid, "kombo", g["best_streak"], en_yuksek=True)
     if gain > 0:
         db().execute("INSERT INTO season_scores(season,user_id,score,updated) VALUES(?,?,?,?) "
                      "ON CONFLICT(season,user_id) DO UPDATE SET score=score+excluded.score, updated=excluded.updated",
@@ -1585,6 +1603,9 @@ def _after_game(u, g, gain, t):
 
 def _after_duel(uid, kind):
     stats_row(uid)
+    gorev_ilerlet(uid, "kapisma", 1)
+    if kind == "win":
+        gorev_ilerlet(uid, "galibiyet", 1)
     if kind == "win":
         db().execute("UPDATE user_stats SET win_streak=win_streak+1, best_win_streak=MAX(best_win_streak, win_streak+1) WHERE user_id=?", (uid,))
     elif kind == "lose":
@@ -1789,6 +1810,67 @@ def h_achievements_claim(c):
         u2 = user_by_id(u["id"])
         return {"message": "Başarım ödülü: " + "; ".join(m for m in msgs if m), "count": len(todo), "user": public_user(u2, True),
                 "achievements": _ach_view(u2)}
+
+
+def gorev_ilerlet(uid, stat, n, en_yuksek=False):
+    """Bugünün görev sayacını artırır (en_yuksek=True ise yalnızca büyükse yazar)."""
+    if n <= 0:
+        return
+    gun = day_key()
+    db().execute("INSERT OR IGNORE INTO daily_progress(user_id,day,stat,value) VALUES(?,?,?,0)", (uid, gun, stat))
+    if en_yuksek:
+        db().execute("UPDATE daily_progress SET value=MAX(value,?) WHERE user_id=? AND day=? AND stat=?", (n, uid, gun, stat))
+    else:
+        db().execute("UPDATE daily_progress SET value=value+? WHERE user_id=? AND day=? AND stat=?", (n, uid, gun, stat))
+
+
+def _gorev_gorunumu(uid):
+    gun = day_key()
+    ilerleme = {r["stat"]: r["value"] for r in db().execute("SELECT stat,value FROM daily_progress WHERE user_id=? AND day=?", (uid, gun)).fetchall()}
+    alinan = {r["key"] for r in db().execute("SELECT key FROM daily_claims WHERE user_id=? AND day=?", (uid, gun)).fetchall()}
+    liste = []
+    for g in gecis.bugunun_gorevleri(gun):
+        v = ilerleme.get(g["stat"], 0)
+        liste.append({"key": g["key"], "name": g["name"], "desc": g["desc"], "target": g["target"], "value": min(v, g["target"]),
+                      "done": v >= g["target"], "claimed": g["key"] in alinan, "gold": g["gold"], "jeton": g["jeton"]})
+    hepsi = all(x["done"] for x in liste)
+    return {"day": gun, "quests": liste, "chest": {"gold": gecis.GOREV_SANDIK["gold"], "jeton": gecis.GOREV_SANDIK["jeton"],
+            "ready": hepsi and all(x["claimed"] for x in liste), "claimed": "sandik" in alinan},
+            "done": sum(1 for x in liste if x["done"]), "total": len(liste)}
+
+
+@route("GET", "/api/quests")
+def h_quests(c):
+    with LOCK:
+        return _gorev_gorunumu(c.user["id"])
+
+
+@route("POST", "/api/quests/claim", limit=(60, 600))
+def h_quests_claim(c):
+    key = c.need_str("key", 40)
+    with LOCK:
+        uid = c.user["id"]
+        gun = day_key()
+        gv = _gorev_gorunumu(uid)
+        if key == "sandik":
+            if gv["chest"]["claimed"]:
+                raise ApiError(409, "Günün sandığını zaten açtın.", "already_claimed")
+            if not gv["chest"]["ready"]:
+                raise ApiError(403, "Önce üç görevin ödülünü de al.", "not_done")
+            ode = gecis.GOREV_SANDIK
+        else:
+            q = next((x for x in gv["quests"] if x["key"] == key), None)
+            if not q:
+                raise ApiError(404, "Bu görev bugünün görevleri arasında değil.", "no_quest")
+            if q["claimed"]:
+                raise ApiError(409, "Bu görevin ödülünü zaten aldın.", "already_claimed")
+            if not q["done"]:
+                raise ApiError(403, "Bu görev henüz tamamlanmadı.", "not_done")
+            ode = {"gold": q["gold"], "jeton": q["jeton"]}
+        db().execute("INSERT INTO daily_claims(user_id,day,key) VALUES(?,?,?)", (uid, gun, key))
+        msg = _grant(uid, ode)
+        u2 = user_by_id(uid)
+        return {"message": "Ödül: " + msg, "user": public_user(u2, True), **_gorev_gorunumu(uid)}
 
 
 def _streak_view(u):

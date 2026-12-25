@@ -77,3 +77,41 @@ ACHIEVEMENTS = (
          [500, 2000], [200, 500], {1: "ba_efsane_tac"})
 )
 ACH_BY_KEY = {a["key"]: a for a in ACHIEVEMENTS}
+
+
+# --- Günlük görevler: her gün havuzdan 3 görev seçilir (herkes için aynı), tamamlanınca ödül alınır.
+# stat: dogru (doğru cevap), zor_dogru (zor seviyede doğru), oyun (biten oyun), kombo (tek oyunda üst üste doğru),
+#       kapisma (biten kapışma), galibiyet (kazanılan kapışma)
+GOREV_HAVUZU = (
+    {"key": "g_dogru10", "name": "Kelime Avcısı", "desc": "Bugün 10 doğru cevap ver.", "stat": "dogru", "target": 10, "gold": 20, "jeton": 20},
+    {"key": "g_dogru25", "name": "Etimoloji Kaşifi", "desc": "Bugün 25 doğru cevap ver.", "stat": "dogru", "target": 25, "gold": 45, "jeton": 40},
+    {"key": "g_dogru5", "name": "Isınma Turu", "desc": "Bugün 5 doğru cevap ver.", "stat": "dogru", "target": 5, "gold": 10, "jeton": 10},
+    {"key": "g_zor5", "name": "Zorlu Yol", "desc": "Zor seviyede 5 doğru cevap ver.", "stat": "zor_dogru", "target": 5, "gold": 40, "jeton": 40},
+    {"key": "g_zor10", "name": "Dağ Tırmanışı", "desc": "Zor seviyede 10 doğru cevap ver.", "stat": "zor_dogru", "target": 10, "gold": 70, "jeton": 60},
+    {"key": "g_oyun3", "name": "Üç Tur Birden", "desc": "Bugün 3 oyun bitir.", "stat": "oyun", "target": 3, "gold": 25, "jeton": 25},
+    {"key": "g_oyun1", "name": "Günün İlk Oyunu", "desc": "Bugün 1 oyun bitir.", "stat": "oyun", "target": 1, "gold": 10, "jeton": 10},
+    {"key": "g_kombo5", "name": "Ateş Hattı", "desc": "Tek oyunda üst üste 5 doğru yap.", "stat": "kombo", "target": 5, "gold": 30, "jeton": 30},
+    {"key": "g_kombo8", "name": "Durdurulamaz", "desc": "Tek oyunda üst üste 8 doğru yap.", "stat": "kombo", "target": 8, "gold": 55, "jeton": 50},
+    {"key": "g_kapisma1", "name": "Meydan Okuma", "desc": "Bugün 1 kapışma oyna.", "stat": "kapisma", "target": 1, "gold": 25, "jeton": 25},
+    {"key": "g_galibiyet1", "name": "Kapışma Şampiyonu", "desc": "Bugün 1 kapışma kazan.", "stat": "galibiyet", "target": 1, "gold": 50, "jeton": 50},
+)
+GOREV_BY_KEY = {g["key"]: g for g in GOREV_HAVUZU}
+GOREV_SAYISI = 3
+GOREV_SANDIK = {"gold": 60, "jeton": 60}   # üç görevi de tamamlayınca
+
+
+def bugunun_gorevleri(gun):
+    """Gün anahtarına (YYYY-MM-DD) göre 3 farklı türden görev seçer; aynı gün herkes için aynıdır."""
+    import random
+    rnd = random.Random("etimokart-" + gun)
+    havuz = list(GOREV_HAVUZU)
+    rnd.shuffle(havuz)
+    secilen, turler = [], set()
+    for g in havuz:
+        if g["stat"] in turler:
+            continue
+        secilen.append(g)
+        turler.add(g["stat"])
+        if len(secilen) == GOREV_SAYISI:
+            break
+    return secilen

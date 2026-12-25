@@ -63,6 +63,14 @@ def _kilavuz():
          "Etimoyol her ay yenilenen 50 kademeli ödül yoludur. Kademe başına 100 jeton gerekir; jetonu doğru cevap, oyun bitirme, kapışma ve günlük "
          "ödülle kazanırsın. Ücretsiz yolda her kademede altın, 5 kademede ürün vardır. Etimoyol Artı 500 altınla açılır ve ek ödül verir. "
          "Ay bitince ilerleme sıfırlanır, kazandığın ürünler kalır."),
+        (["gorev", "sandik", "gunluk gorev"],
+         "Etimoyol ekranındaki Görevler sekmesinde her gün 3 yeni görev vardır (ör. 10 doğru cevap, üst üste 5 doğru, bir kapışma kazan). "
+         "Görevi bitirince Al düğmesiyle altın ve jeton alırsın; üçünü de alınca günün sandığı açılır. Görevler her gece yenilenir."),
+        (["kombo", "ust uste", "ateş", "ates"],
+         "Üst üste doğru bildikçe kombo yaparsın: 3, 5, 8, 10 ve sonrasında her 5 doğruda özel bir kutlama görürsün. Yanlış cevap seriyi bozar, ama yeniden başlayabilirsin."),
+        (["kurtarma", "sifremi unut", "sifre unut", "hesap calin", "guvenlik"],
+         "Kayıt olurken sana bir kurtarma kodu verilir; şifreni unutursan giriş ekranındaki Şifremi unuttum bağlantısıyla bu kodu kullanırsın. "
+         "Profilinden şifreni değiştirebilir, Her yerden çıkış yapabilir ve son hareketlerini görebilirsin. Şifreni ve kodunu kimseyle paylaşma."),
         (["basarim", "rozet kazan"],
          "Başarımlar Etimoyol ekranındaki Başarımlar sekmesindedir. Şartı tamamlayınca Al düğmesiyle altın, jeton ve bazen özel ürün alırsın."),
         (["seri", "gunluk", "her gun", "giris odul"],

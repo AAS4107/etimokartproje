@@ -969,6 +969,44 @@ class TestPass(Base):
             wid = r["word"]["id"]
         return call(self.base, "POST", "/api/game/finish", {"game_id": g["game_id"]}, tok)[1]["summary"]
 
+    def test_daily_quests(self):
+        import gecis
+        n, tok = self.reg()
+        st, q = call(self.base, "GET", "/api/quests", token=tok)
+        self.assertEqual(st, 200)
+        self.assertEqual(len(q["quests"]), 3)
+        self.assertEqual(len({x["key"] for x in q["quests"]}), 3)
+        self.assertEqual(q, call(self.base, "GET", "/api/quests", token=self.reg()[1])[1])   # herkese aynı görevler
+        # henüz oynanmadı: alınamaz
+        self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": q["quests"][0]["key"]}, tok)[0], 403)
+        self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": "sandik"}, tok)[0], 403)
+        self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": "yok"}, tok)[0], 404)
+        # bugünün tüm hedeflerini aşan bir ilerleme yaz
+        with S.LOCK:
+            uid = self.uid(n)
+            for gv in gecis.bugunun_gorevleri(q["day"]):
+                S.gorev_ilerlet(uid, gv["stat"], gv["target"] + 1, en_yuksek=True)
+        gold0 = call(self.base, "GET", "/api/me", token=tok)[1]["user"]["gold"]
+        for x in q["quests"]:
+            st, r = call(self.base, "POST", "/api/quests/claim", {"key": x["key"]}, tok)
+            self.assertEqual(st, 200, r)
+            self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": x["key"]}, tok)[0], 409)
+        self.assertTrue(r["chest"]["ready"])
+        st, r = call(self.base, "POST", "/api/quests/claim", {"key": "sandik"}, tok)
+        self.assertEqual(st, 200, r)
+        self.assertTrue(r["chest"]["claimed"])
+        self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": "sandik"}, tok)[0], 409)
+        beklenen = sum(x["gold"] for x in q["quests"]) + gecis.GOREV_SANDIK["gold"]
+        self.assertEqual(r["user"]["gold"] - gold0, beklenen)
+
+    def test_game_counts_for_daily_quests(self):
+        n, tok = self.reg()
+        self.play(tok, 3)
+        with S.LOCK:
+            r = S.db().execute("SELECT stat,value FROM daily_progress WHERE user_id=?", (self.uid(n),)).fetchall()
+        v = {x["stat"]: x["value"] for x in r}
+        self.assertEqual((v["oyun"], v["dogru"], v["kombo"]), (1, 3, 3))
+
     def test_catalog(self):
         shop = S.data.SHOP
         sale = [it for _, _, items in shop for it in items if it.get("src") == "shop"]
