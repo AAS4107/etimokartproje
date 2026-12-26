@@ -1,4 +1,3 @@
-"""Etimoyol, başarımlar ve seri ödülleri (yalnızca veri/kural; veritabanı işleri sunucudadır)."""
 import katalog
 
 TIERS = 50
@@ -8,7 +7,6 @@ DAILY_JETON_CAP = 500
 MONTHLY_WINNER_GOLD = 1000
 MONTH_NAMES = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
-# jeton kaynakları
 JETON_PER_CORRECT = 2
 JETON_GAME_BONUS = 10
 JETON_DUEL = {"win": 30, "draw": 15, "lose": 10}
@@ -25,7 +23,6 @@ def season_theme(month):
 
 
 def tier_rewards(month, tier):
-    """{'free': {...}|None, 'premium': {...}|None} - ödül: {'gold': n, 'item': id}."""
     free = {"gold": 25 + 5 * (tier // 10)}
     free_items = {10: "rf", 20: "wf", 30: "af", 40: "ff", 50: "xf"}
     if tier in free_items:
@@ -79,9 +76,6 @@ ACHIEVEMENTS = (
 ACH_BY_KEY = {a["key"]: a for a in ACHIEVEMENTS}
 
 
-# --- Günlük görevler: her gün havuzdan 3 görev seçilir (herkes için aynı), tamamlanınca ödül alınır.
-# stat: dogru (doğru cevap), zor_dogru (zor seviyede doğru), oyun (biten oyun), kombo (tek oyunda üst üste doğru),
-#       kapisma (biten kapışma), galibiyet (kazanılan kapışma)
 GOREV_HAVUZU = (
     {"key": "g_dogru10", "name": "Kelime Avcısı", "desc": "Bugün 10 doğru cevap ver.", "stat": "dogru", "target": 10, "gold": 20, "jeton": 20},
     {"key": "g_dogru25", "name": "Etimoloji Kaşifi", "desc": "Bugün 25 doğru cevap ver.", "stat": "dogru", "target": 25, "gold": 45, "jeton": 40},
@@ -97,11 +91,10 @@ GOREV_HAVUZU = (
 )
 GOREV_BY_KEY = {g["key"]: g for g in GOREV_HAVUZU}
 GOREV_SAYISI = 3
-GOREV_SANDIK = {"gold": 60, "jeton": 60}   # üç görevi de tamamlayınca
+GOREV_SANDIK = {"gold": 60, "jeton": 60}
 
 
 def bugunun_gorevleri(gun):
-    """Gün anahtarına (YYYY-MM-DD) göre 3 farklı türden görev seçer; aynı gün herkes için aynıdır."""
     import random
     rnd = random.Random("etimokart-" + gun)
     havuz = list(GOREV_HAVUZU)

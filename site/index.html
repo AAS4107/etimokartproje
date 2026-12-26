@@ -210,7 +210,6 @@
         html.dark #arka span { color: #7dd3fc; }
         @keyframes arkaYuksel { 0% { transform: translate3d(0, 0, 0) rotate(-8deg); opacity: 0; } 12% { opacity: .16; } 85% { opacity: .12; } 100% { transform: translate3d(var(--x, 30px), -118vh, 0) rotate(10deg); opacity: 0; } }
 
-        /* --- Kutlama: herkese açık konfeti ve kombo rozeti --- */
         .konfeti { position: fixed; z-index: 70; width: 10px; height: 14px; border-radius: 2px; pointer-events: none; animation: konfetiUc 1.5s cubic-bezier(.2,.7,.3,1) forwards; }
         @keyframes konfetiUc { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
         .kombo-rozet { display: inline-block; padding: 2px 12px; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; font-weight: 800; animation: komboZipla .5s ease-out; }
@@ -269,6 +268,7 @@
                     İndir
                 </button>
                 <button id="acct-btn" onclick="onAcct()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition max-w-[10rem] truncate">Giriş</button>
+                <button id="bildirim-btn" onclick="bildirimDegistir()" class="px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-semibold transition-all border border-slate-300/50 dark:border-slate-700" title="Bildirimleri tek tıkla aç/kapat">Bildirim: Kapalı</button>
                 <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-semibold transition-all flex items-center gap-1.5 border border-slate-300/50 dark:border-slate-700" title="Görünümü Değiştir">
                     <span id="theme-icon"></span>
                     <span id="theme-text" class="hidden sm:inline">Açık Görünüm</span>
@@ -972,7 +972,6 @@
             zekaBusy = false; $('zeka-send').disabled = false; $('zeka-q').focus();
         });
 
-        // --- Adres yolları: her ekranın kendi adresi var (/siralama, /magaza ...). Geri/ileri düğmesi çalışır.
         const ROTALAR = {
             'main-screen': ['/', 'ETİMOKART - Türkçe Etimoloji Oyunu'], 'difficulty-screen': ['/seviye', 'Seviye seç - Etimokart'],
             'leaderboard-screen': ['/siralama', 'Sıralama - Etimokart'], 'shop-screen': ['/magaza', 'Mağaza - Etimokart'],
@@ -983,7 +982,6 @@
             'admin-screen': ['/yonetim/panel', 'Yönetim - Etimokart'], 'lives-screen': ['/can', 'Etimokart'],
             'game-screen': ['/oyun', 'Oyun - Etimokart'], 'summary-screen': ['/sonuc', 'Sonuç - Etimokart'], 'duel-screen': ['/kapisma', 'Kapışma - Etimokart']
         };
-        // Doğrudan adresle açılamayanlar (oyun sürerken oluşan durumlar): ana ekrana dönülür.
         const GECICI_EKRAN = ['lives-screen', 'game-screen', 'summary-screen', 'duel-screen', 'admin-screen', 'auth-screen'];
         const KORUMALI = ['friends-screen', 'pass-screen', 'shop-screen', 'profile-screen', 'difficulty-screen'];
         function rotaEkran(yol) {
@@ -1044,6 +1042,50 @@
         function goPlay() { if (!needLogin('difficulty-screen')) showScreen('difficulty-screen'); }
         function goScreen(id) { document.body.classList.remove('menu-acik'); if (!needLogin(id)) showScreen(id); }
 
+        const BILDIRIM_K = 'etimokart-bildirim', BILDIRIM_GORULEN = 'etimokart-bildirim-gorulen', BILDIRIM_SERI = 'etimokart-bildirim-seri';
+        function bildirimDestekli() { return 'Notification' in window; }
+        function bildirimAcikMi() {
+            try { return bildirimDestekli() && Notification.permission === 'granted' && localStorage.getItem(BILDIRIM_K) === '1'; } catch (e) { return false; }
+        }
+        function bildirimEtiketi() {
+            const b = $('bildirim-btn'); if (!b) return;
+            if (!bildirimDestekli()) { b.textContent = 'Bildirim: Yok'; b.title = 'Tarayıcın bildirimleri desteklemiyor'; return; }
+            b.textContent = 'Bildirim: ' + (bildirimAcikMi() ? 'Açık' : 'Kapalı');
+        }
+        async function bildirimDegistir() {
+            if (!bildirimDestekli()) { openModal('Bildirim', 'Tarayıcın bildirimleri desteklemiyor.'); return; }
+            if (bildirimAcikMi()) { try { localStorage.setItem(BILDIRIM_K, '0'); } catch (e) { } bildirimEtiketi(); return; }
+            let izin = Notification.permission;
+            if (izin === 'denied') { openModal('Bildirim', 'Tarayıcı bu site için bildirimleri engellemiş. Adres çubuğundaki kilit simgesinden izin verirsen tekrar açabilirsin.'); return; }
+            if (izin !== 'granted') izin = await Notification.requestPermission();
+            if (izin !== 'granted') { bildirimEtiketi(); return; }
+            try { localStorage.setItem(BILDIRIM_K, '1'); localStorage.removeItem(BILDIRIM_GORULEN); } catch (e) { }
+            bildirimEtiketi(); bildirimKontrol();
+        }
+        function bildir(baslik, metin, etiket) {
+            if (!bildirimAcikMi()) return;
+            try { new Notification(baslik, { body: metin, tag: etiket }); } catch (e) { }
+        }
+        async function bildirimKontrol() {
+            if (!user || !bildirimAcikMi()) return;
+            try {
+                const d = await get('/api/duels');
+                let gorulen = []; try { gorulen = JSON.parse(localStorage.getItem(BILDIRIM_GORULEN) || 'null'); } catch (e) { }
+                const ilk = !Array.isArray(gorulen); if (ilk) gorulen = [];
+                const simdi = (d.incoming || []).map(x => x.id);
+                if (!ilk) (d.incoming || []).filter(x => !gorulen.includes(x.id)).forEach(x => bildir('Kapışma daveti', x.from + ' seni ' + x.level + ' seviyede kapışmaya çağırdı.', 'davet-' + x.id));
+                localStorage.setItem(BILDIRIM_GORULEN, JSON.stringify(simdi));
+                const gun = new Date().toDateString();
+                if (new Date().getHours() >= 19 && localStorage.getItem(BILDIRIM_SERI) !== gun) {
+                    const st = await get('/api/streaks');
+                    if (!st.claimed_today && st.login_streak >= 2) {
+                        bildir('Serin bozulmak üzere', st.login_streak + ' günlük serin var. Bugün girip ödülünü almazsan serin bozulur.', 'seri');
+                        localStorage.setItem(BILDIRIM_SERI, gun);
+                    }
+                }
+            } catch (e) { }
+        }
+        setInterval(bildirimKontrol, 30000);
         function toggleTheme() {
             const html = document.documentElement;
             const icon = $('theme-icon'), text = $('theme-text');
@@ -1065,7 +1107,6 @@
             $('auth-forgot').classList.toggle('hidden', m === 'recover');
             $('auth-msg').textContent = '';
         }
-        // Kurtarma kodunu büyük gösterir; "yazdım" işaretlenmeden devam edilmez.
         function kurtarmaKutusu(kod, baslik, devam) {
             const ust = mk('div', 'fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60');
             const kutu = mk('div', 'w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-700');
@@ -2048,7 +2089,7 @@
         }
 
         function openConfirmModal(title, message, onConfirm) {
-            currentModalCallback = null;   // önceki bildirimin geri çağrısı "Vazgeç"te tetiklenmesin
+            currentModalCallback = null;
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-message').textContent = message;
 
@@ -2167,7 +2208,7 @@
         
         try { if (localStorage.getItem('etimokart-theme') === 'light') toggleTheme(); } catch (e) {}
         setAuthMode('login');
-        resume().then(ilkRota);
+        resume().then(ilkRota).then(() => { bildirimEtiketi(); bildirimKontrol(); });
         loadLeaderboard();
 
         async function handleFormSubmit(event) {

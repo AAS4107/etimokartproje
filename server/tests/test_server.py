@@ -2,7 +2,7 @@ import json, os, sys, tempfile, threading, time, unittest, urllib.request, urlli
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 os.environ["ETIMOKART_QUIET"] = "1"
-import etimokart_server as S  # noqa: E402
+import etimokart_server as S
 
 ORIG_LIMITS = {k: v for k, v in S.ROUTES.items()}
 
@@ -279,7 +279,6 @@ class TestSocial(Base):
         st, r = call(self.base, "POST", "/api/duel/random", {"level": "kolay"}, t1)
         self.assertEqual((st, r["matched"], r["waiting"]), (200, False, True))
         self.assertEqual(call(self.base, "GET", "/api/duels", token=t1)[1]["searching"], {"level": "kolay"})
-        # farklı seviyedeki oyuncu eşleşmez
         self.assertFalse(call(self.base, "POST", "/api/duel/random", {"level": "zor"}, t3)[1]["matched"])
         call(self.base, "POST", "/api/duel/random_cancel", {}, t3)
         st, r = call(self.base, "POST", "/api/duel/random", {"level": "kolay"}, t2)
@@ -540,7 +539,6 @@ class TestHardening(Base):
         self.assertEqual(call(self.base, "GET", "/api/duel/state?duel_id=99999999999999999999999", token=tok)[0], 400)
 
 
-
 class TestEmailName(Base):
     def test_email_username(self):
         name, tok = self.reg("etimokart@gmail.com")
@@ -779,7 +777,6 @@ class TestDownloads(Base):
             self.assertEqual(self.raw(p)[0], 404, p)
 
 
-
 class TestHataGunlugu(Base):
     def test_beklenmeyen_hata_dosyaya_yazilir(self):
         import tempfile
@@ -811,14 +808,11 @@ class TestHesapGuvenligi(Base):
         self.assertEqual(st, 200)
         kod, eski = r["recovery_code"], r["token"]
         self.assertRegex(kod, r"^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$")
-        # yanlış kod
         st, e = call(self.base, "POST", "/api/recover", {"username": "KurtarmaDeneme", "recovery_code": "AAAA-BBBB-CCCC-DDDD", "new_password": "yenisifre9"})
         self.assertEqual((st, e["code"]), (403, "bad_credentials"))
-        # doğru kod (küçük harf ve boşluklu yazılsa da)
         st, r2 = call(self.base, "POST", "/api/recover", {"username": "kurtarmadeneme", "recovery_code": kod.lower().replace("-", " "), "new_password": "yenisifre9"})
         self.assertEqual(st, 200, r2)
         self.assertNotEqual(r2["recovery_code"], kod)
-        # eski oturum düştü, eski kod geçersiz, yeni şifre çalışıyor
         self.assertEqual(call(self.base, "GET", "/api/me", token=eski)[0], 401)
         st, _ = call(self.base, "POST", "/api/recover", {"username": "KurtarmaDeneme", "recovery_code": kod, "new_password": "bambaska77"})
         self.assertEqual(st, 403)
@@ -846,7 +840,7 @@ class TestHesapGuvenligi(Base):
         self.assertIn("giris_hatali", olaylar)
         self.assertTrue(r["has_recovery"])
         for x in r["events"]:
-            self.assertTrue(x["ip"].endswith("*"), x)   # IP maskeli saklanır
+            self.assertTrue(x["ip"].endswith("*"), x)
         self.assertEqual(call(self.base, "POST", "/api/logout_all", {}, t1)[0], 200)
         self.assertEqual(call(self.base, "GET", "/api/me", token=t1)[0], 401)
 
@@ -976,12 +970,10 @@ class TestPass(Base):
         self.assertEqual(st, 200)
         self.assertEqual(len(q["quests"]), 3)
         self.assertEqual(len({x["key"] for x in q["quests"]}), 3)
-        self.assertEqual(q, call(self.base, "GET", "/api/quests", token=self.reg()[1])[1])   # herkese aynı görevler
-        # henüz oynanmadı: alınamaz
+        self.assertEqual(q, call(self.base, "GET", "/api/quests", token=self.reg()[1])[1])
         self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": q["quests"][0]["key"]}, tok)[0], 403)
         self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": "sandik"}, tok)[0], 403)
         self.assertEqual(call(self.base, "POST", "/api/quests/claim", {"key": "yok"}, tok)[0], 404)
-        # bugünün tüm hedeflerini aşan bir ilerleme yaz
         with S.LOCK:
             uid = self.uid(n)
             for gv in gecis.bugunun_gorevleri(q["day"]):

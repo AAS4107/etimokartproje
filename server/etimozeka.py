@@ -1,11 +1,3 @@
-"""Etimozeka: yalnızca etimoloji ve Etimokart sitesi konusunda yardım eden küçük asistan.
-
-Çalışma sırası:
-  1. Konu denetimi (kural tabanlı). Konu dışı sorular modele hiç gitmez.
-  2. Site soruları hazır kılavuzdan yanıtlanır (hızlı, bellek harcamaz).
-  3. Etimoloji soruları, bulunan bilgiler bağlam verilerek küçük yerel modele (Ollama) sorulur.
-     Model kapalıysa ya da yanıt vermezse kılavuzdaki bilgiyle yanıt verilir.
-"""
 import json
 import os
 import re
@@ -37,7 +29,6 @@ _FOLD = str.maketrans({"ı": "i", "İ": "i", "I": "i", "ç": "c", "Ç": "c", "ğ
 
 
 def fold(text):
-    """Küçük harfe ve aksansız harflere çevirir (eşleştirme için)."""
     return text.translate(_FOLD).lower()
 
 
@@ -117,7 +108,6 @@ KONU_DISI = ("Bu konuda yardımcı olamam. Yalnızca etimoloji (kelime kökenler
 
 
 def _kelime_zincirleri():
-    """{aksansız biçim: 'a -> b -> c'} - oyundaki kelime listelerinden."""
     out = {}
     for lst in (data.EASY_LIST, data.MEDIUM_LIST, data.HARD_LIST):
         for line in lst:
@@ -139,7 +129,6 @@ def _kelime_zincirleri():
 
 
 def _meta_haritasi():
-    """{aksansız kelime: (kelime, bilgi)} - doğrulanmış kelime kayıtlarından."""
     return {fold(w): (w, m) for w, m in kelimeler.META.items() if re.fullmatch(r"[a-z0-9]+", fold(w))}
 
 
@@ -151,7 +140,6 @@ _ZINCIR = _kelime_zincirleri()
 
 
 def hit(padded, key):
-    """Anahtar sözcük eşleşmesi: sonu boşluklu anahtar tam sözcük, diğerleri sözcük başı olarak aranır."""
     return (" " + key.strip() + " ") in padded if key.endswith(" ") else (" " + key) in padded
 
 
@@ -178,7 +166,6 @@ def find_chains(question):
 
 
 def find_meta(question):
-    """Sorudaki kelimelerden doğrulanmış kaydı olan ilkini döndürür: (kelime, bilgi) ya da None."""
     for w in words_of(question):
         if len(w) >= 3 and w not in SIK_SOZCUK and w in _META:
             return _META[w]
@@ -186,7 +173,6 @@ def find_meta(question):
 
 
 def meta_yaniti(kelime, m):
-    """Kayıttan, çocukların da anlayacağı kısa ve kaynaklı yanıt."""
     zincir = _ZINCIR.get(fold(kelime))
     metin = "\"%s\" sözcüğü %s kökenli" % (kelime, m["dil"]) if m["dil"] != "Türkçe" else "\"%s\" sözcüğü özbeöz Türkçedir" % kelime
     if m.get("anlam"):
@@ -201,7 +187,6 @@ def meta_yaniti(kelime, m):
 
 
 def find_guide(question):
-    """En çok anahtar sözcüğü eşleşen kılavuz metni (yoksa None)."""
     padded = " " + fold(question) + " "
     best, best_score = None, 0
     for keys, text in _KILAVUZ:
@@ -212,7 +197,6 @@ def find_guide(question):
 
 
 def classify(question):
-    """'selam' | 'enjeksiyon' | 'site' | 'etimoloji' | 'konu_disi'"""
     f = fold(question)
     padded = " " + f + " "
     if any(x in f for x in ENJEKSIYON):
@@ -234,7 +218,6 @@ def classify(question):
     return "konu_disi"
 
 def model_ready():
-    """Ollama çalışıyor ve model yüklü mü? (30 sn önbellekli)"""
     if not AI_ENABLED:
         return False
     now = time.time()
@@ -260,7 +243,6 @@ def _system_prompt(context):
 
 
 def warm():
-    """Modeli bellege yukler, ilk soru beklemesin."""
     if not model_ready():
         return
     try:
@@ -276,7 +258,6 @@ def warm_async():
 
 
 def ask_model(question, context):
-    """Modelden yanıt ister; olmazsa None döner. Aynı soru tekrar sorulursa önbellekten yanıtlanır."""
     anahtar = (AI_MODEL, question.lower()[:300], context[:200])
     if anahtar in _ONBELLEK:
         return _ONBELLEK[anahtar]
@@ -307,7 +288,6 @@ def ask_model(question, context):
 
 
 def answer(message):
-    """{'answer': metin, 'source': 'model' | 'kilavuz' | 'konu_disi' | 'tanitim'}"""
     q = clean(message)
     kind = classify(q)
     if kind in ("konu_disi", "enjeksiyon"):

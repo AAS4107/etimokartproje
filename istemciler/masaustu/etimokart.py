@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Etimokart — Masaüstü sürümü (Tkinter). Windows, macOS ve Linux'ta çalışır.
-
-Bu sürüm YENİ SUNUCUYA bağlanır: kelimeler, cevaplar, puan ve altın sunucudadır;
-bu program yalnızca tahmini gönderir. Hesap, arkadaş, canlı kapışma, mağaza ve
-sıralama tablosu hepsi sunucudandır.
-
-ÇALIŞTIRMA
-  1) Python 3.8+ gerekir. Tkinter ile birlikte gelir.
-       Ubuntu/Debian:  sudo apt install python3-tk
-       Windows/macOS:  python.org'dan Python'u kurmak yeter.
-  2) Bu klasörde:   python3 etimokart.py        (Windows:  py etimokart.py)
-  Sunucu adresi:    api.py içindeki API_URL ya da  ETIMOKART_API=https://alanadin.com  ortam değişkeni.
-"""
 import os
 import sys
 import time
@@ -22,8 +8,8 @@ import threading
 import tkinter as tk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import api  # noqa: E402
-import hata_kaydi  # noqa: E402
+import api
+import hata_kaydi
 
 LEVELS = (("kolay", "Kolay", "#27ae60", "99 kelime, 10 can"),
           ("orta", "Orta", "#e67e22", "107 kelime, 5 can"),
@@ -80,7 +66,6 @@ class App(tk.Tk):
         else:
             self.screen_login()
 
-    # ------------------------------------------------------------ renkler
     def palette(self):
         tint = None
         if self.user and self.items:
@@ -93,9 +78,7 @@ class App(tk.Tk):
             return dict(bg="#f1f5f9", card="#ffffff", fg="#0f172a", sub="#475569", field="#e2e8f0")
         return dict(bg="#0f172a", card="#1e293b", fg="#f1f5f9", sub="#94a3b8", field="#0b1220")
 
-    # ------------------------------------------------------------ ağ / iş parçacığı
     def call(self, fn, ok=None, err=None, keep=False):
-        """fn'yi arka planda çalıştırır; sonuç ana iş parçacığında ok/err ile gelir."""
         sid = self._sid
 
         def work():
@@ -104,7 +87,7 @@ class App(tk.Tk):
             except api.ApiError as e:
                 self._q.put((sid, keep, False, e, ok, err))
                 return
-            except Exception as e:  # beklenmeyen
+            except Exception as e:
                 self._q.put((sid, keep, False, api.ApiError("Beklenmeyen hata: " + type(e).__name__), ok, err))
                 return
             self._q.put((sid, keep, True, res, ok, err))
@@ -115,7 +98,7 @@ class App(tk.Tk):
             while True:
                 sid, keep, good, payload, ok, err = self._q.get_nowait()
                 if sid != self._sid and not keep:
-                    continue          # ekran bu arada değişti
+                    continue
                 try:
                     if good:
                         if ok:
@@ -147,7 +130,6 @@ class App(tk.Tk):
         self.G = None
         self.screen_login("Oturumun süresi doldu, tekrar giriş yap.")
 
-    # ------------------------------------------------------------ küçük araçlar
     def clear(self):
         self._sid += 1
         for j in self._jobs:
@@ -195,7 +177,6 @@ class App(tk.Tk):
         return c
 
     def scroll(self, parent):
-        """Kaydırılabilir alan; iç çerçeveyi döndürür."""
         cv = tk.Canvas(parent, bg=self.pal["bg"], highlightthickness=0)
         sb = tk.Scrollbar(parent, orient="vertical", command=cv.yview)
         inner = tk.Frame(cv, bg=self.pal["bg"])
@@ -255,7 +236,6 @@ class App(tk.Tk):
         except tk.TclError:
             pass
 
-    # ------------------------------------------------------------ giriş / kayıt
     def screen_wait(self, text):
         self.clear()
         c = self.center(360)
@@ -350,7 +330,6 @@ class App(tk.Tk):
                 then()
         self.call(self.client.me, ok, lambda e: then() if then else None, keep=True)
 
-    # ------------------------------------------------------------ ana menü
     def screen_menu(self):
         self.clear()
         self._on_menu = True
@@ -393,7 +372,6 @@ class App(tk.Tk):
             self.screen_login()
         self.call(self.client.logout, done, done, keep=True)
 
-    # ------------------------------------------------------------ hesabım
     def screen_profile(self):
         self.clear()
         self._on_menu = False
@@ -430,7 +408,6 @@ class App(tk.Tk):
             self.call(lambda: self.client.delete_account(pw), ok, lambda e: self.notice("Hata", str(e)), keep=True)
         self.confirm("Hesabı sil", "Hesabın ve tüm verilerin kalıcı olarak silinecek. Emin misin?", go, "Sil")
 
-    # ------------------------------------------------------------ oyun
     def screen_levels(self):
         self.clear()
         self._on_menu = False
@@ -657,7 +634,6 @@ class App(tk.Tk):
         self.button(row, "Tekrar Oyna", self.screen_levels, "#0ea5e9").pack(side="left", padx=6)
         self.button(row, "Ana Menü", lambda: self.refresh_me(self.screen_menu), "#546e7a").pack(side="left", padx=6)
 
-    # ------------------------------------------------------------ sıralama tablosu
     def screen_board(self):
         self.clear()
         self._on_menu = False
@@ -682,7 +658,6 @@ class App(tk.Tk):
                 self.label(inner, "Henüz kimse yok. İlk sen ol!", 12).pack(pady=20)
         self.call(self.client.leaderboard, ok, lambda e: msg.configure(text=str(e), fg="#ef4444"))
 
-    # ------------------------------------------------------------ mağaza
     def screen_shop(self):
         self.clear()
         self._on_menu = False
@@ -743,7 +718,6 @@ class App(tk.Tk):
             self.shop_msg.configure(text=str(e), fg="#ef4444")
         self.call(lambda: fn(item_id), ok, bad)
 
-    # ------------------------------------------------------------ arkadaşlar & kapışma
     def screen_friends(self):
         self.clear()
         self._on_menu = False
@@ -856,7 +830,6 @@ class App(tk.Tk):
     def duel_decline(self, did):
         self.call(lambda: self.client.duel_decline(did), lambda r: self.fr_load(), lambda e: self.fr_say(str(e), False))
 
-    # ------------------------------------------------------------ canlı kapışma
     def screen_duel(self, did):
         self.clear()
         self._on_menu = False
@@ -997,7 +970,7 @@ def main():
     hata_kaydi.kur(lambda m: messagebox.showerror("Etimokart - Hata", m))
     app = App()
 
-    def _tk_hata(tip, deger, tb):         # düğme/olay içindeki hatalar da kaydedilir ve gösterilir
+    def _tk_hata(tip, deger, tb):
         import traceback
         metin = "".join(traceback.format_exception(tip, deger, tb))
         hata_kaydi.yaz("Arayüz hatası", metin)

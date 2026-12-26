@@ -1,4 +1,3 @@
-"""Sunucu verileri: kelime listeleri, mağaza, ünvanlar. (core.py ile aynı içerik)"""
 
 EASY_LIST = [
     'alma -> almıla -> elma',
@@ -272,7 +271,6 @@ LIVES = {'kolay': 10, 'orta': 5, 'zor': 3}
 WRONG_PENALTY = {'kolay': 0, 'orta': 5, 'zor': 10}
 POINTS_CORRECT, POINTS_HINT, POINTS_REVEAL = 100, 25, 50
 
-# (anahtar, başlık, öğeler)
 SHOP = [
     ('avatar', 'Resim', [
         {'id': 'av_free', 'name': 'Çırak Dilbilimci', 'price': 0, 'desc': 'Ücretsiz başlangıç simgesi', 'tint': '#7f8c8d'},
@@ -335,5 +333,5 @@ SHOP = [
 
 
 BASE_SHOP = SHOP
-import katalog  # noqa: E402
+import katalog
 SHOP = katalog.extend_shop(BASE_SHOP)

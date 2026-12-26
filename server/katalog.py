@@ -1,13 +1,7 @@
-"""Etimokart kozmetik kataloğu: 1000'den fazla lüks ürünü KOD ile üretir (her çalıştırmada aynı sonuç).
-
-Her ürün: id, name, price, desc, tint, tint2, icon, rarity, src ('shop' | 'pass' | 'basarim' | 'sezon'), isteğe bağlı italic/mono/bold/glow.
-src != 'shop' olan ürünler satın alınamaz; Etimoyol, başarım veya aylık birincilikten gelir.
-"""
 
 RARITIES = ["Sıradan", "Seyrek", "Destansı", "Ulu", "Söylencesel"]
 BASE_PRICE = {0: 100, 1: 350, 2: 900, 3: 2500, 4: 8000}
 
-# (ad, renk1, renk2, nadirlik 0-4)
 MATERIALS = [
     ("Bakır", "#b87333", "#e0a070", 0), ("Bronz", "#cd7f32", "#e8b27a", 0), ("Demir", "#8a8d91", "#b9bcc0", 0),
     ("Kömür", "#36454f", "#5d7280", 0), ("Çelik", "#71797e", "#a3acb2", 0), ("Kil", "#b5651d", "#d89a5b", 0),
@@ -90,7 +84,6 @@ def _shade(hexc, f):
 
 
 def build_shop_extra():
-    """{kategori: [ürünler]} - satın alınabilir (src='shop') yeni ürünler."""
     out = {k: [] for k in CAT_ORDER}
     M = MATERIALS
     n = 0
@@ -179,7 +172,6 @@ PASS_SLOTS = [("avatar", "av", "Muhafızı", 3, "premium"), ("frame", "fr", "Çe
 
 
 def pass_items():
-    """[(kategori, ürün)] - 12 ay x 9 ürün."""
     out = []
     for mo, (tn, c1, c2, emo) in SEASON_THEMES.items():
         for cat, code, suffix, r, track in PASS_SLOTS:
@@ -222,7 +214,6 @@ BASE_ICONS = {"av_free": "🧑‍🎓", "av_pulse": "⭕", "av_heart": "❤️",
 
 
 def extend_shop(base):
-    """data.SHOP (eski liste) -> yeni kategori ve ürünlerle genişletilmiş liste. Eski ürünler başta kalır."""
     shop = []
     extra = build_shop_extra()
     special = {k: [] for k in CAT_ORDER}

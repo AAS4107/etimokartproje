@@ -1,4 +1,3 @@
-"""Üç kaynakta doğrulanmış kelimeler (kelime_sonuc.json, tools/kelime_dogrula.py üretir)."""
 import json
 import os
 import unicodedata

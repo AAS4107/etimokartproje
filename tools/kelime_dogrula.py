@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Aday kelimelerin köken dilini beş sözlükte denetler.
-
-Kaynaklar: TDK Güncel Türkçe Sözlük, Nişanyan Sözlük, Etimoloji Türkçe, Türkçe ve İngilizce Vikisözlük.
-(Nişanyan ile Etimoloji Türkçe büyük ölçüde örtüşür; bu yüzden sonuçta "bagimsiz" sayısı ayrıca tutulur.)
-Bir kelime ancak en az üç kaynak aday listedeki köken diliyle aynı dili gösterirse "dogrulandi" sayılır.
-
-Kullanım: kelime_dogrula.py aday.jsonl cikti.json [en_fazla_kelime]
-"""
 import json
 import re
 import sys
@@ -80,7 +72,7 @@ def getir(url, host, aralik, deneme=3):
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/html;q=0.8"})
             with urllib.request.urlopen(req, timeout=25) as r:
                 return r.read().decode("utf-8", "replace")
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             son = e
             time.sleep(1.5 * (i + 1))
     return "HATA:" + repr(son)

@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Etimokart veritabanı yedeği (Linux/macOS/Windows). Her çalıştırmada bir yedek alır;
-yedeklerin toplamı sınırı (varsayılan 1024 MB) aşarsa en eskilerden siler (en yeni her zaman kalır).
-Kullanım:  python backup.py [--env /etc/etimokart.env] [--supabase-test] [--anahtar-sec ADAY1,ADAY2]
-Zamanlama: günde 10:00, 15:00, 20:00 (install.sh kurar).
-
-SUPABASE YEDEĞİ: ETIMOKART_SUPABASE_URL ve ETIMOKART_SUPABASE_SECRET_KEY ayarlıysa, yerel yedekten sonra
-yedek (gzip + base64) Supabase'deki `yedekler` tablosuna da yüklenir; 2 günden eski satırlar silinir
-(ETIMOKART_SUPABASE_KEEP_DAYS ile değişir). Tablo için supabase_yedek.sql dosyasını bir kez çalıştır.
-Supabase hata verirse yerel yedek yine de alınmış olur."""
 import base64, gzip, json, os, sqlite3, sys, time, urllib.error, urllib.parse, urllib.request
 
 def load_env(path):
@@ -21,8 +12,6 @@ def load_env(path):
         pass
 
 def basliklar(key):
-    """Yeni tip anahtarlar (sb_secret_...) JWT DEĞİLDİR: yalnızca `apikey` başlığında gönderilir.
-    Authorization: Bearer ile gönderilirse Supabase "Invalid JWT" diye reddeder. Eski JWT anahtarları (eyJ...) ikisiyle de gider."""
     h = {"apikey": key, "Content-Type": "application/json"}
     if not key.startswith("sb_"):
         h["Authorization"] = "Bearer " + key
@@ -30,7 +19,6 @@ def basliklar(key):
 
 
 def supabase_tani(http_kodu, govde=""):
-    """Supabase hata yanıtını anlaşılır Türkçe açıklamaya çevirir."""
     g = str(govde)
     if "row-level security" in g or "42501" in g or "permission denied" in g.lower():
         return "Yazma izni yok: Supabase > SQL Editor'de tools/supabase_yedek.sql dosyasının TAMAMINI (politika bölümü dahil) çalıştır."
@@ -46,12 +34,10 @@ def supabase_tani(http_kodu, govde=""):
 
 
 def yalniz_ekleme_modu(key):
-    """publishable (anon) anahtar: yalnızca yedek EKLEYEBİLİR; okuyamaz/silemez. Eski satırları sunucu tarafındaki pg_cron siler."""
     return key.startswith("sb_publishable_")
 
 
 def test_istegi(url, key):
-    """Bağlantı denemesi. Dönüş: (http_kodu, govde). Ekleme-modunda küçük bir deneme satırı eklenir (2 gün sonra silinir)."""
     if yalniz_ekleme_modu(key):
         r = urllib.request.Request(url + "/rest/v1/yedekler", method="POST", headers=dict(basliklar(key), Prefer="return=minimal"),
                                    data=json.dumps({"ad": "baglanti-testi", "boyut": 0, "veri": ""}).encode())
@@ -66,7 +52,6 @@ def test_istegi(url, key):
 
 
 def supabase_test():
-    """Bağlantıyı dener, sonucu Türkçe yazar. Başarılıysa 0 döner."""
     url = os.environ.get("ETIMOKART_SUPABASE_URL", "").strip().rstrip("/")
     key = os.environ.get("ETIMOKART_SUPABASE_SECRET_KEY", "").strip()
     if not url:
@@ -83,7 +68,6 @@ def supabase_test():
 
 
 def anahtar_sec(adaylar):
-    """Ekran görüntüsünden okunan anahtarda I/l gibi karışan harfler olabilir: adayları dener, geçerli olanı yazar (401 olmayan)."""
     url = os.environ.get("ETIMOKART_SUPABASE_URL", "").strip().rstrip("/")
     for a in [x.strip() for x in adaylar.split(",") if x.strip()]:
         try:
@@ -96,7 +80,6 @@ def anahtar_sec(adaylar):
 
 
 def supabase_yukle(out):
-    """Yedeği Supabase'e yükler, eski satırları siler. Ayar yoksa sessizce atlar. Başarılıysa True."""
     url = os.environ.get("ETIMOKART_SUPABASE_URL", "").strip().rstrip("/")
     key = os.environ.get("ETIMOKART_SUPABASE_SECRET_KEY", "").strip()
     if not url or not key:

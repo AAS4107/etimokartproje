@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Etimokart sunucusu (Raspberry Pi 4B için).
-
-Yalnızca Python standart kütüphanesini kullanır (pip kurulumu gerekmez).
-Oyunu SUNUCU yönetir: kelimeyi sunucu verir, cevabı ve puanı sunucu hesaplar.
-İstemci sunucuya "şu kadar puan ekle" diyemez; bu yüzden puan hilesi kapalıdır.
-
-Ortam değişkenleri (hepsi isteğe bağlı):
-  ETIMOKART_DB               veritabanı dosyası            (varsayılan: ./etimokart.db)
-  ETIMOKART_HOST             dinlenecek adres              (varsayılan: 127.0.0.1)
-  ETIMOKART_PORT             port                          (varsayılan: 8080)
-  ETIMOKART_TRUST_PROXY      1 ise Cloudflare/Nginx arkasındaki gerçek IP başlığına güvenilir
-  ETIMOKART_ALLOWED_ORIGINS  CORS izinli adresler, virgülle (ör. https://etimokart.com.tr)
-"""
 import collections
 import datetime
 import hashlib
@@ -31,10 +18,10 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import data  # noqa: E402
-import etimozeka  # noqa: E402
-import gecis  # noqa: E402
-import kelimeler  # noqa: E402
+import data
+import etimozeka
+import gecis
+import kelimeler
 
 VERSION = "6.0"
 
@@ -90,7 +77,6 @@ GAME_IDLE_SECONDS = 2 * 3600
 DAILY_SCORE_CAP = int(os.environ.get("ETIMOKART_DAILY_SCORE_CAP", "20000"))
 MAX_SESSIONS_PER_USER = 10
 
-# Kapışma
 DUEL_ROUNDS = 10
 ROUND_SECONDS = 20.0
 BETWEEN_SECONDS = 3.0
@@ -114,7 +100,6 @@ RING_LOCK = threading.Lock()
 
 
 def olay(kind, msg):
-    """Sunucu olayı kaydı. kind: olay (kayıt/giriş/indirme), yonetici (yönetici işlemleri), erisim (HTTP istekleri), hata."""
     t = time.time()
     line = "%s [%s] %s" % (time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)), kind, msg)
     with RING_LOCK:
@@ -132,7 +117,6 @@ def olay(kind, msg):
 
 
 def log_error(where, exc=None):
-    """Beklenmeyen hatayı tam ayrıntısıyla (satır numaralarıyla) hem günlüğe (journalctl) hem hata.log dosyasına yazar."""
     text = "[%s] %s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), where, traceback.format_exc() if exc is not None else "")
     sys.stderr.write(text)
     with RING_LOCK:
@@ -195,7 +179,6 @@ def check_pw(pw, stored):
 
 
 class Limiter:
-    """Bellekte basit hız sınırlayıcı: son `window` saniyede en fazla `limit` istek."""
 
     def __init__(self):
         self.hits, self.lock = {}, threading.Lock()
@@ -380,7 +363,6 @@ def db():
 
 
 def reset_db_connection():
-    """Testler için: bağlantıyı kapatır (yeni DB_PATH ile yeniden açılır)."""
     global _db
     with LOCK:
         if _db is not None:
@@ -433,7 +415,6 @@ def default_active():
 
 
 def inv_of(u):
-    """(sahip olunanlar, kullanımdakiler) - sonradan eklenen kategoriler için varsayılanlar tamamlanır."""
     owned, active = json.loads(u["owned"]), json.loads(u["active"])
     for key, ids in default_owned().items():
         lst = owned.setdefault(key, [])
@@ -467,7 +448,6 @@ türkiye turkiye 1q2w3e4r 1qaz2wsx q1w2e3r4 aaaaaa aaaaaaaa""".split())
 
 
 def validate_password(pw, username=None):
-    """Uzunluk, çok bilinen şifreler, kullanıcı adının aynısı ve tek karakterlik şifreleri engeller."""
     if not isinstance(pw, str) or len(pw) < PASS_MIN:
         raise ApiError(400, f"Şifre en az {PASS_MIN} karakter olmalı.", "bad_password")
     if len(pw) > PASS_MAX:
@@ -481,7 +461,6 @@ def validate_password(pw, username=None):
 
 
 def mask_ip(ip):
-    """Güvenlik günlüğünde IP'nin yalnızca ilk bölümü saklanır (gizlilik)."""
     ip = str(ip or "")
     if ":" in ip:
         return ":".join(ip.split(":")[:2]) + ":*"
@@ -499,7 +478,6 @@ KURTARMA_HARFLER = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
 def yeni_kurtarma_kodu():
-    """16 karakter (80 bit), 4'lü gruplar: ABCD-EF23-..."""
     ham = "".join(secrets.choice(KURTARMA_HARFLER) for _ in range(16))
     return "-".join(ham[i:i + 4] for i in range(0, 16, 4))
 
@@ -575,7 +553,6 @@ ROUTES = {}
 
 
 def route(method, path, auth=True, limit=None):
-    """limit = (adet, saniye): IP başına bu yol için ek sınır."""
     def deco(fn):
         ROUTES[(method, path)] = (fn, auth, limit)
         return fn
@@ -684,7 +661,6 @@ def h_me(c):
 
 @route("POST", "/api/change_password", limit=(10, 600))
 def h_change_password(c):
-    """Eski şifreyi isteyerek şifre değiştirir; bu oturum dışındaki tüm oturumları kapatır (çalınmış oturumlar düşer)."""
     old, new = c.body.get("old_password"), c.body.get("new_password")
     if not isinstance(old, str) or not old or len(old) > 200:
         raise ApiError(400, "Eski şifreni gir.", "bad_request")
@@ -725,7 +701,6 @@ def h_security(c):
 
 @route("POST", "/api/recovery/new", limit=(10, 600))
 def h_recovery_new(c):
-    """Yeni kurtarma kodu üretir (eskisi geçersiz olur). Şifre ister; kod yalnızca bu yanıtta gösterilir."""
     pw = c.body.get("password")
     if not isinstance(pw, str) or not pw or len(pw) > 200:
         raise ApiError(400, "Şifreni gir.", "bad_request")
@@ -743,7 +718,6 @@ def h_recovery_new(c):
 
 @route("POST", "/api/recover", auth=False, limit=(20, 3600))
 def h_recover(c):
-    """Şifreni unuttuysan: kullanıcı adı + kurtarma kodu + yeni şifre. Başarılıysa tüm oturumlar kapanır, yeni kod verilir."""
     name, kod, new = c.body.get("username"), c.body.get("recovery_code"), c.body.get("new_password")
     if not isinstance(name, str) or not isinstance(kod, str) or not name or not kod or len(kod) > 64:
         raise ApiError(400, "Kullanıcı adını ve kurtarma kodunu gir.", "bad_request")
@@ -922,7 +896,6 @@ def h_admin_gold(c):
 
 @route("POST", "/api/admin/score", auth="admin", limit=(120, 600))
 def h_admin_score(c):
-    """Toplam puanı artırır/düşürür (puan kırma): {username, amount} ya da kesin değer için {username, set}."""
     _need_admin(c)
     u = _admin_target(c)
     amount, setv = c.body.get("amount"), c.body.get("set")
@@ -941,7 +914,6 @@ def h_admin_score(c):
 
 @route("POST", "/api/admin/item", auth="admin", limit=(120, 600))
 def h_admin_item(c):
-    """Eşya verir/alır: {username, item_id, action: "give"|"take"}."""
     _need_admin(c)
     u = _admin_target(c)
     action = c.body.get("action")
@@ -975,7 +947,6 @@ def h_admin_item(c):
 
 @route("POST", "/api/admin/ban", auth="admin", limit=(120, 600))
 def h_admin_ban(c):
-    """Hesabı engeller/engeli kaldırır: {username, banned: true|false}. Engellenenin oturumları kapanır."""
     _need_admin(c)
     u = _admin_target(c)
     banned = c.body.get("banned")
@@ -1019,7 +990,6 @@ def h_admin_delete_user(c):
 
 @route("GET", "/api/admin/logs", auth="admin", limit=(120, 60))
 def h_admin_logs(c):
-    """Sunucu günlüğü. ?kind=hepsi|olay|yonetici|erisim|hata  &n=satır sayısı (en çok 1000)  &q=süzgeç metni"""
     _need_admin(c)
     kind = c.query.get("kind", ["hepsi"])[0]
     if kind not in ("hepsi", "olay", "yonetici", "erisim", "hata"):
@@ -1057,7 +1027,6 @@ def _ext_icon(name):
 
 
 def _list_downloads(include_admin):
-    """İndirme klasörünü listeler (ls gibi). Bilinen dosyalar görünen ad/simge/sıra ile gelir; AAB yalnızca yönetici için."""
     out = []
     try:
         names = os.listdir(DOWNLOAD_DIR)
@@ -1097,7 +1066,6 @@ def h_admin_downloads(c):
 
 @route("POST", "/api/admin/download_ticket", auth="admin", limit=(60, 600))
 def h_admin_download_ticket(c):
-    """Yönetici dosyası için 60 sn geçerli, tek kullanımlık indirme bağlantısı üretir."""
     _need_admin(c)
     name = c.need_str("name", 200)
     if not any(f["name"] == name for f in _list_downloads(True)):
@@ -1122,7 +1090,6 @@ def _valid_target(name):
 
 @route("GET", "/api/admin/upload_check", auth="admin", limit=(60, 600))
 def h_admin_upload_check(c):
-    """1. adım: yüklemeden ÖNCE sorar. Hedef dosya varsa bilgisini döner (yerini alacak); onay için 10 dk'lık tek kullanımlık bilet verir."""
     _need_admin(c)
     name = _valid_target(c.query.get("target", [""])[0])
     p = os.path.join(DOWNLOAD_DIR, name)
@@ -1152,7 +1119,6 @@ def _use_ticket(ticket, name):
         v = DOWNLOAD_TICKETS.pop(ticket, None)
     return bool(v) and v[0] == name and v[1] >= t
 
-#  OYUN (sunucu yönetimli)
 
 def _new_id():
     return secrets.token_hex(12)
@@ -1179,7 +1145,6 @@ def _word_payload(g, pool=None, hint_used=None):
 
 
 def _finish_game(g, reason, answer=None):
-    """Oyunu bitirir, puanı kullanıcıya İŞLER (tek sefer). Özeti döndürür."""
     u = user_by_id(g["user_id"])
     t = now()
     old_title = rank_info(u["total_score"])[0]
@@ -1211,7 +1176,6 @@ def _finish_game(g, reason, answer=None):
 
 
 def _pick_next(g, pool):
-    """Havuzdan sıradaki kelimeyi seçer. Havuz bittiyse None."""
     if not pool:
         return None
     return pool.pop(0)
@@ -1245,7 +1209,6 @@ def _too_fast(g):
 
 
 def _advance(g, pool):
-    """Sıradaki kelime dizini; havuz bittiyse None."""
     return _pick_next(g, pool)
 
 
@@ -1290,7 +1253,6 @@ def h_game_guess(c):
             g = db().execute("SELECT * FROM games WHERE id=?", (g["id"],)).fetchone()
             return {"result": "correct", "gold": earned, "score": score, "lives": g["lives"],
                     "finished": False, "word": _word_payload(g, pool), "info": _info(steps[-1])}
-        # yanlış
         penalty = data.WRONG_PENALTY[level]
         score, wrong = g["score"] - penalty, g["wrong"] + 1
         lives = g["lives"]
@@ -1408,7 +1370,6 @@ def _shop_view(key, it, owned, active):
 
 @route("GET", "/api/shop")
 def h_shop(c):
-    """Parametresiz: eski istemciler için küçük katalog (temel ürünler + sahip olunanlar)."""
     cat = c.query.get("cat", [""])[0]
     with LOCK:
         u = user_by_id(c.user["id"])
@@ -1562,7 +1523,6 @@ def pass_tier(jeton):
 
 
 def jeton_add(uid, n, force=False):
-    """Jeton ekler (günlük sınır uygulanır; force=True sınırı atlar). Gerçekten eklenen miktarı döndürür."""
     p = pass_get(uid)
     today = day_key()
     used = p["day_jeton"] if p["day"] == today else 0
@@ -1614,7 +1574,6 @@ def _after_duel(uid, kind):
 
 
 def _grant(uid, reward):
-    """Ödülü (altın / jeton / ürün) hesaba işler; kısa bir açıklama döndürür."""
     parts = []
     if reward.get("gold"):
         db().execute("UPDATE users SET gold=gold+? WHERE id=?", (reward["gold"], uid))
@@ -1644,7 +1603,6 @@ def _reward_view(r):
 
 
 def _close_seasons():
-    """Biten ayların puan birincisine 1000 altın verir (her ay bir kez; sunucu kapalı kalsa bile geriye dönük tamamlanır)."""
     cur = season_key()
     rows = db().execute("SELECT DISTINCT season FROM season_scores WHERE season<? AND season NOT IN (SELECT season FROM season_winners) "
                         "ORDER BY season LIMIT 36", (cur,)).fetchall()
@@ -1813,7 +1771,6 @@ def h_achievements_claim(c):
 
 
 def gorev_ilerlet(uid, stat, n, en_yuksek=False):
-    """Bugünün görev sayacını artırır (en_yuksek=True ise yalnızca büyükse yazar)."""
     if n <= 0:
         return
     gun = day_key()
@@ -1924,7 +1881,6 @@ def h_etimozeka_status(c):
 
 @route("POST", "/api/etimozeka", limit=(15, 60))
 def h_etimozeka(c):
-    """Yalnızca etimoloji ve site soruları yanıtlanır; model çağrısı sırasında kilit tutulmaz."""
     q = c.need_str("message", 1000)
     if not etimozeka.clean(q):
         raise ApiError(400, "Bir soru yaz.", "bad_request")
@@ -1950,7 +1906,6 @@ def h_season(c):
 
 
 def claimable_count(u):
-    """Rozet için: alınmayı bekleyen ödül sayısı (günlük + Etimoyol + başarımlar)."""
     n = 0
     st = stats_row(u["id"])
     if st["last_claim_day"] != day_key():
@@ -2098,7 +2053,6 @@ def _duel_for(c, duel_id):
 
 
 def _finish_duel(d, winner_side, reason=None):
-    """winner_side: 'a' | 'b' | None (berabere). Altın ve istatistikleri işler."""
     t = now()
     a, b = d["a_id"], d["b_id"]
     played = len(json.loads(d["log"]))
@@ -2141,7 +2095,6 @@ def _finish_duel(d, winner_side, reason=None):
 
 
 def _tick(d):
-    """Zamana bağlı durum geçişlerini uygular (süre bitti, sıradaki tur, çekilme...)."""
     for _ in range(DUEL_ROUNDS * 3 + 5):
         t = now()
         if d["status"] == "pending":
@@ -2150,7 +2103,6 @@ def _tick(d):
             return db().execute("SELECT * FROM duels WHERE id=?", (d["id"],)).fetchone()
         if d["status"] != "active":
             return d
-        # çekilme: bir tarafın haber vermemesi
         stale_a = t - d["seen_a"] > FORFEIT_SECONDS
         stale_b = t - d["seen_b"] > FORFEIT_SECONDS
         if stale_a and stale_b:
@@ -2229,7 +2181,6 @@ def _duel_view(d, uid):
 
 
 def _load_duel(c, duel_id, touch=True):
-    """Kapışmayı yükler, 'görüldü' damgasını yazar ve zaman geçişlerini uygular."""
     d = _duel_for(c, duel_id)
     if touch and d["status"] == "active":
         db().execute(f"UPDATE duels SET seen_{_side(d, c.user['id'])}=? WHERE id=?", (now(), d["id"]))
@@ -2256,7 +2207,6 @@ def h_duel_invite(c):
             raise ApiError(409, "Devam eden bir kapışman var.", "busy")
         if _has_active_duel(other["id"]):
             raise ApiError(409, f"{other['username']} şu an başka bir kapışmada.", "opp_busy")
-        # eski bekleyen davetlerimi iptal et
         db().execute("UPDATE duels SET status='cancelled' WHERE a_id=? AND status='pending'", (me,))
         ids = list(range(len(WORDS[level])))
         words = random.sample(ids, DUEL_ROUNDS)
@@ -2290,7 +2240,7 @@ def h_duels(c):
                 "searching": ({"level": kuyruk[0]} if kuyruk and t - kuyruk[1] <= RANDOM_BEKLEME else None)}
 
 
-RANDOM_KUYRUK = {}  # kullanıcı_id -> (seviye, zaman); yalnızca bellekte, LOCK altında
+RANDOM_KUYRUK = {}
 RANDOM_BEKLEME = 90.0
 
 
@@ -2302,7 +2252,6 @@ def _kuyruk_temizle():
 
 @route("POST", "/api/duel/random", limit=(40, 600))
 def h_duel_random(c):
-    """Rastgele rakip: aynı seviyede bekleyen biri varsa hemen eşleşir, yoksa sıraya girer."""
     level = c.body.get("level")
     if level not in LEVELS:
         raise ApiError(400, "Geçersiz seviye.", "bad_level")
@@ -2452,7 +2401,6 @@ class Handler(BaseHTTPRequestHandler):
             sys.stderr.write(msg + "\n")
 
     def _send_file(self, parsed, query):
-        """GET /api/download/<dosya>: büyük dosyayı parça parça gönderir (Range destekli). .aab için yönetici bileti şart."""
         name = urllib.parse.unquote(parsed.path[len("/api/download/"):])
         ip = self.client_ip()
         if not LIMITER.allow(("indir", ip), DOWNLOADS_PER_HOUR, 3600):
@@ -2554,7 +2502,6 @@ class Handler(BaseHTTPRequestHandler):
         self._handle("POST")
 
     def do_PUT(self):
-        """PUT /api/admin/upload?target=<ad>&ticket=<bilet>: ham dosya gövdesini parça parça alır (yalnızca Yönetici modu)."""
         try:
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path != "/api/admin/upload":
@@ -2624,7 +2571,6 @@ class Handler(BaseHTTPRequestHandler):
                          "message": "%s %s." % (name, "değiştirildi" if replaced else "yüklendi")})
 
     def _read_body(self, method):
-        """Gövdeyi HER ZAMAN, başka bir şey yapmadan önce okur: okunmamış gövde keep-alive bağlantısını bozardı."""
         if self.headers.get("Transfer-Encoding"):
             self.close_connection = True
             raise ApiError(411, "Content-Length gerekli.", "length_required")
@@ -2719,7 +2665,6 @@ def cleanup_once():
 
 
 def cleanup_loop():
-    """Süresi dolan oturumları, eski oyunları/kapışmaları temizler; boşta kalan oyunları bitirir."""
     while True:
         time.sleep(3600)
         try:

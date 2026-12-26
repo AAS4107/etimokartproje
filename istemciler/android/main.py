@@ -1,4 +1,3 @@
-"""Etimokart - Android (Kivy) arayüzü. Oyun/kayıt mantığı core.py'dedir."""
 import hata_kaydi
 hata_kaydi.kur()
 import colorsys
@@ -25,13 +24,10 @@ import api
 import core
 
 Window.softinput_mode = "below_target"
-if platform != "android":          # bilgisayarda telefon boyutunda aç
+if platform != "android":
     Window.size = (420, 780)
 
 
-# ----------------------------------------------------------------------
-#  Küçük arayüz yardımcıları
-# ----------------------------------------------------------------------
 def app():
     return App.get_running_app()
 
@@ -42,7 +38,6 @@ def mix(hex_a, hex_b, t):
 
 
 def palette(user):
-    """Görünüm renkleri. Mağazadan arka resim alınmışsa koyu tonlu temaya geçer."""
     tint = None
     if user:
         tint = app().item(user["active"].get("bg")).get("tint")
@@ -62,7 +57,6 @@ def rainbow(hue):
 
 
 class Txt(Label):
-    """Satır kaydıran, yüksekliği içeriğe uyan yazı."""
 
     def __init__(self, text="", size=16, color=None, bold=False, halign="center", **kw):
         super().__init__(text=text, font_size=sp(size), bold=bold, halign=halign, valign="middle",
@@ -111,7 +105,6 @@ class Card(BoxLayout):
 
 
 class Swatch(Label):
-    """Yuvarlak renk/avatar önizlemesi."""
 
     def __init__(self, rgba, letter="", d=44, **kw):
         super().__init__(text=letter, bold=True, font_size=sp(18), size_hint=(None, None),
@@ -141,9 +134,6 @@ def tint_rgba(tint, fallback, hue=0.0):
     return hexc(tint) if tint else fallback
 
 
-# ----------------------------------------------------------------------
-#  Ekranlar
-# ----------------------------------------------------------------------
 class Base(Screen):
     def on_pre_enter(self, *_):
         a = app()
@@ -161,7 +151,6 @@ def hexc_str(rgba):
 
 
 class AuthBase(Base):
-    """Giriş/kayıt ortak davranışı: tekrar basılmayı engeller, hatayı formun içinde gösterir."""
     busy = False
 
     def set_busy(self, on, text=""):
@@ -299,7 +288,6 @@ class LivesScreen(Base):
 
 
 class GameScreen(Base):
-    """Kelime başına bir kez kurulur; geri bildirim yerinde güncellenir (klavye kapanmasın)."""
 
     def build(self):
         a, p, g, u = app(), app().pal, app().game, app().user
@@ -525,7 +513,6 @@ class BoardScreen(Base):
 
 
 class FriendsScreen(Base):
-    """Arkadaş listesi, istekler, kapışma davetleri. Açıkken 3 sn'de bir kendini yeniler."""
 
     def build(self):
         a, p = app(), app().pal
@@ -635,7 +622,6 @@ class FriendsScreen(Base):
 
 
 class DuelScreen(Base):
-    """Canlı kapışma: ~0.8 sn'de bir sunucuyu yoklar, her şeyi sunucudan okur."""
 
     def build(self):
         a, p, u = app(), app().pal, app().user
@@ -770,9 +756,6 @@ class DuelScreen(Base):
                                                         lambda r: self.poll(), lambda e: self.poll()))
 
 
-# ----------------------------------------------------------------------
-#  Uygulama
-# ----------------------------------------------------------------------
 class EtimokartApp(App):
     title = "Etimokart"
 
@@ -796,7 +779,7 @@ class EtimokartApp(App):
         Window.bind(on_keyboard=self.on_key)
         Clock.schedule_interval(self._tick, 0.08)
 
-        if self.client.token:                       # kayıtlı oturum varsa sessizce devam et
+        if self.client.token:
             self.sm.current = "login"
             self.bg(self._load_all, lambda r: self.enter(*r),
                      lambda e: self.sm.get_screen("login").err.__setattr__("text", "") if e.code != "network"
@@ -805,9 +788,7 @@ class EtimokartApp(App):
             self.sm.current = "login"
         return self.sm
 
-    # --- iş parçacığı yardımcıları ---
     def bg(self, fn, ok=None, err=None):
-        """fn'yi arka planda çalıştırır; sonucu ana iş parçacığında ok(sonuç) / err(hata) ile verir."""
         def work():
             try:
                 res = fn()
@@ -818,7 +799,7 @@ class EtimokartApp(App):
                 if err:
                     Clock.schedule_once(lambda dt, e=e: err(e), 0)
                 return
-            except Exception as e:                   # beklenmeyen hata uygulamayı düşürmesin
+            except Exception as e:
                 ex = api.ApiError("Beklenmeyen hata: %s" % type(e).__name__)
                 if err:
                     Clock.schedule_once(lambda dt: err(ex), 0)
@@ -837,7 +818,6 @@ class EtimokartApp(App):
     def item(self, item_id):
         return self.catalog.get(item_id) or {"tint": None}
 
-    # --- genel ---
     def goto(self, name):
         if self.sm.current == name:
             self.sm.get_screen(name).on_pre_enter()
@@ -858,7 +838,7 @@ class EtimokartApp(App):
             self.rainbow_cb(rainbow(self._hue))
 
     def on_key(self, window, key, *args):
-        if key != 27:                      # Android geri tuşu
+        if key != 27:
             return False
         cur = self.sm.current
         if cur == "game":
@@ -873,7 +853,6 @@ class EtimokartApp(App):
             return False
         return True
 
-    # --- hesap ---
     def after_auth(self, res, fresh):
         self.prefs.set(token=res["token"], username=res["user"]["username"])
         if fresh:
@@ -893,7 +872,6 @@ class EtimokartApp(App):
         self.goto("main")
 
     def refresh_user(self):
-        """Sessizce kullanıcı bilgisini (puan, altın, rozetler) yeniler."""
         def ok(u):
             self.user = u
         self.bg(self.client.me, ok)
@@ -966,7 +944,6 @@ class EtimokartApp(App):
         box.add_widget(Btn("Tamam", pop.dismiss, "#2980b9"))
         pop.open()
 
-    # --- oyun ---
     def pick_level(self, level):
         self.level = level
         self.goto("lives")
@@ -982,7 +959,7 @@ class EtimokartApp(App):
 
     def next_word(self, word):
         if self.sm.current != "game" or not self.game:
-            return                        # bu arada ekrandan çıkıldıysa
+            return
         self.game["word"] = word
         self.goto("game")
 
@@ -997,7 +974,6 @@ class EtimokartApp(App):
         self.bg(lambda: self.client.game_finish(self.game["game_id"]), self.show_summary,
                  lambda e: self.notice(e.msg))
 
-    # --- mağaza ---
     def open_shop(self):
         def ok(s):
             self.shop, self.catalog = s, api.item_index(s)
@@ -1030,7 +1006,6 @@ class EtimokartApp(App):
             self.goto("shop")
         self.bg(self.client.shop, ok, lambda e: self.notice(e.msg))
 
-    # --- kapışma ---
     def pick_duel_level(self, friend):
         box = BoxLayout(orientation="vertical", spacing=dp(8), padding=dp(12))
         pop = Popup(title=f"{friend} ile kapışma", content=box, size_hint=(0.88, None), height=dp(330))
