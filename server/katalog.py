@@ -1,5 +1,5 @@
 
-RARITIES = ["Sıradan", "Seyrek", "Destansı", "Ulu", "Söylencesel"]
+RARITIES = ["Sıradan", "Seyrek", "Destansı", "Söylencesel", "Gizemli"]
 BASE_PRICE = {0: 100, 1: 350, 2: 900, 3: 2500, 4: 8000}
 
 MATERIALS = [
@@ -42,13 +42,13 @@ WSTYLES = [("", {}), ("Zarif ", {"italic": True}), ("Kalın ", {"bold": True}), 
 FX_KINDS = [("🎉", "Konfeti"), ("🌟", "Yıldız"), ("❤️", "Kalp"), ("🪙", "Altın"), ("🎆", "Havai Fişek"), ("💎", "Elmas"),
             ("🔥", "Alev"), ("❄️", "Kar"), ("🌸", "Çiçek"), ("🍂", "Yaprak"), ("⚡", "Şimşek"), ("👑", "Taç"),
             ("🦋", "Kelebek"), ("🌷", "Lale"), ("🌙", "Hilal"), ("🕊️", "Güvercin"), ("🐉", "Ejder"), ("⚔️", "Kılıç")]
-FX_ADJ2 = [("Altın", 2), ("Gümüş", 1), ("Elmas", 3), ("Söylencesel", 4), ("Gece", 1), ("Zafer", 2)]
+FX_ADJ2 = [("Altın", 2), ("Gümüş", 1), ("Elmas", 3), ("Gizemli", 4), ("Gece", 1), ("Zafer", 2)]
 FX_ADJ = [("Gösterişli", 0), ("Saray", 1), ("Sultan", 2), ("Kozmik", 3), ("Efsun", 3), ("Kadim", 4)]
 TITLE_BASES = ["Köken Hakanı", "Kelime Sultanı", "Söz Ustası", "Dil Bilgesi", "Anlam Avcısı", "Harf Şövalyesi", "Sözlük Beyi",
                "Kökler Paşası", "Kelime Kâşifi", "Köken Âlimi", "Etimoloji Hocası", "Bilmece Ustası", "Dilin Efendisi",
                "Kelime Muhafızı", "Tomar Bekçisi", "Söz Mimarı", "Hece Sultanı", "Kök Bilgini", "Anlam Kâhini", "Kelime Kralı",
                "Harf Büyücüsü", "Köken Şahı", "Ses Hakanı", "Dil Kahramanı"]
-TITLE_PREFIX2 = [("Gümüş ", 1), ("Safir ", 2), ("Yakut ", 2), ("Söylencesel ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
+TITLE_PREFIX2 = [("Gümüş ", 1), ("Safir ", 2), ("Yakut ", 2), ("Gizemli ", 4), ("Şanlı ", 1), ("Bilge ", 2)]
 TITLE_PREFIX = [("", 0), ("Altın ", 2), ("Elmas ", 3), ("Kadim ", 3), ("Ulu ", 3), ("Yüce ", 4)]
 BADGE_SYMBOLS = [("🌷", "Lale"), ("🦅", "Kartal"), ("🐺", "Bozkurt"), ("🌙", "Hilal"), ("⭐", "Yıldız"), ("🔥", "Alev"),
                  ("💎", "Elmas"), ("🏆", "Kupa"), ("🎯", "Hedef"), ("🧠", "Zihin"), ("📚", "Kitap"), ("🪔", "Kandil"),
@@ -200,7 +200,7 @@ ACH_ITEMS = [
     ("bg", "ba_kizil_elma", "Kızıl Elma Ufku (Efsane)", "#3d0a0a", "#7a1a1a", "🍎", 4),
 ]
 SEASON_ITEM = ("badge", {"id": "sz_ayin_birincisi", "name": "Ayın Birincisi Rozeti", "price": 0, "desc": "Bir ayın puan birincisine verilir",
-                         "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Söylencesel", "src": "sezon"})
+                         "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Gizemli", "src": "sezon"})
 
 
 def ach_items():
