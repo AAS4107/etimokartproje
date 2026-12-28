@@ -2,7 +2,8 @@ import katalog
 
 TIERS = 50
 JETON_PER_TIER = 100
-PREMIUM_COST = 500
+PREMIUM_COST = 1000
+PLUS_COST = 2000
 DAILY_JETON_CAP = 500
 MONTHLY_WINNER_GOLD = 1000
 MONTH_NAMES = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -31,7 +32,10 @@ def tier_rewards(month, tier):
     prem = {"gold": 40}
     if tier in prem_items:
         prem = {"gold": 100, "item": "px%02d_%s" % (month, prem_items[tier])}
-    return {"free": free, "premium": prem}
+    plus = {"gold": 60}
+    if tier % 5 == 0:
+        plus = {"item": katalog.plus_id(month, tier // 5 - 1)}
+    return {"free": free, "premium": prem, "plus": plus}
 
 
 def _fam(prefix, name, desc, icon, stat, targets, golds, jetons, items=None):
@@ -73,6 +77,9 @@ ACHIEVEMENTS = (
     _fam("ay", "Ayın Yıldızı", "Bir ayın puan birincisi ol", "🥇", "month_wins", [1, 3],
          [500, 2000], [200, 500], {1: "ba_efsane_tac"})
 )
+GORSELLI = [(a["key"], a["name"]) for a in ACHIEVEMENTS if not a["item"]]
+for a in ACHIEVEMENTS:
+    a["item"] = a["item"] or "bi_" + a["key"]
 ACH_BY_KEY = {a["key"]: a for a in ACHIEVEMENTS}
 
 

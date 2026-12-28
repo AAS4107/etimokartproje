@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import re
 import threading
 import time
@@ -38,6 +39,8 @@ def words_of(text):
 def _kilavuz():
     h, p = data.POINTS_HINT, data.POINTS_REVEAL
     return [
+        (["muzik", "ses ac", "ses kapat"],
+         "Arka planda klasik eserler çalar (Bach, Beethoven, Pachelbel). Üstteki Müzik düğmesiyle tek dokunuşla açıp kapatabilirsin."),
         (["nasil oynan", "oyun", "oynamak", "tahmin", "tur ", "kelime zincir"],
          "Her turda bir kelimenin eski biçimleri sırayla gösterilir. Sen günümüzdeki biçimini yazarsın. "
          "Doğru bilirsen %d puan ve altın kazanırsın. Seviyeler: kolay, orta, zor. Zor seviyede daha az can vardır." % data.POINTS_CORRECT),
@@ -52,13 +55,14 @@ def _kilavuz():
          "Altını doğru cevaplardan, kapışmalardan, Etimoyol, başarımlar ve günlük giriş ödülünden kazanırsın. Altınla mağazadan kozmetik alırsın."),
         (["etimoyol", "sezon", "kademe", "jeton", "artı", "arti"],
          "Etimoyol her ay yenilenen 50 kademeli ödül yoludur. Kademe başına 100 jeton gerekir; jetonu doğru cevap, oyun bitirme, kapışma ve günlük "
-         "ödülle kazanırsın. Ücretsiz yolda her kademede altın, 5 kademede ürün vardır. Etimoyol Artı 500 altınla açılır ve ek ödül verir. "
+         "ödülle kazanırsın. Ücretsiz yol herkese açıktır. Etimoyol Artı 1000 altın, Etimoyol Artı Artı 2000 altındır (Artı'dan yükseltmek 1000 altın). "
+         "Artı yollarda görselli kozmetik ve ünvan ödülleri vardır. "
          "Ay bitince ilerleme sıfırlanır, kazandığın ürünler kalır."),
         (["gorev", "sandik", "gunluk gorev"],
          "Etimoyol ekranındaki Görevler sekmesinde her gün 3 yeni görev vardır (ör. 10 doğru cevap, üst üste 5 doğru, bir kapışma kazan). "
          "Görevi bitirince Al düğmesiyle altın ve jeton alırsın; üçünü de alınca günün sandığı açılır. Görevler her gece yenilenir."),
         (["kombo", "ust uste", "ateş", "ates"],
-         "Üst üste doğru bildikçe kombo yaparsın: 3, 5, 8, 10 ve sonrasında her 5 doğruda özel bir kutlama görürsün. Yanlış cevap seriyi bozar, ama yeniden başlayabilirsin."),
+         "Üst üste doğru bildikçe serin büyür: 3, 5, 8, 10 ve sonrasında her 5 doğruda özel bir kutlama görürsün. Yanlış cevap seriyi bozar, ama yeniden başlayabilirsin."),
         (["kurtarma", "sifremi unut", "sifre unut", "hesap calin", "guvenlik"],
          "Kayıt olurken sana bir kurtarma kodu verilir; şifreni unutursan giriş ekranındaki Şifremi unuttum bağlantısıyla bu kodu kullanırsın. "
          "Profilinden şifreni değiştirebilir, Her yerden çıkış yapabilir ve son hareketlerini görebilirsin. Şifreni ve kodunu kimseyle paylaşma."),
@@ -165,10 +169,42 @@ def find_chains(question):
     return out
 
 
+EKLER = frozenset("i u a e in un nin nun yi yu ya ye da de ta te dan den tan ten lar ler lari leri larin lerin si su sinin sunun".split())
+
+
 def find_meta(question):
-    for w in words_of(question):
-        if len(w) >= 3 and w not in SIK_SOZCUK and w in _META:
+    ws = [w for w in words_of(question) if len(w) >= 3 and w not in SIK_SOZCUK and not (w.startswith(("kelime", "sozcu", "sozcug")) and len(words_of(question)) > 2)]
+    for w in ws:
+        if w in _META:
             return _META[w]
+    for w in ws:
+        for n in range(len(w) - 1, 2, -1):
+            if w[:n] in _META and w[n:] in EKLER:
+                return _META[w[:n]]
+    return None
+
+
+DIL_ADLARI = {fold(m["dil"]): m["dil"] for m in kelimeler.META.values()}
+ISTEK = ("soyle", "ogret", "goster", "sirala", "ornek", "say ", "rastgele", "hangi kelime", "hangileri")
+
+
+def istek_yaniti(question):
+    f = fold(question) + " "
+    if not _META:
+        return None
+    if "kac kelime" in f or "kac sozcuk" in f:
+        return "Kaynakçada %d doğrulanmış kelime var; her biri en az üç sözlükte denetlendi." % len(_META)
+    if not any(x in f for x in ISTEK):
+        return None
+    for anahtar, dil in DIL_ADLARI.items():
+        if anahtar in f:
+            liste = [w for w, m in kelimeler.META.items() if m["dil"] == dil and len(w) > 2]
+            if dil == "Türkçe":
+                return "Özbeöz Türkçe kelimelerden birkaçı: %s." % ", ".join(random.sample(liste, min(8, len(liste))))
+            return "%s kökenli kelimelerden birkaçı: %s." % (dil, ", ".join(random.sample(liste, min(8, len(liste)))))
+    if "kelime" in f or "sozcuk" in f:
+        w = random.choice([x for x in kelimeler.META if len(x) > 2])
+        return "Günün keşfi: " + meta_yaniti(w, kelimeler.META[w])
     return None
 
 
@@ -209,7 +245,8 @@ def classify(question):
     acik_etimoloji = any(x in f for x in ("koken", "etimoloji", "nereden", "kelimenin", "sozcugun", "ne demek"))
     if not acik_etimoloji and any(hit(padded, k) for k in SITE_ANAHTAR) and find_guide(question):
         return "site"
-    if find_chains(question):
+    acik = acik_etimoloji or any(x in f for x in ("anlam", "eski", "hangi dil", "nasil olus", "nasil ture", "kelime", "sozcuk"))
+    if find_chains(question) and (acik or len(ws) == 1):
         return "etimoloji"
     if any(hit(padded, k) for k in ETIMOLOJI_ANAHTAR):
         return "etimoloji"
@@ -290,6 +327,9 @@ def ask_model(question, context):
 def answer(message):
     q = clean(message)
     kind = classify(q)
+    istek = istek_yaniti(q) if kind != "enjeksiyon" else None
+    if istek:
+        return {"answer": istek, "source": "kayit"}
     if kind in ("konu_disi", "enjeksiyon"):
         return {"answer": KONU_DISI, "source": "konu_disi"}
     if kind == "selam":
@@ -299,7 +339,7 @@ def answer(message):
         if guide:
             return {"answer": guide, "source": "kilavuz"}
     bulunan = find_meta(q)
-    if bulunan and any(x in fold(q) for x in ("nereden", "koken", "etimoloji", "anlam", "ne demek", "nasil", "hangi dil", "kaynak")):
+    if bulunan and any(x in fold(q) for x in ("nereden", "koken", "etimoloji", "anlam", "ne demek", "nasil", "hangi dil", "kaynak", "eski")) or bulunan and len(words_of(q)) == 1:
         return {"answer": meta_yaniti(*bulunan), "source": "kayit"}
     chains = find_chains(q)
     context = SES_OLAYLARI

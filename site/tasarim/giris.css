@@ -17,7 +17,7 @@ header { background: var(--murekkep) !important; border-bottom: 3px solid #000 !
 header span { color: #fff; }
 header > div > div:first-child span:first-child { font-family: Baloo, sans-serif; background: none; -webkit-text-fill-color: var(--altin); letter-spacing: .04em; }
 header button { color: #e8eaff !important; }
-@media (min-width: 768px) { header button { white-space: nowrap; padding: .5rem .55rem !important; font-size: .85rem; } header > div { max-width: 76rem; } header > div > div:last-child { gap: .2rem !important; } }
+@media (min-width: 768px) { header button { white-space: nowrap; padding: .45rem .4rem !important; font-size: .78rem; } header > div { max-width: 76rem; } header > div > div:last-child { gap: .2rem !important; } }
 header button:hover { background: rgba(255,255,255,.12) !important; }
 html:not(.dark) header > div > div:last-child { --cam-sol: #14163a; }
 html.dark header > div > div:last-child { --cam-sol: #14163a; }
@@ -54,6 +54,9 @@ input, select, textarea { border-width: 2px !important; }
 .ufak button:hover { text-decoration: underline; }
 .soz-satir { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid rgba(148,163,184,.25); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.kz img.simge { width: 82%; height: 82%; object-fit: contain; }
+img.simge { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -.3em; margin-right: .2em; }
 
 /* arka */
 #arka::before { content: ""; position: absolute; left: 0; top: 4rem; width: 200%; height: 300px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20300%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cpath%20transform%3D%22translate%2860%2040%29%20scale%281.3%29%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.13%22%20d%3D%22M30%2080a30%2030%200%200%201%206-59%2045%2045%200%200%201%2084-4%2034%2034%200%200%201%2024%2063z%22/%3E%3Cpath%20transform%3D%22translate%28520%20130%29%20scale%280.8%29%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.09%22%20d%3D%22M30%2080a30%2030%200%200%201%206-59%2045%2045%200%200%201%2084-4%2034%2034%200%200%201%2024%2063z%22/%3E%3Cpath%20transform%3D%22translate%28880%2020%29%20scale%281%29%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.11%22%20d%3D%22M30%2080a30%2030%200%200%201%206-59%2045%2045%200%200%201%2084-4%2034%2034%200%200%201%2024%2063z%22/%3E%3Cpath%20transform%3D%22translate%281140%20150%29%20scale%281.2%29%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.08%22%20d%3D%22M30%2080a30%2030%200%200%201%206-59%2045%2045%200%200%201%2084-4%2034%2034%200%200%201%2024%2063z%22/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x; animation: bulut 90s linear infinite; }

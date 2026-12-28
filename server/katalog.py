@@ -1,3 +1,5 @@
+import gorseller
+
 
 RARITIES = ["Sıradan", "Seyrek", "Görkemli", "Gizemli", "Ulu"]
 BASE_PRICE = {0: 100, 1: 350, 2: 900, 3: 2500, 4: 8000}
@@ -27,7 +29,7 @@ AVATAR_OBJECTS = [
     ("🦁", "Aslan"), ("🐅", "Kaplan"), ("🦌", "Geyik"), ("🔱", "Mızrak"), ("📜", "Tomar"), ("🏹", "Yay"), ("🪶", "Tüy"),
     ("🔮", "Küre"), ("🪔", "Kandil"), ("🗝️", "Anahtar"),
 ]
-FRAME_STYLES = ["Çerçeve", "Kuşak", "Hale", "Mühür", "Kenar", "Bordür", "Kemer", "Halka", "Tuğra Çerçeve", "Oymalı Çerçeve",
+FRAME_STYLES = ["Çerçeve", "Kuşak", "Hale", "Mühür", "Kenar", "Pervaz", "Kemer", "Halka", "Tuğra Çerçeve", "Oymalı Çerçeve",
                 "Işıltılı Çerçeve", "Çift Çerçeve", "Kabartma Çerçeve", "Dantel Çerçeve", "Saray Çerçevesi", "Ejder Çerçevesi"]
 BG_THEMES = ["Topkapı Bahçesi", "Boğaz Alacası", "Kapadokya Günbatımı", "Pamukkale Terasları", "Efes Sütunları", "Nemrut Zirvesi",
              "Ağrı Karları", "Van Gölü Şafağı", "Kervansaray Gecesi", "Selçuklu Yıldızı", "İznik Çinisi", "Ebru Dalgaları",
@@ -36,14 +38,14 @@ BG_THEMES = ["Topkapı Bahçesi", "Boğaz Alacası", "Kapadokya Günbatımı", "
              "Ateş Böceği Ormanı", "Kiraz Çiçekleri", "Çöl Vahası", "Derin Okyanus", "Elmas Mağarası"]
 BG_PALETTE_IDX = [20, 21, 22, 23, 24, 28, 29]
 BG_PALETTE_IDX2 = [25, 26, 27, 30, 31, 32, 33]
-WSTYLES2 = [("Gölgeli ", {"bold": True, "glow": True}), ("Antik ", {"italic": True, "bold": True}), ("Dijital ", {"mono": True}),
+WSTYLES2 = [("Gölgeli ", {"bold": True, "glow": True}), ("Antik ", {"italic": True, "bold": True}), ("Sayısal ", {"mono": True}),
             ("Işıklı ", {"glow": True, "italic": True})]
 WSTYLES = [("", {}), ("Zarif ", {"italic": True}), ("Kalın ", {"bold": True}), ("Parıltılı ", {"glow": True})]
 FX_KINDS = [("🎉", "Konfeti"), ("🌟", "Yıldız"), ("❤️", "Kalp"), ("🪙", "Altın"), ("🎆", "Havai Fişek"), ("💎", "Elmas"),
             ("🔥", "Alev"), ("❄️", "Kar"), ("🌸", "Çiçek"), ("🍂", "Yaprak"), ("⚡", "Şimşek"), ("👑", "Taç"),
             ("🦋", "Kelebek"), ("🌷", "Lale"), ("🌙", "Hilal"), ("🕊️", "Güvercin"), ("🐉", "Ejder"), ("⚔️", "Kılıç")]
 FX_ADJ2 = [("Altın", 2), ("Gümüş", 1), ("Elmas", 3), ("Gizemli", 4), ("Gece", 1), ("Zafer", 2)]
-FX_ADJ = [("Gösterişli", 0), ("Saray", 1), ("Sultan", 2), ("Kozmik", 3), ("Efsun", 3), ("Kadim", 4)]
+FX_ADJ = [("Gösterişli", 0), ("Saray", 1), ("Sultan", 2), ("Yıldızlı", 3), ("Efsun", 3), ("Kadim", 4)]
 TITLE_BASES = ["Köken Hakanı", "Kelime Sultanı", "Söz Ustası", "Dil Bilgesi", "Anlam Avcısı", "Harf Şövalyesi", "Sözlük Beyi",
                "Kökler Paşası", "Kelime Kâşifi", "Köken Âlimi", "Etimoloji Hocası", "Bilmece Ustası", "Dilin Efendisi",
                "Kelime Muhafızı", "Tomar Bekçisi", "Söz Mimarı", "Hece Sultanı", "Kök Bilgini", "Anlam Kâhini", "Kelime Kralı",
@@ -203,6 +205,46 @@ SEASON_ITEM = ("badge", {"id": "sz_ayin_birincisi", "name": "Ayın Birincisi Roz
                          "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Ulu", "src": "sezon"})
 
 
+def gorsel(ad):
+    return "/kozmetik/%s.png" % ad
+
+
+PLUS_DIZI = ("avatar", "badge", "avatar", "title", "avatar", "badge", "avatar", "title", "avatar", "title")
+PLUS_UNVAN = ("Bilgesi", "Hükümdarı", "Efsanesi")
+
+
+def plus_id(month, k):
+    return "pz%02d_%d" % (month, k)
+
+
+def plus_items():
+    out = []
+    for mo, (tema, c1, c2, emo) in SEASON_THEMES.items():
+        unvan = 0
+        for k, cat in enumerate(PLUS_DIZI):
+            dosya, ad, r = gorseller.GORSELLER[(mo * 7 + k) % len(gorseller.GORSELLER)]
+            item = {"id": plus_id(mo, k), "price": 0, "desc": "Etimoyol %s ödülü (Artı Artı yol)" % tema,
+                    "tint": c1, "tint2": c2, "src": "pass", "track": "plus", "rarity": RARITIES[max(2, r)]}
+            if cat == "title":
+                item.update(name="%s %s" % (tema, PLUS_UNVAN[unvan]), icon=emo)
+                unvan += 1
+            else:
+                item.update(name="%s%s (%s)" % (ad, " Rozeti" if cat == "badge" else "", tema), icon=None, img=gorsel(dosya))
+            out.append((cat, item))
+    return out
+
+
+def ach_gorsel_items(keys):
+    out = []
+    for i, (key, ad) in enumerate(keys):
+        dosya, isim, r = gorseller.GORSELLER[i % len(gorseller.GORSELLER)]
+        c1, c2 = MATERIALS[20 + i % 14][1:3]
+        out.append(("avatar", {"id": "bi_" + key, "name": "%s (%s)" % (isim, ad), "price": 0, "desc": "Başarımdan kazanılır",
+                               "tint": c1, "tint2": c2, "icon": None, "img": gorsel(dosya), "rarity": RARITIES[r],
+                               "src": "basarim"}))
+    return out
+
+
 def ach_items():
     return [(cat, {"id": i, "name": nm, "price": 0, "desc": "Başarımdan kazanılır", "tint": a, "tint2": b, "icon": ic,
                    "rarity": RARITIES[r], "src": "basarim"}) for cat, i, nm, a, b, ic, r in ACH_ITEMS]
@@ -213,11 +255,11 @@ BASE_ICONS = {"av_free": "🧑‍🎓", "av_pulse": "⭕", "av_heart": "❤️",
               "fx_coins": "🪙", "fx_fireworks": "🎆"}
 
 
-def extend_shop(base):
+def extend_shop(base, basarim_gorselleri=()):
     shop = []
     extra = build_shop_extra()
     special = {k: [] for k in CAT_ORDER}
-    for cat, it in pass_items() + ach_items() + [SEASON_ITEM]:
+    for cat, it in pass_items() + plus_items() + ach_items() + ach_gorsel_items(basarim_gorselleri) + [SEASON_ITEM]:
         special[cat].append(it)
     seen = set()
     for key, title, items in base:

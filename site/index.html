@@ -247,6 +247,7 @@
                 </button>
                 <button id="acct-btn" onclick="onAcct()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition max-w-[10rem] truncate">Giriş</button>
                 <button id="bildirim-btn" onclick="bildirimDegistir()" class="px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-semibold transition-all border border-slate-300/50 dark:border-slate-700" title="Bildirimleri tek tıkla aç/kapat">Bildirim: Kapalı</button>
+                <button type="button" id="muzik-btn" onclick="muzikDegistir()" class="px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-semibold transition-all border border-slate-300/50 dark:border-slate-700">Müzik: Açık</button>
                 <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-semibold transition-all flex items-center gap-1.5 border border-slate-300/50 dark:border-slate-700" title="Görünümü Değiştir">
                     <span id="theme-icon"></span>
                     <span id="theme-text" class="hidden sm:inline">Açık Görünüm</span>
@@ -724,6 +725,7 @@
 
                 <div class="max-w-md mx-auto w-full mb-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
                     <h3 class="font-extrabold text-base">Kelime havuzu nasıl denetlendi?</h3>
+                    <p>Kozmetik görselleri: Microsoft Fluent Emoji (MIT lisansı). Arka plan müziği: Bach, Beethoven ve Pachelbel'in kamu malı eserleri, tarayıcıda seslendirilir.</p>
                     <p>Adaylar, sık kullanılan Türkçe kelimeler arasından seçildi ve köken dili beş sözlükte otomatik karşılaştırıldı: TDK Güncel Türkçe Sözlük, Nişanyan Sözlük, Etimoloji Türkçe, Vikisözlük (Türkçe) ve Vikisözlük (İngilizce). En az üçü aynı köken dilini gösteren kelimeler oyuna alındı. Anlamlar TDK ve Vikisözlük'ten alındı.</p>
                     <p>Nişanyan Sözlük ile Etimoloji Türkçe içerik olarak büyük ölçüde örtüşür, bu yüzden tam bağımsız sayılmamalıdır. Karşılaştırma köken dilini kapsar; ara biçimlerin yazımı ayrıca denetlenmemiştir.</p>
                     <ul class="list-disc pl-5 space-y-1">
@@ -875,7 +877,7 @@
             if (!log.childElementCount) zekaAdd('bot', 'Merhaba, ben Etimozeka. Kelimelerin kökenini ve sitenin nasıl kullanıldığını sorabilirsin.');
             try {
                 const d = await get('/api/etimozeka/durum');
-                $('zeka-state').textContent = d.enabled && d.model_ready ? 'Yapay zeka açık' : 'Yedek mod (hazır yanıtlar)';
+                $('zeka-state').textContent = 'Kelime kökeni yardımcın';
             } catch (e) { $('zeka-state').textContent = ''; }
         }
         function zekaToggle(open) {
@@ -887,7 +889,7 @@
             if (goster) {
                 loadZeka();
                 if (!$('zeka-oneri').childElementCount) {
-                    ['"kitap" nereden geliyor?', 'Nasıl oynanır?', 'Altın nasıl kazanırım?'].forEach(q => {
+                    ['"kitap" nereden geliyor?', 'Bana bir kelime öğret', 'Fransızcadan gelen kelimeler söyle', 'Etimoyol nasıl çalışır?'].forEach(q => {
                         const b = mk('button', 'px-2.5 py-1 rounded-full text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-500', q);
                         b.type = 'button';
                         b.onclick = () => { $('zeka-q').value = q.replace(/"/g, ''); $('zeka-form').requestSubmit(); };
@@ -969,6 +971,52 @@
             }));
             $('soz-bilgi').textContent = d.page + ' / ' + d.pages + ' (' + d.total + ' kelime)';
         }
+
+        const NOTA = n => 440 * Math.pow(2, (n - 69) / 12);
+        const ESERLER = [
+            { hiz: .17, ses: 1, olcu: [[48,52,55,60,64],[48,50,57,62,65],[47,50,55,62,65],[48,52,55,60,64],[48,52,57,64,69],[48,50,54,57,62],[47,50,55,62,67],[47,48,52,55,60],[45,48,52,55,60],[38,45,50,54,60],[43,47,50,55,59]]
+                .map(a => [0,1,2,3,4,2,3,4,0,1,2,3,4,2,3,4].map(i => a[i])) },
+            { hiz: .42, ses: 1.3, olcu: [[64,64,65,67,67,65,64,62],[60,60,62,64,64,0,62,62],[64,64,65,67,67,65,64,62],[60,60,62,64,62,0,60,60],[62,62,64,60,62,65,64,60],[62,65,64,62,60,62,55,0]] },
+            { hiz: .5, ses: 1.2, olcu: [[78,76,74,73],[71,69,71,73],[74,73,71,69],[67,66,67,64],[62,66,69,67],[66,62,66,64],[62,59,62,69],[67,71,69,67]],
+              bas: [[50,45],[47,42],[43,38],[43,45],[50,45],[47,42],[43,38],[43,45]] }
+        ];
+        let ses = null, sesKazanc = null, eserNo = 0, olcuNo = 0, sirada = 0, muzikSaat = null;
+        const muzikAcik = () => { try { return localStorage.getItem('etimokart-muzik') !== '0'; } catch (e) { return true; } };
+        function cal(n, an, sure, siddet) {
+            const g = ses.createGain(); g.connect(sesKazanc);
+            g.gain.setValueAtTime(0, an); g.gain.linearRampToValueAtTime(siddet, an + .015); g.gain.exponentialRampToValueAtTime(.001, an + sure);
+            [[1, 'triangle', 1], [2, 'sine', .25]].forEach(([kat, tur, pay]) => {
+                const o = ses.createOscillator(), p = ses.createGain(); o.type = tur; o.frequency.value = NOTA(n) * kat; p.gain.value = pay;
+                o.connect(p); p.connect(g); o.start(an); o.stop(an + sure + .05);
+            });
+        }
+        function muzikDoldur() {
+            while (sirada < ses.currentTime + 1.5) {
+                const e = ESERLER[eserNo], olcu = e.olcu[olcuNo];
+                olcu.forEach((n, i) => { if (n) cal(n, sirada + i * e.hiz, Math.max(.5, e.hiz * 2.5), .09 * e.ses); });
+                if (e.bas) e.bas[olcuNo].forEach((n, i) => cal(n, sirada + i * e.hiz * 2, e.hiz * 2.2, .09));
+                sirada += olcu.length * e.hiz;
+                if (++olcuNo >= e.olcu.length) { olcuNo = 0; eserNo = (eserNo + 1) % ESERLER.length; sirada += 1.5; }
+            }
+        }
+        function muzikBaslat() {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (!C || !muzikAcik() || document.hidden) return;
+            if (!ses) { ses = new C(); sesKazanc = ses.createGain(); sesKazanc.gain.value = .5; sesKazanc.connect(ses.destination); }
+            ses.resume();
+            if (!muzikSaat) { sirada = Math.max(sirada, ses.currentTime + .1); muzikDoldur(); muzikSaat = setInterval(muzikDoldur, 400); }
+        }
+        function muzikDurdur() { clearInterval(muzikSaat); muzikSaat = null; if (ses) ses.suspend(); }
+        function muzikEtiketi() { const b = $('muzik-btn'); if (b) b.textContent = 'Müzik: ' + (muzikAcik() ? 'Açık' : 'Kapalı'); }
+        function muzikDegistir() {
+            const ac = !muzikAcik();
+            try { localStorage.setItem('etimokart-muzik', ac ? '1' : '0'); } catch (e) { }
+            muzikEtiketi(); if (ac) muzikBaslat(); else muzikDurdur();
+        }
+        addEventListener('pointerdown', e => { if (!e.target.closest('#muzik-btn')) muzikBaslat(); });
+        addEventListener('keydown', muzikBaslat);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) muzikDurdur(); else if (ses) muzikBaslat(); });
+        muzikEtiketi();
 
         const ORNEKLER = [['tėmür', 'demür', 'demir'], ['alma', 'almıla', 'elma'], ['adaq', 'ayaq', 'ayak']];
         let ornek = 0;
@@ -1791,6 +1839,10 @@
             const a = HEXRE.test(it.tint || '') ? it.tint : null, b = HEXRE.test(it.tint2 || '') ? it.tint2 : a;
             return a ? 'linear-gradient(135deg,' + a + ',' + b + ')' : 'linear-gradient(135deg,#94a3b8,#e2e8f0)';
         }
+        function simge(it) {
+            if (it && /^\/kozmetik\/[a-z_]+\.png$/.test(it.img || '')) { const i = mk('img', 'simge'); i.src = it.img; i.alt = it.name || ''; i.loading = 'lazy'; return i; }
+            return mk('span', '', (it && it.icon) || '');
+        }
         function tile(it, cat, size) {
             const t = mk('div', 'kz k-' + ((it && it.rarity) || 'Sıradan'));
             t.style.background = gradOf(it);
@@ -1799,7 +1851,7 @@
                 const x = mk('span', 'font-extrabold', 'Aa'); x.style.color = '#fff'; x.style.textShadow = '0 1px 6px rgba(0,0,0,.55)';
                 if (it && it.italic) x.style.fontStyle = 'italic'; if (it && it.mono) x.style.fontFamily = 'monospace';
                 t.appendChild(x);
-            } else t.appendChild(mk('span', '', (it && it.icon) || CAT_ICON[cat] || ''));
+            } else t.appendChild(it && it.img ? simge(it) : mk('span', '', (it && it.icon) || CAT_ICON[cat] || ''));
             return t;
         }
         function styleName(el, w) {
@@ -1822,9 +1874,10 @@
             }
             const t = mk('div', 'min-w-0');
             const n = mk('div', 'font-extrabold text-lg truncate', name || ''); styleName(n, L.wstyle);
+            if (L.badge && L.badge.img) n.prepend(simge(L.badge));
             t.appendChild(n);
             if (L.title && L.title.id !== 'un_free') t.appendChild(mk('div', 'text-xs font-bold text-amber-600 dark:text-amber-400', '' + L.title.name));
-            const extra = []; if (L.badge && L.badge.id !== 'rz_free') extra.push((L.badge.icon || '') + '' + L.badge.name);
+            const extra = []; if (L.badge && L.badge.id !== 'rz_free') extra.push(L.badge.name);
             if (L.fx && L.fx.icon) extra.push(L.fx.icon + '' + L.fx.name);
             if (extra.length) t.appendChild(mk('div', 'text-xs text-slate-500 dark:text-slate-400 truncate', extra.join('  ·  ')));
             w.append(av, t);
@@ -1939,30 +1992,33 @@
             head.append(mk('div', 'text-sm font-bold', 'Kademe ' + p.tier + ' / ' + p.tiers_total + '  ·  ' + num(p.jeton) + ' jeton' + (p.tier < p.tiers_total ? '  (sonraki kademe: ' + (p.jeton_per_tier - p.into_tier) + ' jeton)' : '')), bar);
             head.append(mk('div', 'text-xs text-slate-500 dark:text-slate-400', 'Jeton kazanma: doğru kelime +2 · en az 5 doğrulu oyun +10 · kapışma kazanma +30 · günlük giriş ödülü +25 · günde en çok ' + p.daily_jeton_cap + ' jeton (bugün kalan: ' + p.daily_jeton_left + ')'));
             const bt = mk('div', 'flex flex-wrap gap-2 pt-1');
-            if (!p.premium) bt.appendChild(smallBtn('Etimoyol Artı\'yı aç (' + num(p.premium_cost) + ' altın)', 'bg-amber-600 hover:bg-amber-500', () => openConfirmModal('Etimoyol Artı', num(p.premium_cost) + ' altın harcanıp bu sezonun ödüllü yolu açılsın mı?', () => passAct('/api/pass/premium'))));
-            else bt.appendChild(mk('span', 'text-xs font-bold text-amber-600', 'Artı yol açık'));
+            const ac = (level, ad, bedel, renk) => smallBtn(ad + ' aç (' + num(bedel) + ' altın)', renk, () => openConfirmModal(ad, num(bedel) + ' altın harcanacak. Açılsın mı?', () => passAct('/api/pass/premium', { level })));
+            if (!p.premium) bt.appendChild(ac(1, 'Etimoyol Artı', p.premium_cost, 'bg-amber-600 hover:bg-amber-500'));
+            if (!p.plus) bt.appendChild(ac(2, 'Etimoyol Artı Artı', p.plus_cost, 'bg-fuchsia-600 hover:bg-fuchsia-500'));
+            else bt.appendChild(mk('span', 'text-xs font-bold text-fuchsia-500', 'Artı Artı yol açık'));
             bt.appendChild(smallBtn('Hepsini al', 'bg-emerald-600 hover:bg-emerald-500', () => passAct('/api/pass/claim_all')));
             head.appendChild(bt); body.appendChild(head);
             const track = mk('div', 'yol-seri'); const rail = mk('div', 'yol-ray');
-            const sol = mk('div', 'yol-etiket'); sol.append(mk('div', 'yol-e artik', 'Etimoyol Artı'), mk('div', 'yol-e kademe-e', 'Kademe'), mk('div', 'yol-e', 'Ücretsiz'));
+            const sol = mk('div', 'yol-etiket'); sol.append(mk('div', 'yol-e artik', 'Artı Artı'), mk('div', 'yol-e artik', 'Etimoyol Artı'), mk('div', 'yol-e kademe-e', 'Kademe'), mk('div', 'yol-e', 'Ücretsiz'));
             const yol = mk('div', 'yol-kaydir'); const sira = mk('div', 'yol-sira');
             let guncel = null;
             p.rewards.forEach(r => {
                 const col = mk('div', 'yol-kolon' + (r.reached ? ' ulasildi' : '') + (r.tier === p.tier ? ' simdi' : ''));
                 if (r.tier === Math.max(1, p.tier)) guncel = col;
                 const hucre = (track, x) => {
-                    const c = mk('div', 'yol-hucre ' + (track === 'premium' ? 'artik' : 'ucretsiz') + (x.claimed ? ' alindi' : ''));
+                    const c = mk('div', 'yol-hucre ' + (track === 'free' ? 'ucretsiz' : 'artik') + (x.claimed ? ' alindi' : ''));
                     const ic = mk('div', 'yol-ikon');
                     if (x.item) ic.appendChild(tile(x.item, x.item.category, 44)); else ic.appendChild(mk('div', 'yol-para', x.jeton && !x.gold ? 'J' : 'A'));
                     c.appendChild(ic);
                     const yazi = []; if (x.gold) yazi.push(num(x.gold) + ' altın'); if (x.jeton) yazi.push(num(x.jeton) + ' jeton'); if (x.item) yazi.push(x.item.name);
                     c.appendChild(mk('div', 'yol-yazi', yazi.join(' · ')));
                     if (x.claimed) c.appendChild(mk('div', 'yol-durum ok', 'Alındı'));
-                    else if (r.reached && (track === 'free' || p.premium)) { const b = mk('button', 'yol-al', 'Al'); b.onclick = () => passAct('/api/pass/claim', { track, tier: r.tier }); c.appendChild(b); }
-                    else c.appendChild(mk('div', 'yol-durum', track === 'premium' && !p.premium ? 'Artı' : (r.reached ? '' : 'Kilitli')));
+                    const acik = track === 'free' || (track === 'premium' ? p.premium : p.plus);
+                    if (x.claimed) { } else if (r.reached && acik) { const b = mk('button', 'yol-al', 'Al'); b.onclick = () => passAct('/api/pass/claim', { track, tier: r.tier }); c.appendChild(b); }
+                    else c.appendChild(mk('div', 'yol-durum', !acik ? (track === 'plus' ? 'Artı Artı' : 'Artı') : 'Kilitli'));
                     return c;
                 };
-                col.append(hucre('premium', r.premium), mk('div', 'yol-no', String(r.tier)), hucre('free', r.free));
+                col.append(hucre('plus', r.plus), hucre('premium', r.premium), mk('div', 'yol-no', String(r.tier)), hucre('free', r.free));
                 sira.appendChild(col);
             });
             yol.appendChild(sira); track.append(sol, yol); body.appendChild(track);
@@ -1977,7 +2033,7 @@
             const order = a => a.done && !a.claimed ? 0 : (!a.claimed ? 1 : 2);
             r.achievements.slice().sort((x, y) => order(x) - order(y)).forEach(a => {
                 const c = mk('div', 'p-3 rounded-xl border flex items-center gap-3 ' + (a.claimed ? 'opacity-60 border-emerald-500/40' : a.done ? 'border-amber-400' : 'border-slate-200 dark:border-slate-700'));
-                c.appendChild(mk('div', 'text-3xl w-10 text-center', a.icon));
+                c.appendChild(a.reward.item ? tile(a.reward.item, a.reward.item.category, 48) : mk('div', 'text-3xl w-10 text-center', a.icon));
                 const m = mk('div', 'min-w-0 flex-1 space-y-1');
                 m.append(mk('div', 'font-bold text-sm', a.name), mk('div', 'text-xs text-slate-500 dark:text-slate-400', a.desc));
                 const bar = mk('div', 'bar'); const f = mk('i'); f.style.width = Math.min(100, a.value / a.target * 100) + '%'; bar.appendChild(f);
@@ -2122,7 +2178,7 @@
                             const box = mk('div', ''); box.appendChild(nm);
                             if (L.title && L.title.id !== 'un_free') box.appendChild(mk('div', 'text-[10px] text-amber-600 dark:text-amber-400 font-bold', L.title.name));
                             row.append(av, box);
-                            if (L.badge && L.badge.id !== 'rz_free') row.appendChild(mk('span', '', L.badge.icon || ''));
+                            if (L.badge && L.badge.id !== 'rz_free') row.appendChild(simge(L.badge));
                             td.appendChild(row);
                         }
                         tr.appendChild(td);

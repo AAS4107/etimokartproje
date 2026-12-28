@@ -881,7 +881,7 @@ class TestEtimozeka(Base):
         self.assertEqual(r["source"], "kilavuz")
         self.assertIn("25", r["answer"])
         r = self.ask(tok, "Etimoyol nasıl çalışır?")[1]
-        self.assertIn("500 altın", r["answer"])
+        self.assertIn("1000 altın", r["answer"])
         r = self.ask(tok, "elma kelimesinin kökeni nedir")[1]
         self.assertIn(r["source"], ("kilavuz", "kayit"))
         self.assertIn("alma -> almıla -> elma", r["answer"])

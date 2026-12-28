@@ -333,5 +333,6 @@ SHOP = [
 
 
 BASE_SHOP = SHOP
+import gecis
 import katalog
-SHOP = katalog.extend_shop(BASE_SHOP)
+SHOP = katalog.extend_shop(BASE_SHOP, gecis.GORSELLI)

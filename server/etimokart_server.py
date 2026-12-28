@@ -317,6 +317,7 @@ CREATE TABLE IF NOT EXISTS pass_state(
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   season TEXT NOT NULL, jeton INTEGER NOT NULL DEFAULT 0, premium INTEGER NOT NULL DEFAULT 0,
   claimed_free TEXT NOT NULL DEFAULT '[]', claimed_premium TEXT NOT NULL DEFAULT '[]',
+  claimed_plus TEXT NOT NULL DEFAULT '[]',
   day TEXT NOT NULL DEFAULT '', day_jeton INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS achievements(
@@ -354,6 +355,9 @@ def db():
             _db.execute("ALTER TABLE games ADD COLUMN streak INTEGER NOT NULL DEFAULT 0")
         if "best_streak" not in cols:
             _db.execute("ALTER TABLE games ADD COLUMN best_streak INTEGER NOT NULL DEFAULT 0")
+        pcols = {r[1] for r in _db.execute("PRAGMA table_info(pass_state)").fetchall()}
+        if "claimed_plus" not in pcols:
+            _db.execute("ALTER TABLE pass_state ADD COLUMN claimed_plus TEXT NOT NULL DEFAULT '[]'")
         ucols = {r[1] for r in _db.execute("PRAGMA table_info(users)").fetchall()}
         if "banned" not in ucols:
             _db.execute("ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0")
@@ -1369,7 +1373,7 @@ def _item_brief(item_id):
     if not it:
         return None
     return {"id": it["id"], "name": it["name"], "icon": it.get("icon"), "rarity": it.get("rarity"), "tint": it.get("tint"),
-            "tint2": it.get("tint2"), "category": key,
+            "tint2": it.get("tint2"), "category": key, "img": it.get("img"),
             "style": {k: True for k in ("italic", "mono", "bold", "glow") if it.get(k)}}
 
 
@@ -1522,7 +1526,7 @@ def pass_get(uid):
     db().execute("INSERT OR IGNORE INTO pass_state(user_id,season) VALUES(?,?)", (uid, sk))
     p = db().execute("SELECT * FROM pass_state WHERE user_id=?", (uid,)).fetchone()
     if p["season"] != sk:
-        db().execute("UPDATE pass_state SET season=?, jeton=0, premium=0, claimed_free='[]', claimed_premium='[]', day='', day_jeton=0 "
+        db().execute("UPDATE pass_state SET season=?, jeton=0, premium=0, claimed_free='[]', claimed_premium='[]', claimed_plus='[]', day='', day_jeton=0 "
                      "WHERE user_id=?", (sk, uid))
         p = db().execute("SELECT * FROM pass_state WHERE user_id=?", (uid,)).fetchone()
     return p
@@ -1638,18 +1642,20 @@ def _pass_view(u):
     p = pass_get(u["id"])
     month = int(p["season"][5:7])
     tier = pass_tier(p["jeton"])
-    cf, cp = _claimed(p, "free"), _claimed(p, "premium")
+    cf, cp, cz = _claimed(p, "free"), _claimed(p, "premium"), _claimed(p, "plus")
     tiers = []
     for t in range(1, gecis.TIERS + 1):
         r = gecis.tier_rewards(month, t)
         tiers.append({"tier": t, "reached": t <= tier,
                       "free": {**_reward_view(r["free"]), "claimed": t in cf},
-                      "premium": {**_reward_view(r["premium"]), "claimed": t in cp}})
+                      "premium": {**_reward_view(r["premium"]), "claimed": t in cp},
+                      "plus": {**_reward_view(r["plus"]), "claimed": t in cz}})
     today = day_key()
     used = p["day_jeton"] if p["day"] == today else 0
     return {"season": p["season"], "title": season_title(p["season"]), "ends_in": max(0, int(season_end() - now())),
             "jeton": p["jeton"], "tier": tier, "tiers_total": gecis.TIERS, "jeton_per_tier": gecis.JETON_PER_TIER,
-            "into_tier": 0 if tier >= gecis.TIERS else p["jeton"] % gecis.JETON_PER_TIER, "premium": bool(p["premium"]),
+            "into_tier": 0 if tier >= gecis.TIERS else p["jeton"] % gecis.JETON_PER_TIER, "premium": bool(p["premium"]), "plus": p["premium"] >= 2,
+            "plus_cost": gecis.PLUS_COST - (gecis.PREMIUM_COST if p["premium"] == 1 else 0),
             "premium_cost": gecis.PREMIUM_COST, "gold": u["gold"], "daily_jeton_left": max(0, gecis.DAILY_JETON_CAP - used),
             "daily_jeton_cap": gecis.DAILY_JETON_CAP, "rewards": tiers}
 
@@ -1666,13 +1672,16 @@ def h_pass_premium(c):
     with LOCK:
         u = user_by_id(c.user["id"])
         p = pass_get(u["id"])
-        if p["premium"]:
-            raise ApiError(409, "Etimoyol Artı zaten açık.", "already_premium")
-        if u["gold"] < gecis.PREMIUM_COST:
-            raise ApiError(402, f"Yetersiz altın: {gecis.PREMIUM_COST} gerekli, sende {u['gold']} var.", "no_gold")
-        db().execute("UPDATE users SET gold=gold-? WHERE id=?", (gecis.PREMIUM_COST, u["id"]))
-        db().execute("UPDATE pass_state SET premium=1 WHERE user_id=?", (u["id"],))
-        return {"message": "Etimoyol Artı açıldı! Ödüllü yoldaki tüm kademeleri alabilirsin.", "pass": _pass_view(user_by_id(u["id"]))}
+        seviye = 2 if c.body.get("level") == 2 else 1
+        ad = "Etimoyol Artı Artı" if seviye == 2 else "Etimoyol Artı"
+        if p["premium"] >= seviye:
+            raise ApiError(409, ad + " zaten açık.", "already_premium")
+        bedel = gecis.PREMIUM_COST if seviye == 1 else gecis.PLUS_COST - (gecis.PREMIUM_COST if p["premium"] == 1 else 0)
+        if u["gold"] < bedel:
+            raise ApiError(402, f"Yetersiz altın: {bedel} gerekli, sende {u['gold']} var.", "no_gold")
+        db().execute("UPDATE users SET gold=gold-? WHERE id=?", (bedel, u["id"]))
+        db().execute("UPDATE pass_state SET premium=? WHERE user_id=?", (seviye, u["id"]))
+        return {"message": ad + " açıldı!", "pass": _pass_view(user_by_id(u["id"]))}
 
 
 def _claim_tier(uid, p, track, tier):
@@ -1681,6 +1690,8 @@ def _claim_tier(uid, p, track, tier):
         raise ApiError(403, "Bu kademeye henüz ulaşmadın.", "tier_locked")
     if track == "premium" and not p["premium"]:
         raise ApiError(403, "Bu ödül için Etimoyol Artı gerekli.", "need_premium")
+    if track == "plus" and p["premium"] < 2:
+        raise ApiError(403, "Bu ödül için Etimoyol Artı Artı gerekli.", "need_premium")
     lst = sorted(_claimed(p, track) | {tier})
     db().execute("UPDATE pass_state SET claimed_%s=? WHERE user_id=?" % track, (json.dumps(lst), uid))
     return _grant(uid, gecis.tier_rewards(month, tier)[track])
@@ -1689,7 +1700,7 @@ def _claim_tier(uid, p, track, tier):
 @route("POST", "/api/pass/claim", limit=(120, 600))
 def h_pass_claim(c):
     track, tier = c.body.get("track"), c.body.get("tier")
-    if track not in ("free", "premium") or not isinstance(tier, int) or isinstance(tier, bool) or not 1 <= tier <= gecis.TIERS:
+    if track not in ("free", "premium", "plus") or not isinstance(tier, int) or isinstance(tier, bool) or not 1 <= tier <= gecis.TIERS:
         raise ApiError(400, "Geçersiz istek.", "bad_request")
     with LOCK:
         u = user_by_id(c.user["id"])
@@ -1706,9 +1717,7 @@ def h_pass_claim_all(c):
         u = user_by_id(c.user["id"])
         p = pass_get(u["id"])
         tier, got = pass_tier(p["jeton"]), []
-        for track in ("free", "premium"):
-            if track == "premium" and not p["premium"]:
-                continue
+        for track in ("free", "premium", "plus")[:1 + p["premium"]]:
             for t in range(1, tier + 1):
                 p = pass_get(u["id"])
                 if t not in _claimed(p, track):
