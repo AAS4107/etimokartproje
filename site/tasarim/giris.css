@@ -1,0 +1,56 @@
+@font-face{font-family:'Baloo';font-weight:400 800;font-display:swap;src:url(/yazi/baloo-2-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo';font-weight:400 800;font-display:swap;src:url(/yazi/baloo-2-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito';font-weight:200 1000;font-display:swap;src:url(/yazi/nunito-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-weight:200 1000;font-display:swap;src:url(/yazi/nunito-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --murekkep: #14163a; --altin: #ffc531; --mercan: #ff5a5f; --yaprak: #35c46a; --gok: #3fb6ff; --kagit: #fffdf5; --zemin1: #3aa0ff; --zemin2: #2b3bbf; --yuzey: var(--kagit); }
+html.dark { --zemin1: #3b47d6; --zemin2: #15184a; --yuzey: #1c2052; }
+html body { font-family: Nunito, system-ui, sans-serif; background: var(--zemin2) radial-gradient(130% 100% at 50% 0%, var(--zemin1), transparent 75%) fixed !important; transition: none; }
+html body::before, html body::after { display: none; }
+h1, h2, h3, h4, header button, .kutu b, .oyna { font-family: Baloo, Nunito, system-ui, sans-serif !important; }
+
+header { background: var(--murekkep) !important; border-bottom: 3px solid #000 !important; color: #fff; }
+header span { color: #fff; }
+header > div > div:first-child span:first-child { font-family: Baloo, sans-serif; background: none; -webkit-text-fill-color: var(--altin); letter-spacing: .04em; }
+header button { color: #e8eaff !important; }
+@media (min-width: 768px) { header button { white-space: nowrap; padding: .5rem .55rem !important; font-size: .85rem; } header > div { max-width: 76rem; } header > div > div:last-child { gap: .2rem !important; } }
+header button:hover { background: rgba(255,255,255,.12) !important; }
+html:not(.dark) header > div > div:last-child { --cam-sol: #14163a; }
+html.dark header > div > div:last-child { --cam-sol: #14163a; }
+footer { color: #c9cdf5 !important; border: 0 !important; }
+footer button, footer a { color: #c9cdf5 !important; }
+
+html .screen-view, html aside > div { background: var(--yuzey) !important; border: 3px solid var(--murekkep) !important; box-shadow: 0 8px 0 rgba(5,6,25,.55) !important; border-radius: 26px !important; }
+html #main-screen { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible; }
+
+main button[class*="bg-"], #custom-modal button, .oyna, .kutu { border: 3px solid var(--murekkep); box-shadow: 0 5px 0 var(--murekkep); transition: transform .08s, box-shadow .08s, filter .15s; }
+main button[class*="bg-"]:hover, .oyna:hover, .kutu:hover { filter: brightness(1.07); }
+main button[class*="bg-"]:active, #custom-modal button:active, .oyna:active, .kutu:active { transform: translateY(5px); box-shadow: 0 0 0 var(--murekkep); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--altin); outline-offset: 2px; }
+input, select, textarea { border-width: 2px !important; }
+
+.lobi { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; width: 100%; color: #fff; text-align: center; }
+.lobi h1 { font-size: clamp(2.8rem, 11vw, 5.6rem); font-weight: 800; line-height: 1; color: var(--altin); -webkit-text-stroke: 10px var(--murekkep); paint-order: stroke fill; text-shadow: 0 8px 0 rgba(5,6,25,.5); }
+.lobi p { font-weight: 700; max-width: 28rem; }
+.sahne { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .55rem; min-height: 6.6rem; perspective: 700px; }
+.tas { font: 800 clamp(1.15rem, 5vw, 2rem)/1 Baloo, Nunito, sans-serif; color: var(--murekkep); background: var(--kagit); border: 3px solid var(--murekkep); border-radius: 16px; box-shadow: 0 6px 0 var(--murekkep); padding: 1rem .9rem; animation: tasDon .55s cubic-bezier(.2,1.5,.5,1) both; }
+.tas:nth-child(2) { animation-delay: .25s; transform: rotate(2deg); }
+.tas:nth-child(3) { animation-delay: .5s; background: var(--altin); }
+@keyframes tasDon { from { opacity: 0; transform: rotateX(-100deg) translateY(-18px); } }
+.oyna { width: min(100%, 24rem); font-size: 2.2rem; font-weight: 800; color: var(--murekkep); background: var(--altin); border-radius: 22px; padding: .6rem; animation: davet 3s ease-in-out infinite; }
+@keyframes davet { 0%, 84%, 100% { transform: scale(1); } 88% { transform: scale(1.05) rotate(-1.5deg); } 93% { transform: scale(1.04) rotate(1.5deg); } }
+.kutular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; width: min(100%, 34rem); }
+.kutu { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .8rem .3rem .6rem; border-radius: 20px; color: #fff; }
+.kutu b { font-size: clamp(.85rem, 3.6vw, 1.05rem); line-height: 1.15; }
+.kutu svg { width: 42px; height: 42px; stroke: var(--murekkep); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; fill: #fff; }
+.kutu:hover svg { animation: salla .5s ease; }
+@keyframes salla { 30% { transform: rotate(-12deg) scale(1.1); } 65% { transform: rotate(10deg) scale(1.1); } }
+.k1 { background: var(--mercan); } .k2 { background: #8b5cf6; } .k3 { background: var(--yaprak); } .k4 { background: #f97316; } .k5 { background: #0ea5e9; } .k6 { background: #ec4899; }
+.ufak { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; font-size: .75rem; color: #c9cdf5; margin-top: .4rem; }
+.ufak button:hover { text-decoration: underline; }
+.soz-satir { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid rgba(148,163,184,.25); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

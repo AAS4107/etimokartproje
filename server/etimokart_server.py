@@ -370,10 +370,20 @@ def reset_db_connection():
         _db = None
 
 
+TR_ABC = "abcçdefgğhıijklmnoöprsştuüvyz"
+
+
+def tr_sira(w):
+    w = w.replace("â", "a").replace("î", "i").replace("û", "u")
+    return [TR_ABC.find(c) for c in w]
+
+
 def _build_words():
     out = {}
     for level, lst in (("kolay", data.EASY_LIST), ("orta", data.MEDIUM_LIST), ("zor", data.HARD_LIST)):
         seen, words = set(), []
+        if len(kelimeler.ZINCIRLER[level]) >= 500:
+            lst = []
         for raw in lst:
             if raw in seen:
                 continue
@@ -2376,6 +2386,20 @@ def h_sources(c):
     return {"sources": SOZLUKLER, "word_count": {k: len(v) for k, v in WORDS.items()},
             "verified_count": len(kelimeler.META),
             "note": "Doğrulanan kelimeler köken dili açısından en az üç kaynakta kontrol edilir; Nişanyan ve Etimoloji Türkçe içerik olarak örtüşebilir."}
+
+
+@route("GET", "/api/sources/words", auth=False)
+def h_source_words(c):
+    q = tr_lower(c.query.get("q", [""])[0])[:30]
+    hepsi = sorted((w for w in kelimeler.META if q in w), key=tr_sira)
+    pages = max(1, -(-len(hepsi) // 50))
+    try:
+        page = min(max(1, int(c.query.get("page", ["1"])[0])), pages)
+    except ValueError:
+        page = 1
+    items = [{"w": w, "from": kelimeler.META[w]["koken"], "lang": kelimeler.META[w]["dil"],
+              "sources": kelimeler.META[w]["kaynaklar"]} for w in hepsi[(page - 1) * 50:page * 50]]
+    return {"page": page, "pages": pages, "total": len(hepsi), "items": items}
 
 
 SOZLUKLER = [

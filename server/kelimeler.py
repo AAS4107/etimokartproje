@@ -63,7 +63,7 @@ def yukle(yol=YOL):
         kay = []
         for ad in k.get("uyan", []):
             kay.append({"ad": KAYNAK_ADI.get(ad, ad), "url": KAYNAK_ADRES.get(ad, "%s") % k["w"]})
-        meta[w] = {"dil": k["d"], "anlam": k.get("m", ""), "kaynaklar": kay,
+        meta[w] = {"dil": k["d"], "koken": k["c"][0], "anlam": k.get("m", ""), "kaynaklar": kay,
                    "bagimsiz": len({GRUP.get(a, a) for a in k.get("uyan", [])})}
     return zincirler, meta
 
