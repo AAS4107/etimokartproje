@@ -116,20 +116,28 @@ def sik_kelimeler():
 
 def harmanla(haric, sinir):
     sira = sik_kelimeler()
-    basliklar = set()
-    for ad in KATEGORI_DILI:
-        for kalip in ("Turkish_terms_borrowed_from_", "Turkish_terms_derived_from_"):
-            basliklar.update(w for w in kategori(kalip + ad)
-                             if TR_HARF.match(w) and w in sira and w not in YASAK_SOZ and w not in haric)
-        print("kategori:", ad, "aday:", len(basliklar), flush=True)
-    secilen = sorted(basliklar, key=sira.get)[:sinir]
+    basliklar = [w for w in kategori("Turkish_lemmas")
+                 if TR_HARF.match(w) and w in sira and w not in YASAK_SOZ and w not in haric]
+    print("sık kullanılan madde:", len(basliklar), flush=True)
+    secilen = sorted(set(basliklar), key=sira.get)[:sinir]
     out = []
     for w, viki in vikitekst("wikt", "https://en.wiktionary.org/w/api.php", secilen):
-        k = koken(viki)
-        if k and kucuk(k[1]) != w:
-            out.append({"w": w, "c": [k[1], w], "d": k[0], "m": ""})
-    out.sort(key=lambda a: sira.get(a["w"], 10 ** 9))
+        if re.search(r"\{\{(?:lb|label)\|tr\|[^}]*(vulgar|slang|offensive|derogatory|obsolete)", bolum(viki, "Turkish")):
+            continue
+        out.append({"w": w, "c": [], "d": "", "m": "", "ipucu": koken(viki)})
+    out.sort(key=lambda a: sira[a["w"]])
     return out
+
+
+def zincir_kur(k):
+    if k["c"]:
+        return True
+    ipucu = k.get("ipucu")
+    eski = ipucu[1] if ipucu and ipucu[0] == k["d"] else k["kaynaklar"]["nisanyan"].get("eski", "")
+    if not eski or kucuk(eski) == k["w"]:
+        return False
+    k["c"] = [eski, k["w"]]
+    return True
 
 
 def anlamlari_ekle(adaylar):
@@ -180,7 +188,7 @@ def main():
     for a in oku_jsonl("kelime_adaylari.jsonl") + oku_jsonl("kelime_adaylari_2.jsonl") + eski_liste():
         if a["w"] not in tamam and a["w"] not in YASAK_SOZ:
             aday.setdefault(a["w"], a)
-    for a in harmanla(set(tamam) | set(aday), max(0, hedef - len(tamam) - len(aday))):
+    for a in harmanla(set(tamam), hedef):
         aday[a["w"]] = a
     liste = list(aday.values())
     anlamlari_ekle(liste)
@@ -191,7 +199,7 @@ def main():
             print("süre doldu, kalan:", len(liste) - i)
             break
         for k in d.dogrula(liste[i:i + 200]):
-            if k["dogrulandi"]:
+            if k["dogrulandi"] and zincir_kur(k):
                 tamam[k["w"]] = k
         yaz(tamam)
 

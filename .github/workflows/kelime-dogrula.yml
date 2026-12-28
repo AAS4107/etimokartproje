@@ -5,7 +5,7 @@ on:
     inputs:
       hedef:
         description: "Toplam aday sayisi"
-        default: "4800"
+        default: "8000"
 
 permissions:
   contents: write
@@ -13,14 +13,16 @@ permissions:
 jobs:
   dogrula:
     runs-on: ubuntu-latest
-    timeout-minutes: 280
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Topla ve sozluklerde denetle
-        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}" 200
+        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}" 240
+        env:
+          TDK_KAPALI: "1"
       - name: Sonucu depoya yaz
         if: ${{ !cancelled() }}
         run: |

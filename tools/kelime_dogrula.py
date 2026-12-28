@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 import re
 import threading
 import time
@@ -85,7 +86,7 @@ TDK_HATA = [0]
 
 
 def tdk(w):
-    if TDK_HATA[0] >= 8:
+    if os.environ.get("TDK_KAPALI") or TDK_HATA[0] >= 8:
         return {"durum": "hata", "ayrinti": "TDK yanit vermiyor, atlandi"}
     ham = getir("https://sozluk.gov.tr/gts?ara=" + urllib.parse.quote(w), "tdk", 1.0, 1)
     TDK_HATA[0] = TDK_HATA[0] + 1 if ham.startswith("HATA:") else 0
@@ -134,9 +135,24 @@ def aciklamadan_dil(html, w):
                 en_erken, dil = mm.start(), ad
     if dil is None:
         return {"durum": "belirsiz", "ayrinti": metin[:100]}
+    ek = eski_bicim(metin, dil)
     if dil in TURK_ADLARI:
         dil = "Türkçe"
-    return {"durum": "var", "dil": dil}
+    return {"durum": "var", "dil": dil, "eski": ek}
+
+
+HARF = "a-zA-ZÀ-ɏḀ-ỿʰ-˿̀-ͯ'’*"
+ESKI = re.compile(r"(?<![" + HARF + r"-])([" + HARF + r"-]{2,24})"
+                  r"(?:\s+[\u0370-\u06ff\u0750-\u077f]+)*\s*(?:\[[^\]]*\]\s*)?(?:“[^”]*”\s*)?"
+                  r"(?:sözcüğünden|fiilinden|deyiminden|biçiminden)")
+
+
+def eski_bicim(metin, dil):
+    i = metin.find(dil)
+    if i < 0:
+        return ""
+    e = ESKI.search(metin, i + len(dil))
+    return e.group(1).strip("-*") if e else ""
 
 
 def nisanyan(w):
