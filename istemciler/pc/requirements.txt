@@ -1,2 +1,0 @@
-kivy[base]>=2.3.0
-certifi

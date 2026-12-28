@@ -25,7 +25,6 @@ jobs:
           diff -r server "$RUNNER_TEMP/server" -x tests -x __pycache__ -x olay.log
           diff -r site "$RUNNER_TEMP/site"
           diff -r tools "$RUNNER_TEMP/tools"
-          diff -r istemciler "$RUNNER_TEMP/istemciler"
       - name: install.sh deneme kurulumu (RAM sinifi 256, 512, 2048)
         run: |
           for r in 256 512 2048; do
