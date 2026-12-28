@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import json
 import re
-import sys
 import threading
 import time
 import urllib.parse
@@ -64,7 +63,7 @@ def bekle(host, aralik):
         _son[host] = time.time()
 
 
-def getir(url, host, aralik, deneme=3):
+def getir(url, host, aralik, deneme=4):
     son = None
     for i in range(deneme):
         bekle(host, aralik)
@@ -74,7 +73,7 @@ def getir(url, host, aralik, deneme=3):
                 return r.read().decode("utf-8", "replace")
         except Exception as e:
             son = e
-            time.sleep(1.5 * (i + 1))
+            time.sleep(2.5 * (i + 1))
     return "HATA:" + repr(son)
 
 
@@ -259,35 +258,30 @@ def kaynak_baglantisi(k, w):
             "vikisozluk": "https://en.wiktionary.org/wiki/" + q}[k]
 
 
-def main():
-    aday_yolu, cikti_yolu = sys.argv[1], sys.argv[2]
-    limit = int(sys.argv[3]) if len(sys.argv) > 3 else 0
-    adaylar = [json.loads(s) for s in open(aday_yolu, encoding="utf-8") if s.strip()]
-    if limit:
-        adaylar = adaylar[:limit]
+def dogrula(adaylar):
     kelimeler = [a["w"] for a in adaylar]
     viki = vikisozluk(kelimeler)
     viki_tr = vikisozluk_tr(kelimeler)
+    biten = [0]
 
     def isle(a):
         w = a["w"]
         sonuc = {"tdk": tdk(w), "nisanyan": nisanyan(w), "etimoloji": etimoloji(w),
                  "vikisozluk_tr": viki_tr.get(w, {"durum": "yok"}), "vikisozluk": viki.get(w, {"durum": "yok"})}
-        uyan = [k for k, v in sonuc.items() if v.get("durum") == "var" and v.get("dil") == a["d"]]
-        return {**a, "kaynaklar": sonuc, "uyan": uyan, "dogrulandi": len(uyan) >= 3}
+        dil = a["d"]
+        if not dil:
+            diller = [v.get("dil") for v in sonuc.values() if v.get("durum") == "var"]
+            dil = max(set(diller), key=diller.count) if diller else ""
+        uyan = [k for k, v in sonuc.items() if v.get("durum") == "var" and v.get("dil") == dil]
+        biten[0] += 1
+        if biten[0] % 200 == 0:
+            print("doğrulandı:", biten[0], "/", len(adaylar), flush=True)
+        return {**a, "d": dil, "kaynaklar": sonuc, "uyan": uyan, "dogrulandi": len(uyan) >= 3}
 
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        sonuc = list(ex.map(isle, adaylar))
-    ozet = {"toplam": len(sonuc), "dogrulandi": sum(1 for s in sonuc if s["dogrulandi"])}
-    for k in ("tdk", "nisanyan", "etimoloji", "vikisozluk_tr", "vikisozluk"):
-        ozet[k + "_var"] = sum(1 for s in sonuc if s["kaynaklar"][k].get("durum") == "var")
-        ozet[k + "_uyan"] = sum(1 for s in sonuc if k in s["uyan"])
-        ozet[k + "_hata"] = sum(1 for s in sonuc if s["kaynaklar"][k].get("durum") == "hata")
-    json.dump({"ozet": ozet, "kelimeler": sonuc}, open(cikti_yolu, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print(json.dumps(ozet, ensure_ascii=False, indent=1))
-    for s in sonuc[:12]:
-        print(s["w"], s["d"], {k: (v.get("dil") or v.get("durum")) for k, v in s["kaynaklar"].items()})
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        return list(ex.map(isle, adaylar))
 
 
 if __name__ == "__main__":
-    main()
+    import kelime_topla
+    kelime_topla.main()

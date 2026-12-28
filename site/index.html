@@ -125,13 +125,13 @@
         body::after { background: radial-gradient(circle, var(--bg2, #8b5cf6), transparent 65%) !important; }
         html.dark body { background-color: var(--bgc, #020617); }
         .kz { --r: #94a3b8; width: 56px; height: 56px; flex: none; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; position: relative; overflow: hidden; box-shadow: 0 0 0 2px var(--r), 0 8px 22px -8px var(--r); }
-        .kz.k-Seyrek { --r: #38bdf8; } .kz.k-Destansı { --r: #a855f7; } .kz.k-Söylencesel { --r: #f59e0b; } .kz.k-Gizemli { --r: #f43f5e; }
-        .kz.k-Söylencesel::after, .kz.k-Gizemli::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-130%); animation: parilti 3.2s ease-in-out infinite; }
-        .kz.k-Gizemli { animation: gizem 2.4s ease-in-out infinite alternate; }
+        .kz.k-Seyrek { --r: #38bdf8; } .kz.k-Görkemli { --r: #a855f7; } .kz.k-Gizemli { --r: #f59e0b; } .kz.k-Ulu { --r: #f43f5e; }
+        .kz.k-Gizemli::after, .kz.k-Ulu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-130%); animation: parilti 3.2s ease-in-out infinite; }
+        .kz.k-Ulu { animation: gizem 2.4s ease-in-out infinite alternate; }
         @keyframes parilti { 60%, 100% { transform: translateX(130%); } }
         @keyframes gizem { to { box-shadow: 0 0 0 2px var(--r), 0 0 30px 2px var(--r); } }
         .rar { font-size: .65rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px; color: #fff; background: #94a3b8; }
-        .rar.k-Seyrek { background: #0ea5e9; } .rar.k-Destansı { background: #9333ea; } .rar.k-Söylencesel { background: #d97706; } .rar.k-Gizemli { background: #e11d48; }
+        .rar.k-Seyrek { background: #0ea5e9; } .rar.k-Görkemli { background: #9333ea; } .rar.k-Gizemli { background: #d97706; } .rar.k-Ulu { background: #e11d48; }
         .fxp { position: fixed; z-index: 90; pointer-events: none; font-size: 1.6rem; animation: fxdus 1.5s ease-out forwards; }
         @keyframes fxdus { from { transform: translate3d(0,0,0) scale(.6); opacity: 1; } to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.3) rotate(var(--rot)); opacity: 0; } }
         .bar { height: .6rem; border-radius: 999px; background: rgba(148,163,184,.25); overflow: hidden; }
@@ -576,7 +576,7 @@
                 <div id="shop-tabs" class="flex flex-wrap gap-1.5 mb-3"></div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
                     <input id="shop-q" type="search" aria-label="Mağazada ara" placeholder="Ara…" autocomplete="off" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
-                    <select id="shop-rar" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="">Tüm nadirlikler</option><option>Sıradan</option><option>Seyrek</option><option>Destansı</option><option>Söylencesel</option><option>Gizemli</option></select>
+                    <select id="shop-rar" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="">Tüm nadirlikler</option><option>Sıradan</option><option>Seyrek</option><option>Görkemli</option><option>Gizemli</option><option>Ulu</option></select>
                     <select id="shop-only" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="">Hepsi</option><option value="satilik">Satın alınabilir</option><option value="sahip">Sahip olduklarım</option><option value="ozel">Özel (Pass/Başarım)</option></select>
                     <select id="shop-sort" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm"><option value="fiyat">Fiyat: düşükten yükseğe</option><option value="nadirlik">Nadirlik: yüksekten</option><option value="ad">Ada göre</option></select>
                 </div>

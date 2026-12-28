@@ -54,7 +54,7 @@ def yukle(yol=YOL):
     skor = sorted(_benzerlik(k["c"][0], k["w"]) for k in ok)
     if not skor:
         return zincirler, meta
-    alt, ust = skor[int(len(skor) * 0.30)], skor[int(len(skor) * 0.62)]
+    alt, ust = skor[len(skor) // 3], skor[len(skor) * 2 // 3]
     for k in ok:
         s = _benzerlik(k["c"][0], k["w"])
         seviye = "zor" if s <= alt else ("orta" if s <= ust else "kolay")

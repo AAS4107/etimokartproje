@@ -1,5 +1,5 @@
 
-RARITIES = ["Sıradan", "Seyrek", "Destansı", "Söylencesel", "Gizemli"]
+RARITIES = ["Sıradan", "Seyrek", "Görkemli", "Gizemli", "Ulu"]
 BASE_PRICE = {0: 100, 1: 350, 2: 900, 3: 2500, 4: 8000}
 
 MATERIALS = [
@@ -200,7 +200,7 @@ ACH_ITEMS = [
     ("bg", "ba_kizil_elma", "Kızıl Elma Ufku (Efsane)", "#3d0a0a", "#7a1a1a", "🍎", 4),
 ]
 SEASON_ITEM = ("badge", {"id": "sz_ayin_birincisi", "name": "Ayın Birincisi Rozeti", "price": 0, "desc": "Bir ayın puan birincisine verilir",
-                         "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Gizemli", "src": "sezon"})
+                         "tint": "#ffd700", "tint2": "#fff8c4", "icon": "🥇", "rarity": "Ulu", "src": "sezon"})
 
 
 def ach_items():
