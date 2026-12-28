@@ -81,8 +81,14 @@ def norm(s):
     return (s or "").strip().lower().replace("i̇", "i")
 
 
+TDK_HATA = [0]
+
+
 def tdk(w):
-    ham = getir("https://sozluk.gov.tr/gts?ara=" + urllib.parse.quote(w), "tdk", 0.25)
+    if TDK_HATA[0] >= 8:
+        return {"durum": "hata", "ayrinti": "TDK yanit vermiyor, atlandi"}
+    ham = getir("https://sozluk.gov.tr/gts?ara=" + urllib.parse.quote(w), "tdk", 1.0, 1)
+    TDK_HATA[0] = TDK_HATA[0] + 1 if ham.startswith("HATA:") else 0
     if ham.startswith("HATA:"):
         return {"durum": "hata", "ayrinti": ham[:120]}
     try:

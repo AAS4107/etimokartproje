@@ -5,7 +5,7 @@ on:
     inputs:
       hedef:
         description: "Toplam aday sayisi"
-        default: "4200"
+        default: "4800"
 
 permissions:
   contents: write
@@ -13,15 +13,16 @@ permissions:
 jobs:
   dogrula:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 280
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Topla ve sozluklerde denetle
-        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}"
+        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}" 200
       - name: Sonucu depoya yaz
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "Etimokart Dogrulama"
           git config user.email "etimokart@gmail.com"

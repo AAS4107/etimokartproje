@@ -195,7 +195,7 @@
         .gorev-kart.hazir { animation: gorevNabiz 1.8s ease-in-out infinite; border-color: #f59e0b; }
         @keyframes gorevNabiz { 50% { transform: scale(1.015); box-shadow: 0 0 18px rgba(245,158,11,.35); } }
         @media (prefers-reduced-motion: reduce) { .konfeti { display: none; } }
-        @media (prefers-reduced-motion: reduce) { #arka { display: none; } }
+        @media (prefers-reduced-motion: reduce) { #arka span { display: none; } }
         @media (max-width: 767px) { #arka span:nth-child(n+9) { display: none; } }
     </style>
     <link rel="preload" href="/yazi/baloo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -750,26 +750,6 @@
 
         <aside class="lg:col-span-1 flex flex-col gap-6">
 
-            <div class="bg-gradient-to-br from-indigo-50 via-white to-sky-50 dark:from-indigo-950 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-white rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-indigo-200 dark:border-indigo-500/30 relative overflow-hidden">
-                <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-sky-500/20 dark:bg-sky-500/15 rounded-full blur-2xl"></div>
-
-                <div class="flex items-center gap-2 mb-3 text-sky-600 dark:text-sky-400 font-extrabold text-xs uppercase tracking-widest">
-                    <span></span> Proje Ekibi
-                </div>
-
-                <h3 class="text-xl font-extrabold mb-3.5 text-slate-900 dark:text-white">Yapanlar</h3>
-                <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200 font-semibold">
-                    <li class="flex items-center gap-2.5">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 shadow-sm shadow-sky-400"></span>
-                        Ali Arda Sütcüler
-                    </li>
-                    <li class="flex items-center gap-2.5">
-                        <span class="w-2 h-2 rounded-full bg-indigo-400 shadow-sm shadow-indigo-400"></span>
-                        İbrahim Mert Sarı
-                    </li>
-                </ul>
-            </div>
-
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800">
                 <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2"><span></span> İlk 5</h3>
                 <ol id="lb-top" class="space-y-2 text-sm"><li class="text-xs text-slate-500 dark:text-slate-400">Yükleniyor…</li></ol>
@@ -810,7 +790,7 @@
     </main>
 
     <footer class="w-full py-5 text-center text-xs text-slate-500 border-t border-slate-200/60 dark:border-slate-900 mt-8">
-        Etimokart &copy; 2026 — Ali Arda Sütcüler & İbrahim Mert Sarı
+        Etimokart &copy; 2026
         <div class="mt-2"><button onclick="openAdmin()" class="text-[11px] font-semibold text-slate-400 hover:text-amber-500 underline-offset-2 hover:underline">Yönetici modu</button></div>
     </footer>
 
@@ -1004,6 +984,7 @@
             document.body.classList.remove('menu-acik');
             document.querySelectorAll('.screen-view').forEach(s => { s.classList.add('hidden'); s.classList.remove('flex'); });
             const target = $(screenId);
+            document.body.dataset.ekran = screenId;
             if (target) { target.classList.remove('hidden'); target.classList.add('flex'); }
             if (friendsTimer) { clearInterval(friendsTimer); friendsTimer = null; }
             if (screenId !== 'duel-screen') stopDuelPoll();
@@ -1027,6 +1008,11 @@
         function goPlay() { if (!needLogin('difficulty-screen')) showScreen('difficulty-screen'); }
         function goScreen(id) { document.body.classList.remove('menu-acik'); if (!needLogin(id)) showScreen(id); }
 
+        if (window.EtimokartAndroid) window.Notification = class {
+            static get permission() { return EtimokartAndroid.izinVar() ? 'granted' : 'default'; }
+            static requestPermission() { return new Promise(r => { window.izinSonucu = ok => r(ok ? 'granted' : 'denied'); EtimokartAndroid.izinIste(); }); }
+            constructor(baslik, o) { EtimokartAndroid.bildir(baslik, (o && o.body) || '', (o && o.tag) || ''); }
+        };
         const BILDIRIM_K = 'etimokart-bildirim', BILDIRIM_GORULEN = 'etimokart-bildirim-gorulen', BILDIRIM_SERI = 'etimokart-bildirim-seri';
         function bildirimDestekli() { return 'Notification' in window; }
         function bildirimAcikMi() {
