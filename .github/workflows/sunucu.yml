@@ -46,7 +46,7 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq binutils >/dev/null
             pip install -q pyinstaller==6.11.1
-            pyinstaller --onefile --strip --name etimokart-sunucu --paths . --add-data kelime_sonuc.json:. \
+            pyinstaller --onefile --strip --name etimokart-sunucu --paths . --add-data /k/server/kelime_sonuc.json:. \
               --distpath /k/cikti --workpath /tmp/is --specpath /tmp/is etimokart_server.py'
       - name: Dene
         run: |
