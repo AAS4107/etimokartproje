@@ -1,0 +1,79 @@
+name: Sunucu derle
+
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Surum numarasi"
+        required: true
+        default: "6.1"
+
+permissions:
+  contents: write
+
+jobs:
+  paket:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testler
+        run: cd server/tests && PYTHONPATH=.. python3 -W ignore test_server.py
+      - name: Kurulum paketi
+        run: bash yayin/netlify.sh "$RUNNER_TEMP/cikti" && mkdir paket && cp "$RUNNER_TEMP/cikti/Etimokart.zip" paket/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paket
+          path: paket/Etimokart.zip
+
+  ikili:
+    needs: paket
+    strategy:
+      matrix:
+        include:
+          - mimari: amd64
+            makine: ubuntu-24.04
+          - mimari: arm64
+            makine: ubuntu-24.04-arm
+    runs-on: ${{ matrix.makine }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: paket
+      - name: Derle
+        run: |
+          unzip -q Etimokart.zip
+          docker run --rm -v "$PWD/Etimokart:/k" -w /k/server python:3.12-slim-bullseye sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq binutils >/dev/null
+            pip install -q pyinstaller==6.11.1
+            pyinstaller --onefile --strip --name etimokart-sunucu --paths . --add-data kelime_sonuc.json:. \
+              --distpath /k/cikti --workpath /tmp/is --specpath /tmp/is etimokart_server.py'
+      - name: Dene
+        run: |
+          export ETIMOKART_DB="$RUNNER_TEMP/d.db" ETIMOKART_PORT=18080 ETIMOKART_QUIET=1 ETIMOKART_AI=0
+          ./Etimokart/cikti/etimokart-sunucu > "$RUNNER_TEMP/s.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:18080/api/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:18080/api/health
+          curl -fs -X POST -H 'Content-Type: application/json' -d '{"username":"ci_deneme","password":"secret123"}' http://127.0.0.1:18080/api/register > /dev/null || { cat "$RUNNER_TEMP/s.log"; exit 1; }
+          tar czf "etimokart-sunucu-linux-${{ matrix.mimari }}.tar.gz" -C Etimokart/cikti etimokart-sunucu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ikili-${{ matrix.mimari }}
+          path: etimokart-sunucu-linux-*.tar.gz
+
+  yayin:
+    needs: ikili
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ inputs.surum }}
+        run: |
+          sha256sum Etimokart.zip etimokart-sunucu-linux-*.tar.gz > SHA256SUMS.txt
+          gh release create "sunucu-$SURUM" Etimokart.zip etimokart-sunucu-linux-*.tar.gz SHA256SUMS.txt \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Etimokart sunucu $SURUM" \
+            --notes "Kurulum: unzip Etimokart.zip && cd Etimokart && sudo ALAN_ADI=etimokart.com.tr bash install.sh"

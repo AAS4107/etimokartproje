@@ -26,7 +26,8 @@ import kelimeler
 VERSION = "6.0"
 
 
-DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "etimokart.db"))
+TABAN = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(TABAN, "etimokart.db"))
 HOST = os.environ.get("ETIMOKART_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ETIMOKART_PORT", "8080"))
 TRUST_PROXY = os.environ.get("ETIMOKART_TRUST_PROXY", "0") == "1"
@@ -37,8 +38,7 @@ ADMINS = {a.strip().lower() for a in os.environ.get("ETIMOKART_ADMINS", "").spli
 ADMIN_PASSWORD = os.environ.get("ETIMOKART_ADMIN_PASSWORD", "Etimokart-Admin-2026")
 ADMIN_TOKEN_HOURS = 12
 
-DOWNLOAD_DIR = os.environ.get("ETIMOKART_DOWNLOAD_DIR", os.path.join(os.path.dirname(os.path.abspath(
-    os.environ.get("ETIMOKART_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "etimokart.db")))), "indir"))
+DOWNLOAD_DIR = os.environ.get("ETIMOKART_DOWNLOAD_DIR", os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "indir"))
 ADMIN_ONLY_EXT = (".aab",)
 MAX_UPLOAD_BYTES = int(os.environ.get("ETIMOKART_MAX_UPLOAD_MB", "600")) * 1024 * 1024
 
