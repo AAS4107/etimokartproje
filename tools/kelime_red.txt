@@ -15,6 +15,7 @@ aslında
 aynı
 ayrıca
 ayık
+aşağılayıcı
 aşkına
 babamla
 bak
@@ -37,6 +38,7 @@ bitmez
 biz
 bizim
 boyunca
+boşanmış
 buda
 bugün
 burada
@@ -53,6 +55,7 @@ dene
 derhal
 deyin
 değeri
+değişebilir
 dini
 dolar
 dolaşan
@@ -124,6 +127,7 @@ mahkum
 mama
 mastürbasyon
 merkezi
+moron
 müsade
 naber
 nasıl
@@ -134,6 +138,7 @@ nereden
 neredeyiz
 neyse
 ninja
+noldu
 normalde
 nun
 okula
