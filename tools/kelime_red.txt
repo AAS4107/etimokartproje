@@ -7,6 +7,7 @@ altyazı
 and
 anlamadım
 anlamıyorum
+anlaşılır
 arasında
 ardında
 arkasında
@@ -25,6 +26,7 @@ beni
 benim
 bildiğin
 bilmiyorum
+bip
 bir
 biraz
 biri
@@ -44,6 +46,7 @@ buyurun
 bütün
 büyüleyici
 bırak
+churchill
 demek
 demiryolu
 dene
@@ -81,6 +84,8 @@ hadi
 haftasonu
 hakkında
 halde
+hasiktir
+hayırdır
 hep
 hepsi
 herşey
@@ -113,6 +118,7 @@ konuşmak
 korkutucu
 koşarak
 kızılderili
+len
 like
 mahkum
 mama
@@ -166,6 +172,7 @@ sorun
 sosisli
 stresli
 sus
+süpriz
 sürece
 tamamen
 tara
