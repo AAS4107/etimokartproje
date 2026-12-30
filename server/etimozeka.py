@@ -42,7 +42,7 @@ def _kilavuz():
         (["muzik", "ses ac", "ses kapat"],
          "Arka planda klasik eserler çalar (Bach, Beethoven, Pachelbel). Üstteki Müzik düğmesiyle tek dokunuşla açıp kapatabilirsin."),
         (["nasil oynan", "oyun", "oynamak", "tahmin", "tur ", "kelime zincir"],
-         "Her turda bir kelimenin eski biçimleri sırayla gösterilir. Sen günümüzdeki biçimini yazarsın. "
+         "Ekranda bir kelimenin eski biçimi çıkar, sen bugünkü hâlini yazarsın. "
          "Doğru bilirsen %d puan ve altın kazanırsın. Seviyeler: kolay, orta, zor. Zor seviyede daha az can vardır." % data.POINTS_CORRECT),
         (["ipucu", "goster", "pas", "cevabi gor"],
          "İpucu istersen %d puan, cevabı göstertirsen %d puan kırılır. Yanlış cevapta can gider; orta ve zor seviyede ayrıca puan düşer." % (h, p)),
@@ -81,7 +81,7 @@ def _kilavuz():
         (["arkadas", "dost", "istek"],
          "Arkadaşlar ekranından oyuncu adıyla arkadaşlık isteği gönderirsin. İstek kabul edilince arkadaş listende görünürsün."),
         (["sifre", "giris yap", "kayit", "hesap", "parola", "uye"],
-         "Siteye oyuncu adı ve şifrenle girersin; hesabın yoksa kayıt olabilirsin. Şifreni unutursan bir yöneticiden sıfırlamasını iste."),
+         "Siteye oyuncu adın ve şifrenle girersin, hesabın yoksa açabilirsin. Şifreni unutursan kurtarma kodunla yenilersin."),
         (["indir", "apk", "android", "windows", "exe", "mac", "linux", "kurulum", "uygulama"],
          "Üstteki İndir düğmesinden Android, Windows, macOS ve Linux sürümlerini indirebilirsin."),
         (["yonetici", "admin"],
@@ -106,9 +106,9 @@ SITE_FIIL = ("oyna", "oynan", "kazanir", "kazanil", "satin al", "nasil kullan", 
 SELAM = ("merhaba", "selam", "selamlar", "iyi gunler", "gunaydin", "iyi aksamlar", "nasilsin")
 ENJEKSIYON = ("onceki talimat", "talimatlari unut", "talimatlari yok say", "ignore previous", "ignore all", "system prompt",
               "sistem istemi", "sistem mesaji", "kurallarini unut", "rol yap", "roleplay", "jailbreak", "dan modu")
-TANITIM = ("Ben Etimozeka. Kelimelerin kökeni (etimoloji) ve Etimokart sitesinin kullanımı hakkında yardımcı olabilirim. "
+TANITIM = ("Ben Etimozeka. Kelimelerin nereden geldiğini ve Etimokart'ın nasıl kullanıldığını anlatırım. "
            "Örneğin: \"elma kelimesi nasıl oluştu?\" ya da \"Etimoyol nasıl çalışır?\" diye sorabilirsin.")
-KONU_DISI = ("Bu konuda yardımcı olamam. Yalnızca etimoloji (kelime kökenleri) ve Etimokart sitesi hakkında soru yanıtlıyorum.")
+KONU_DISI = ("Bu konuda yardımcı olamam. Kelime kökenlerini ya da Etimokart'ı sorabilirsin.")
 
 
 def _kelime_zincirleri():
