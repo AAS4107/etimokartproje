@@ -1964,11 +1964,20 @@ def _friendship(x, y):
     return db().execute("SELECT * FROM friendships WHERE a=? AND b=?", (a, b)).fetchone()
 
 
+HARF_SADE = str.maketrans("çğıöşü", "cgiosu", " ")
+
+
+def _benzer_ad(name):
+    aranan = tr_lower(name).translate(HARF_SADE)
+    uyan = [r[0] for r in db().execute("SELECT id, username_lc FROM users") if r[1].translate(HARF_SADE) == aranan]
+    return user_by_id(uyan[0]) if len(uyan) == 1 else None
+
+
 def _target_user(c):
     name = c.body.get("username")
     if not isinstance(name, str) or not name or len(name) > 60:
         raise ApiError(400, "Kullanıcı adı gir.", "bad_request")
-    other = user_by_name(" ".join(name.split()))
+    other = user_by_name(name) or _benzer_ad(name)
     if not other:
         raise ApiError(404, "Böyle bir oyuncu bulunamadı.", "no_user")
     if other["id"] == c.user["id"]:

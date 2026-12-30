@@ -53,6 +53,15 @@ class Base(unittest.TestCase):
         return S.WORDS[level][word_id - 1][-1]
 
 
+class TestBenzerAd(Base):
+    def test_uzun_ve_turkce_ad(self):
+        hedef, _ = self.reg("Ali Arda Sütçüler 12")
+        _, tok = self.reg()
+        st, r = call(self.base, "POST", "/api/friends/request", {"username": "ALI ARDA SUTCULER 12"}, tok)
+        self.assertEqual(st, 200, r)
+        self.assertIn(hedef, r["message"])
+
+
 class TestAuth(Base):
     def test_register_login_me(self):
         name, tok = self.reg()
