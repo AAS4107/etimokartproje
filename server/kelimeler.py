@@ -10,6 +10,7 @@ KAYNAK_ADI = {
     "etimoloji": "Etimoloji Türkçe",
     "vikisozluk_tr": "Vikisözlük (Türkçe)",
     "vikisozluk": "Vikisözlük (İngilizce)",
+    "vikisozluk_fr": "Vikisözlük (Fransızca)",
 }
 KAYNAK_ADRES = {
     "tdk": "https://sozluk.gov.tr/?ara=%s",
@@ -17,8 +18,9 @@ KAYNAK_ADRES = {
     "etimoloji": "https://www.etimolojiturkce.com/kelime/%s",
     "vikisozluk_tr": "https://tr.wiktionary.org/wiki/%s",
     "vikisozluk": "https://en.wiktionary.org/wiki/%s",
+    "vikisozluk_fr": "https://fr.wiktionary.org/wiki/%s",
 }
-GRUP = {"tdk": "a", "nisanyan": "b", "etimoloji": "b", "vikisozluk_tr": "c", "vikisozluk": "c"}
+GRUP = {"tdk": "a", "nisanyan": "b", "etimoloji": "b", "vikisozluk_tr": "c", "vikisozluk": "c", "vikisozluk_fr": "c"}
 
 
 def _iskelet(s):

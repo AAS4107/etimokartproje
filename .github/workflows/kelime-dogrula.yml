@@ -4,31 +4,26 @@ on:
   workflow_dispatch:
     inputs:
       hedef:
-        description: "Toplam aday sayisi"
-        default: "8000"
+        description: "En fazla aday sayisi"
+        default: "40000"
 
 permissions:
   contents: write
 
+concurrency: kelime
+
 jobs:
   dogrula:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Topla ve sozluklerde denetle
-        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}" 240
-        env:
-          TDK_KAPALI: "1"
-      - name: Sonucu depoya yaz
-        if: ${{ !cancelled() }}
+      - name: Git kimligi
         run: |
           git config user.name "Etimokart Dogrulama"
           git config user.email "etimokart@gmail.com"
-          git add server/kelime_sonuc.json
-          git commit -m "Kelime dogrulama sonuclari" || exit 0
-          git pull --rebase
-          git push
+      - name: Topla ve sozluklerde denetle
+        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}" 330

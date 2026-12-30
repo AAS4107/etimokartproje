@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import time
 import urllib.parse
 
@@ -10,6 +11,7 @@ import kelime_dogrula as d
 
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SONUC = os.path.join(KOK, "server", "kelime_sonuc.json")
+RED = os.path.join(KOK, "tools", "kelime_red.txt")
 SIKLIK = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/tr/tr_50k.txt"
 TR_HARF = re.compile(r"^[abcçdefgğhıijklmnoöprsştuüvyzâîû]{3,14}$")
 YASAK_ETIKET = ("kaba", "argo", "hakaret", "eskimiş", "küfür", "teklifsiz", "alay")
@@ -114,18 +116,34 @@ def sik_kelimeler():
     return {s.split()[0]: i for i, s in enumerate(ham.splitlines()) if s.strip()}
 
 
+def tdk_basliklari():
+    try:
+        veri = json.loads(d.getir("https://sozluk.gov.tr/autocomplete.json", "tdk", 1.0, 5))
+    except ValueError:
+        print("TDK baslik listesi alinamadi", flush=True)
+        return []
+    return [str(x.get("madde", "")) for x in veri]
+
+
 def harmanla(haric, sinir):
     sira = sik_kelimeler()
-    basliklar = [w for w in kategori("Turkish_lemmas")
-                 if TR_HARF.match(w) and w in sira and w not in YASAK_SOZ and w not in haric]
-    print("sık kullanılan madde:", len(basliklar), flush=True)
-    secilen = sorted(set(basliklar), key=sira.get)[:sinir]
+    havuz = set(kategori("Turkish_lemmas"))
+    for dil in KATEGORI_DILI:
+        havuz.update(kategori("Turkish_terms_borrowed_from_" + dil))
+        havuz.update(kategori("Turkish_terms_derived_from_" + dil))
+    bilinen = set(havuz)
+    havuz.update(tdk_basliklari())
+    uygunlar = [w for w in havuz if TR_HARF.match(w) and w not in YASAK_SOZ and w not in haric]
+    uygunlar.sort(key=lambda w: (sira.get(w, len(sira)), w not in bilinen, w))
+    secilen = uygunlar[:sinir]
+    print("aday havuzu:", len(uygunlar), "secilen:", len(secilen), flush=True)
+    ipuclari = {w: viki for w, viki in vikitekst("wikt", "https://en.wiktionary.org/w/api.php", secilen)}
     out = []
-    for w, viki in vikitekst("wikt", "https://en.wiktionary.org/w/api.php", secilen):
+    for w in secilen:
+        viki = ipuclari.get(w, "")
         if re.search(r"\{\{(?:lb|label)\|tr\|[^}]*(vulgar|slang|offensive|derogatory|obsolete)", bolum(viki, "Turkish")):
             continue
         out.append({"w": w, "c": [], "d": "", "m": "", "ipucu": koken(viki)})
-    out.sort(key=lambda a: sira[a["w"]])
     return out
 
 
@@ -133,7 +151,9 @@ def zincir_kur(k):
     if k["c"]:
         return True
     ipucu = k.get("ipucu")
-    eski = ipucu[1] if ipucu and ipucu[0] == k["d"] else k["kaynaklar"]["nisanyan"].get("eski", "")
+    eski = ipucu[1] if ipucu and ipucu[0] == k["d"] else ""
+    for ad in ("nisanyan", "etimoloji"):
+        eski = eski or k["kaynaklar"].get(ad, {}).get("eski", "")
     if not eski or kucuk(eski) == k["w"]:
         return False
     k["c"] = [eski, k["w"]]
@@ -175,33 +195,65 @@ def yaz(tamam):
     print("toplam doğrulanmış:", len(kayit), flush=True)
 
 
+def kaydet():
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    for komut in (["git", "add", "server/kelime_sonuc.json", "tools/kelime_red.txt"],
+                  ["git", "commit", "-qm", "Kelime dogrulama sonuclari"], ["git", "pull", "-q", "--rebase"], ["git", "push", "-q"]):
+        if subprocess.run(komut, cwd=KOK).returncode:
+            break
+
+
 def main():
-    hedef = int(sys.argv[1]) if len(sys.argv) > 1 else 4200
-    dakika = int(sys.argv[2]) if len(sys.argv) > 2 else 200
+    hedef = int(sys.argv[1]) if len(sys.argv) > 1 else 30000
+    dakika = int(sys.argv[2]) if len(sys.argv) > 2 else 320
     son = time.time() + dakika * 60
     try:
         onceki = json.load(open(SONUC, encoding="utf-8"))["kelimeler"]
     except (OSError, ValueError, KeyError):
         onceki = []
     tamam = {k["w"]: k for k in onceki if k.get("dogrulandi")}
+    try:
+        red = set(open(RED, encoding="utf-8").read().split())
+    except OSError:
+        red = set()
+    haric = set(tamam) | red
     aday = {}
-    for a in oku_jsonl("kelime_adaylari.jsonl") + oku_jsonl("kelime_adaylari_2.jsonl") + eski_liste():
-        if a["w"] not in tamam and a["w"] not in YASAK_SOZ:
-            aday.setdefault(a["w"], a)
-    for a in harmanla(set(tamam), hedef):
+    for a in harmanla(haric, hedef):
         aday[a["w"]] = a
+    for a in oku_jsonl("kelime_adaylari.jsonl") + oku_jsonl("kelime_adaylari_2.jsonl") + eski_liste():
+        if a["w"] not in haric and a["w"] not in YASAK_SOZ:
+            aday[a["w"]] = a
     liste = list(aday.values())
-    anlamlari_ekle(liste)
-    liste = [a for a in liste if uygun(a)]
     print("doğrulanacak:", len(liste), flush=True)
+    son_kayit = time.time()
     for i in range(0, len(liste), 200):
         if time.time() > son:
-            print("süre doldu, kalan:", len(liste) - i)
+            print("süre doldu, kalan:", len(liste) - i, flush=True)
             break
-        for k in d.dogrula(liste[i:i + 200]):
-            if k["dogrulandi"] and zincir_kur(k):
+        grup = d.dogrula(liste[i:i + 200])
+        kabul = []
+        for k in grup:
+            tdk = k["kaynaklar"]["tdk"]
+            k["m"] = k.get("m") or tdk.get("anlam", "")[:110]
+            if k["dogrulandi"] and not tdk.get("kaba") and zincir_kur(k):
+                kabul.append(k)
+            elif not any(v.get("durum") == "hata" for v in k["kaynaklar"].values()):
+                red.add(k["w"])
+        anlamlari_ekle(kabul)
+        for k in kabul:
+            if uygun(k):
                 tamam[k["w"]] = k
+            else:
+                red.add(k["w"])
         yaz(tamam)
+        with open(RED, "w", encoding="utf-8") as f:
+            f.write("\n".join(sorted(red)) + "\n")
+        print("islenen:", i + len(grup), "kabul:", len(kabul), "hatali:", sum(any(v.get("durum") == "hata" for v in k["kaynaklar"].values()) for k in grup), flush=True)
+        if time.time() - son_kayit > 600:
+            kaydet()
+            son_kayit = time.time()
+    kaydet()
 
 
 if __name__ == "__main__":

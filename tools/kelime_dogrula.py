@@ -4,6 +4,7 @@ import os
 import re
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -72,6 +73,11 @@ def getir(url, host, aralik, deneme=4):
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/html;q=0.8"})
             with urllib.request.urlopen(req, timeout=25) as r:
                 return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return ""
+            son = e
+            time.sleep(2.5 * (i + 1))
         except Exception as e:
             son = e
             time.sleep(2.5 * (i + 1))
@@ -86,9 +92,11 @@ TDK_HATA = [0]
 
 
 def tdk(w):
-    if os.environ.get("TDK_KAPALI") or TDK_HATA[0] >= 8:
-        return {"durum": "hata", "ayrinti": "TDK yanit vermiyor, atlandi"}
-    ham = getir("https://sozluk.gov.tr/gts?ara=" + urllib.parse.quote(w), "tdk", 1.0, 1)
+    if TDK_HATA[0] >= 20:
+        print("TDK yanit vermiyor, 10 dakika bekleniyor", flush=True)
+        time.sleep(600)
+        TDK_HATA[0] = 0
+    ham = getir("https://sozluk.gov.tr/gts?ara=" + urllib.parse.quote(w), "tdk", 0.9, 2)
     TDK_HATA[0] = TDK_HATA[0] + 1 if ham.startswith("HATA:") else 0
     if ham.startswith("HATA:"):
         return {"durum": "hata", "ayrinti": ham[:120]}
@@ -102,9 +110,14 @@ def tdk(w):
         ad = re.sub(r"\s*\(\d+\)\s*$", "", str(m.get("madde", "")))
         if norm(ad) != norm(w):
             continue
+        if str(m.get("ozel_mi")) == "1":
+            return {"durum": "yok"}
+        etiket = " ".join(str(o.get("tam_adi", "")) for x in m.get("anlamlarListe") or [] for o in x.get("ozelliklerListe") or [])
+        anlam = str(((m.get("anlamlarListe") or [{}])[0]).get("anlam") or "").strip()
+        ek = {"anlam": anlam, "kaba": any(y in etiket for y in ("kaba", "argo", "hakaret", "küfür"))}
         lisan = str(m.get("lisan") or "").strip()
         if not lisan:
-            return {"durum": "var", "dil": "Türkçe"}
+            return {"durum": "var", "dil": "Türkçe", **ek}
         ilk = re.split(r"[\s,;+/-]+", lisan)[0] if lisan.lower().startswith(("eski", "orta")) is False else lisan
         dil = DIL_ESLE.get(norm(lisan)) or DIL_ESLE.get(norm(ilk))
         if not dil:
@@ -112,7 +125,7 @@ def tdk(w):
                 if k in norm(lisan):
                     dil = v
                     break
-        return {"durum": "var", "dil": dil or lisan}
+        return {"durum": "var", "dil": dil or lisan, **ek}
     return {"durum": "yok"}
 
 
@@ -218,6 +231,21 @@ def _viki_tr_dil(viki):
     return {"durum": "var", "dil": "Türkçe"} if kodlar else {"durum": "belirsiz"}
 
 
+def fr_vikisozluk(w):
+    ham = getir("https://fr.wiktionary.org/w/index.php?action=raw&title=" + urllib.parse.quote(w), "frwikt", 0.5, 2)
+    if ham.startswith("HATA:"):
+        return {"durum": "hata", "ayrinti": ham[:120]}
+    m = re.search(r"==\s*\{\{langue\|tr\}\}\s*==", ham)
+    if not m:
+        return {"durum": "yok"}
+    bolum = re.split(r"\n==\s*\{\{langue\|", ham[m.end():])[0]
+    for kod in re.findall(r"\{\{(?:étyl|emprunt|lien-ancêtre)\|([a-zA-Z-]+)\|tr\b", bolum):
+        dil = kod_dil(kod)
+        if dil and dil != "~tr":
+            return {"durum": "var", "dil": dil}
+    return {"durum": "belirsiz"}
+
+
 def vikisozluk(basliklar):
     sonuc = {}
     for i in range(0, len(basliklar), 40):
@@ -270,14 +298,16 @@ def _viki_dil(viki):
 
 
 KAYNAK_ADI = {"tdk": "TDK Güncel Türkçe Sözlük", "nisanyan": "Nişanyan Sözlük", "etimoloji": "Etimoloji Türkçe",
-              "vikisozluk_tr": "Vikisözlük (Türkçe)", "vikisozluk": "Vikisözlük (İngilizce)"}
+              "vikisozluk_tr": "Vikisözlük (Türkçe)", "vikisozluk": "Vikisözlük (İngilizce)",
+              "vikisozluk_fr": "Vikisözlük (Fransızca)"}
 
 
 def kaynak_baglantisi(k, w):
     q = urllib.parse.quote(w)
     return {"tdk": "https://sozluk.gov.tr/?ara=" + q, "nisanyan": "https://www.nisanyansozluk.com/kelime/" + q,
             "etimoloji": "https://www.etimolojiturkce.com/kelime/" + q, "vikisozluk_tr": "https://tr.wiktionary.org/wiki/" + q,
-            "vikisozluk": "https://en.wiktionary.org/wiki/" + q}[k]
+            "vikisozluk": "https://en.wiktionary.org/wiki/" + q,
+            "vikisozluk_fr": "https://fr.wiktionary.org/wiki/" + q}[k]
 
 
 def dogrula(adaylar):
@@ -288,8 +318,12 @@ def dogrula(adaylar):
 
     def isle(a):
         w = a["w"]
-        sonuc = {"tdk": tdk(w), "nisanyan": nisanyan(w), "etimoloji": etimoloji(w),
-                 "vikisozluk_tr": viki_tr.get(w, {"durum": "yok"}), "vikisozluk": viki.get(w, {"durum": "yok"})}
+        bos = {"durum": "yok"}
+        sonuc = {"tdk": tdk(w), "vikisozluk_tr": viki_tr.get(w, bos), "vikisozluk": viki.get(w, bos)}
+        if any(v.get("durum") == "var" for v in sonuc.values()):
+            sonuc["nisanyan"] = nisanyan(w)
+            sonuc["etimoloji"] = etimoloji(w)
+            sonuc["vikisozluk_fr"] = fr_vikisozluk(w)
         dil = a["d"]
         if not dil:
             diller = [v.get("dil") for v in sonuc.values() if v.get("durum") == "var"]
