@@ -48,6 +48,7 @@ deyin
 değeri
 dini
 dolar
+donmuş
 düzine
 eee
 efendim
@@ -96,6 +97,7 @@ kim
 kişi
 konuşmak
 korkutucu
+kızılderili
 mahkum
 merkezi
 naber
@@ -120,6 +122,7 @@ olur
 olursa
 orada
 pekâlâ
+pound
 red
 resmi
 rüzgar
