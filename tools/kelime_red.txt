@@ -13,6 +13,7 @@ arasında
 ardında
 arkasında
 aslında
+avrupalı
 aynı
 ayrıca
 ayık
@@ -125,6 +126,7 @@ kızılderili
 len
 like
 lordu
+lâkin
 mahkum
 mama
 mastürbasyon
@@ -135,6 +137,7 @@ naber
 nasıl
 nasılsın
 neden
+nefsi
 nerde
 nereden
 neredeyiz
@@ -153,6 +156,7 @@ olmayan
 olup
 olur
 olursa
+online
 orada
 oto
 pekâlâ
@@ -188,10 +192,12 @@ tara
 tarafından
 tarihi
 tatlım
+tecavüzcü
 tek
 teşekkür
 teşekkürler
 tüm
+unutulmaz
 uzun
 uğraşma
 uğruna
@@ -219,4 +225,5 @@ zorunda
 üzerinde
 şikayet
 şimdi
+şişmiş
 şurada
