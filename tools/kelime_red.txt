@@ -1,3 +1,4 @@
+acınası
 adamım
 afedersin
 akşam
@@ -29,6 +30,7 @@ biri
 birisi
 birkaç
 birlikte
+bitmez
 biz
 bizim
 boyunca
@@ -48,7 +50,10 @@ deyin
 değeri
 dini
 dolar
+dolaşan
+dolaşıp
 donmuş
+dükkan
 düzine
 eee
 efendim
@@ -68,6 +73,7 @@ giden
 gitme
 görüşürüz
 hadi
+haftasonu
 hakkında
 halde
 hep
@@ -156,6 +162,7 @@ uzun
 uğruna
 varken
 veya
+yanlız
 yanında
 yapma
 yardımcı
@@ -164,6 +171,7 @@ yasadışı
 yerine
 yeter
 yüzünden
+zeka
 zorunda
 çocuk
 önemli
