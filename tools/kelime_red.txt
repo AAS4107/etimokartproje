@@ -7,6 +7,7 @@ and
 anlamadım
 anlamıyorum
 arasında
+ardında
 arkasında
 aslında
 aynı
@@ -31,6 +32,7 @@ birlikte
 biz
 bizim
 boyunca
+buda
 bugün
 burada
 buradan
@@ -42,8 +44,11 @@ bırak
 demek
 dene
 derhal
+deyin
 değeri
+dini
 dolar
+düzine
 eee
 efendim
 eski
@@ -57,6 +62,7 @@ genelde
 gereken
 gerçekten
 geçen
+geçiş
 giden
 gitme
 görüşürüz
@@ -98,6 +104,7 @@ nasılsın
 neden
 nerde
 nereden
+neredeyiz
 neyse
 normalde
 nun
@@ -117,7 +124,9 @@ red
 resmi
 rüzgar
 sadece
+salla
 sanki
+savaşmak
 sağol
 seksi
 sen
@@ -132,6 +141,7 @@ sorun
 sus
 sürece
 tamamen
+tara
 tarafından
 tarihi
 tatlım
