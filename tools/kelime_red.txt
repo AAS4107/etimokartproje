@@ -11,6 +11,7 @@ aslında
 aynı
 ayrıca
 aşkına
+babamla
 bak
 bay
 bazen
@@ -32,12 +33,14 @@ boyunca
 bugün
 burada
 buradan
+buyrun
 buyurun
 bütün
 bırak
 demek
 dene
 derhal
+değeri
 dolar
 eee
 efendim
@@ -63,6 +66,8 @@ hepsi
 herşey
 hikaye
 hiçbir
+hoşgeldin
+hoşgeldiniz
 hükümet
 ikisi
 ilgili
@@ -80,6 +85,8 @@ kesinlikle
 kim
 kişi
 konuşmak
+korkutucu
+mahkum
 merkezi
 nasıl
 nasılsın
@@ -87,6 +94,7 @@ neden
 nerde
 nereden
 neyse
+normalde
 nun
 okula
 olarak
@@ -127,6 +135,7 @@ teşekkür
 teşekkürler
 tüm
 uzun
+uğruna
 varken
 veya
 yanında
@@ -143,5 +152,6 @@ zorunda
 önünde
 üstünde
 üzerinde
+şikayet
 şimdi
 şurada
