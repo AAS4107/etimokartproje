@@ -45,6 +45,7 @@ bütün
 büyüleyici
 bırak
 demek
+demiryolu
 dene
 derhal
 deyin
@@ -54,6 +55,7 @@ dolar
 dolaşan
 dolaşıp
 donmuş
+dostluk
 dükkan
 düzine
 ebedi
@@ -97,9 +99,12 @@ içinde
 içine
 içmek
 işbirliği
+iştir
 kadarıyla
+kase
 kaç
 kağıt
+kedicik
 kes
 kesinlikle
 kim
@@ -108,7 +113,9 @@ konuşmak
 korkutucu
 koşarak
 kızılderili
+like
 mahkum
+mama
 mastürbasyon
 merkezi
 müsade
@@ -157,6 +164,7 @@ sizler
 sonunda
 sorun
 sosisli
+stresli
 sus
 sürece
 tamamen
@@ -169,6 +177,7 @@ teşekkür
 teşekkürler
 tüm
 uzun
+uğraşma
 uğruna
 varken
 veya
@@ -180,13 +189,16 @@ yarın
 yasadışı
 yerine
 yeter
+yükselen
 yüzünden
 zeka
 zorunda
 çocuk
+çocukça
 önemli
 önümüzdeki
 önünde
+ürpertici
 üstünde
 üzerinde
 şikayet
