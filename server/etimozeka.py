@@ -40,7 +40,7 @@ def _kilavuz():
     h, p = data.POINTS_HINT, data.POINTS_REVEAL
     return [
         (["muzik", "ses ac", "ses kapat"],
-         "Arka planda klasik eserler çalar (Bach, Beethoven, Pachelbel). Üstteki Müzik düğmesiyle tek dokunuşla açıp kapatabilirsin."),
+         "Arka planda klasik eserler çalar (Bach, Beethoven, Pachelbel). Üstteki Müzik düğmesinden açıp kapatabilirsin."),
         (["nasil oynan", "oyun", "oynamak", "tahmin", "tur ", "kelime zincir"],
          "Ekranda bir kelimenin eski biçimi çıkar, sen bugünkü hâlini yazarsın. "
          "Doğru bilirsen %d puan ve altın kazanırsın. Seviyeler: kolay, orta, zor. Zor seviyede daha az can vardır." % data.POINTS_CORRECT),
@@ -62,7 +62,7 @@ def _kilavuz():
          "Etimoyol ekranındaki Görevler sekmesinde her gün 3 yeni görev vardır (ör. 10 doğru cevap, üst üste 5 doğru, bir kapışma kazan). "
          "Görevi bitirince Al düğmesiyle altın ve jeton alırsın; üçünü de alınca günün sandığı açılır. Görevler her gece yenilenir."),
         (["kombo", "ust uste", "ateş", "ates"],
-         "Üst üste doğru bildikçe serin büyür: 3, 5, 8, 10 ve sonrasında her 5 doğruda özel bir kutlama görürsün. Yanlış cevap seriyi bozar, ama yeniden başlayabilirsin."),
+         "3, 5, 8 ve 10 doğruda, sonra da her 5 doğruda ekrana bir kutlama gelir. Yanlış cevap seriyi sıfırlar."),
         (["kurtarma", "sifremi unut", "sifre unut", "hesap calin", "guvenlik"],
          "Kayıt olurken sana bir kurtarma kodu verilir; şifreni unutursan giriş ekranındaki Şifremi unuttum bağlantısıyla bu kodu kullanırsın. "
          "Profilinden şifreni değiştirebilir, Her yerden çıkış yapabilir ve son hareketlerini görebilirsin. Şifreni ve kodunu kimseyle paylaşma."),
@@ -352,4 +352,4 @@ def answer(message):
         return {"answer": "Oyunumuzdaki kayıtlara göre kelimenin biçimleri eskiden günümüze şöyledir: " + "; ".join(chains) +
                 ". " + SES_OLAYLARI, "source": "kilavuz"}
     guide = find_guide(q)
-    return {"answer": guide or (SES_OLAYLARI + " Ayrıntılı etimoloji yanıtı için yapay zeka modülü şu an kapalı."), "source": "kilavuz"}
+    return {"answer": guide or (SES_OLAYLARI + " Bu soruya şu an ayrıntılı cevap veremiyorum."), "source": "kilavuz"}

@@ -1259,7 +1259,7 @@ def h_game_guess(c):
                 db().execute("UPDATE games SET score=?,gold=?,correct=?,last_action=? WHERE id=?",
                              (score, gold, correct, t, g["id"]))
                 g = db().execute("SELECT * FROM games WHERE id=?", (g["id"],)).fetchone()
-                summary = _finish_game(g, "Tebrikler! Bu seviyedeki tüm kelimeleri tamamladın!")
+                summary = _finish_game(g, "Bu seviyedeki kelimelerin hepsini bitirdin.")
                 return {"result": "correct", "gold": earned, "score": score, "lives": g["lives"],
                         "finished": True, "summary": summary, "word": None, "info": _info(steps[-1])}
             db().execute("UPDATE games SET score=?,gold=?,correct=?,pool=?,cur=?,hint_used=0,issued=?,last_action=? WHERE id=?",
@@ -1314,7 +1314,7 @@ def h_game_reveal(c):
                     "finished": True, "summary": summary, "info": _info(steps[-1])}
         nxt = _advance(g, pool)
         if nxt is None:
-            summary = _finish_game(g, "Tebrikler! Bu seviyedeki tüm kelimeleri tamamladın!")
+            summary = _finish_game(g, "Bu seviyedeki kelimelerin hepsini bitirdin.")
             return {"result": "revealed", "answer": steps[-1], "score": score, "lives": lives,
                     "finished": True, "summary": summary, "word": None, "info": _info(steps[-1])}
         db().execute("UPDATE games SET pool=?,cur=?,hint_used=0,issued=?,last_action=? WHERE id=?",

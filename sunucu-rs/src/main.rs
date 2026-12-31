@@ -386,7 +386,7 @@ fn hamle(d: &Durum, yol: &str, g: &Value, kim: i64) -> Sonuc {
             return Ok(json!({"result": "gameover", "answer": hedef, "score": o.puan, "lives": 0, "finished": true, "summary": ozet, "info": bilgi(d, &hedef)}));
         }
         if !siradaki(&mut o, t) {
-            let ozet = bitir(&db, &o, "Tebrikler! Bu seviyedeki tüm kelimeleri tamamladın!", None)?;
+            let ozet = bitir(&db, &o, "Bu seviyedeki kelimelerin hepsini bitirdin.", None)?;
             return Ok(json!({"result": "revealed", "answer": hedef, "score": o.puan, "lives": o.can, "finished": true, "summary": ozet, "word": null, "info": bilgi(d, &hedef)}));
         }
         yaz(&db, &o)?;
@@ -415,7 +415,7 @@ fn hamle(d: &Durum, yol: &str, g: &Value, kim: i64) -> Sonuc {
         if devam {
             yanit["word"] = soru(d, &o)?;
         } else {
-            yanit["summary"] = bitir(&db, &o, "Tebrikler! Bu seviyedeki tüm kelimeleri tamamladın!", None)?;
+            yanit["summary"] = bitir(&db, &o, "Bu seviyedeki kelimelerin hepsini bitirdin.", None)?;
         }
         return Ok(yanit);
     }

@@ -274,14 +274,14 @@ POINTS_CORRECT, POINTS_HINT, POINTS_REVEAL = 100, 25, 50
 SHOP = [
     ('avatar', 'Resim', [
         {'id': 'av_free', 'name': 'Çırak Dilbilimci', 'price': 0, 'desc': 'Ücretsiz başlangıç simgesi', 'tint': '#7f8c8d'},
-        {'id': 'av_pulse', 'name': 'Altın Tamga', 'price': 30, 'desc': 'Altın güç halkası', 'tint': '#f1c40f'},
+        {'id': 'av_pulse', 'name': 'Altın Tamga', 'price': 30, 'desc': 'Altın renkli halka', 'tint': '#f1c40f'},
         {'id': 'av_heart', 'name': 'Atan Kalp', 'price': 45, 'desc': 'Kırmızı kalp simgesi', 'tint': '#e74c3c'},
-        {'id': 'av_gear', 'name': 'Zaman Çarkı', 'price': 60, 'desc': 'Kadim bilgelik dişlisi', 'tint': '#95a5a6'},
+        {'id': 'av_gear', 'name': 'Zaman Çarkı', 'price': 60, 'desc': 'Dişli çark', 'tint': '#95a5a6'},
         {'id': 'av_moon', 'name': 'Ay Işığı', 'price': 80, 'desc': 'Gece gökyüzü hilali', 'tint': '#a29bfe'},
-        {'id': 'av_orbit', 'name': 'Işık Yörüngesi', 'price': 100, 'desc': 'Işıktan küçük taneler', 'tint': '#00cec9'},
-        {'id': 'av_wave', 'name': 'Okyanus Dalgası', 'price': 125, 'desc': 'Masmavi sular', 'tint': '#0984e3'},
+        {'id': 'av_orbit', 'name': 'Işık Yörüngesi', 'price': 100, 'desc': 'Dönen küçük ışıklar', 'tint': '#00cec9'},
+        {'id': 'av_wave', 'name': 'Okyanus Dalgası', 'price': 125, 'desc': 'Mavi dalgalar', 'tint': '#0984e3'},
         {'id': 'av_flame', 'name': 'Kor Alev', 'price': 140, 'desc': 'Titreşen alev', 'tint': '#e67e22'},
-        {'id': 'av_galaxy', 'name': 'Anka Alevi', 'price': 160, 'desc': 'Gökkuşağı ışıltısı', 'tint': 'rainbow'},
+        {'id': 'av_galaxy', 'name': 'Anka Alevi', 'price': 160, 'desc': 'Gökkuşağı renkli alev', 'tint': 'rainbow'},
         {'id': 'av_crown', 'name': 'Altın Taç', 'price': 220, 'desc': 'Hakan tacı', 'tint': '#fdcb6e'},
     ]),
     ('bg', 'Arka Resim', [
@@ -295,10 +295,10 @@ SHOP = [
         {'id': 'bg_sakura', 'name': 'Japon Kiraz Çiçekleri', 'price': 160, 'desc': 'Koyu pembe', 'tint': '#2b1722'},
         {'id': 'bg_leaves', 'name': 'Sonbahar Yaprakları', 'price': 185, 'desc': 'Paslı turuncu', 'tint': '#2c1a0e'},
         {'id': 'bg_cyberpunk', 'name': 'Mor Gece Işığı', 'price': 210, 'desc': 'Mor ışıklı gece', 'tint': '#190d2a'},
-        {'id': 'bg_confetti', 'name': 'Renkli Kâğıt Şenliği', 'price': 240, 'desc': 'Eflatun şenlik', 'tint': '#26122f'},
+        {'id': 'bg_confetti', 'name': 'Renkli Kâğıt Şenliği', 'price': 240, 'desc': 'Eflatun zemin', 'tint': '#26122f'},
         {'id': 'bg_bubbles', 'name': 'Derin Okyanus', 'price': 270, 'desc': 'Okyanus mavisi', 'tint': '#0a1f33'},
         {'id': 'bg_aurora', 'name': 'Kuzey Işıkları', 'price': 310, 'desc': 'Yeşil-mavi gökyüzü', 'tint': '#0b2a2a'},
-        {'id': 'bg_hearts', 'name': 'Kalp Yağmuru', 'price': 330, 'desc': 'Bordo tutku', 'tint': '#2e0f1a'},
+        {'id': 'bg_hearts', 'name': 'Kalp Yağmuru', 'price': 330, 'desc': 'Bordo zemin', 'tint': '#2e0f1a'},
         {'id': 'bg_starfield', 'name': 'Evren Yıldız Geçidi', 'price': 350, 'desc': 'Uzay laciverti', 'tint': '#080b1f'},
     ]),
     ('frame', 'Çerçeve', [
