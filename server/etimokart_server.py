@@ -22,12 +22,14 @@ import data
 import etimozeka
 import gecis
 import kelimeler
+import yedek
 
 VERSION = "6.0"
 
 
 TABAN = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(TABAN, "etimokart.db"))
+YEDEK_DIR = os.environ.get("ETIMOKART_YEDEK_DIR", os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "yedek"))
 HOST = os.environ.get("ETIMOKART_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ETIMOKART_PORT", "8080"))
 TRUST_PROXY = os.environ.get("ETIMOKART_TRUST_PROXY", "0") == "1"
@@ -624,6 +626,7 @@ def h_register(c):
         uid = cur.lastrowid
         token = new_session(uid)
         guvenlik(uid, "kayit", c.ip)
+        yedek.iste(DB_PATH, YEDEK_DIR)
         olay("olay", "Yeni kayıt: %s (%s)" % (name, c.ip))
         return {"token": token, "user": public_user(user_by_id(uid), True), "recovery_code": kurtarma}
 
@@ -656,6 +659,7 @@ def h_login(c):
     with LOCK:
         token = new_session(row["id"])
         guvenlik(row["id"], "giris", c.ip)
+        yedek.iste(DB_PATH, YEDEK_DIR)
         db().execute("UPDATE users SET last_seen=? WHERE id=?", (now(), row["id"]))
         return {"token": token, "user": public_user(user_by_id(row["id"]), True)}
 
@@ -1159,6 +1163,7 @@ def _word_payload(g, pool=None, hint_used=None):
 
 
 def _finish_game(g, reason, answer=None):
+    yedek.iste(DB_PATH, YEDEK_DIR)
     u = user_by_id(g["user_id"])
     t = now()
     old_title = rank_info(u["total_score"])[0]

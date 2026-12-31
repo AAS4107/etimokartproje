@@ -14,6 +14,10 @@ Hata olursa kurulum durur ve rapor otomatik `/root/etimokart_hata.txt` dosyasın
 ## Supabase (bir kez elle: SQL)
 Supabase > SQL Editor'de `tools/supabase_yedek.sql` içeriğini çalıştır (install.sh tablo yoksa SQL'i ekrana basar). Publishable anahtar yalnızca-ekleme modunda çalışır (yedek eklenir, o anahtarla okunamaz/silinemez); eski yedekleri Supabase'deki pg_cron işi 2 gün sonra siler.
 
+## Yedek klasörü
+
+Sunucu her girişte, kayıtta ve oyun sonunda veritabanını `/var/lib/etimokart/yedek/son.db` dosyasına yazar. `install.sh` bu klasörü ya da kendi yanında bir `yedek/` klasörünü bulursa yüklenip yüklenmeyeceğini sorar. Başka sunucuya taşımak için `son.db` dosyasını yeni sunucuda `install.sh` yanındaki `yedek/` klasörüne koyman yeter.
+
 ## Uygulamalar
 Android, Windows, Linux ve macOS uygulamaları ayrı depoda (`etimokartderletam`) derlenir. Uygulamalar varsayılan olarak `https://api.etimokart.com.tr` adresine bağlanır.
 
