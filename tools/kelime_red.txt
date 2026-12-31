@@ -97,6 +97,7 @@ herşey
 hikaye
 hiçbir
 hocam
+homoseksüel
 hoşgeldin
 hoşgeldiniz
 hükümet
@@ -111,6 +112,7 @@ içmek
 işbirliği
 iştir
 kadarıyla
+karaoke
 kase
 kaç
 kağıt
@@ -188,6 +190,7 @@ süpriz
 sürece
 sıfırdan
 tamamen
+tankı
 tara
 tarafından
 tarihi
@@ -214,6 +217,7 @@ yeter
 yükselen
 yüzünden
 zeka
+zihni
 zorunda
 çocuk
 çocukça
