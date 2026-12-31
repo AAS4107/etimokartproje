@@ -47,6 +47,7 @@ boşanmış
 buda
 bufalo
 bugün
+bunaltıcı
 burada
 buradan
 buyrun
@@ -59,6 +60,7 @@ cik
 cool
 dakka
 demek
+demi
 demiryolu
 dene
 derhal
@@ -79,6 +81,7 @@ ebedi
 eee
 efendim
 eski
+eskimiş
 etme
 etmek
 eziyet
@@ -108,6 +111,7 @@ hep
 hepsi
 herşey
 hikaye
+hiper
 hiçbir
 hocam
 homoseksüel
@@ -124,6 +128,7 @@ istenmeyen
 içinde
 içine
 içmek
+işadamı
 işbirliği
 iştir
 kadarıyla
@@ -134,6 +139,7 @@ kağıt
 kedicik
 kes
 kesinlikle
+keşfedilmemiş
 kim
 kişi
 konuşmak
@@ -142,6 +148,7 @@ koşarak
 kızılderili
 len
 like
+lolipop
 lordu
 lâkin
 mahkum
@@ -149,12 +156,15 @@ mama
 mastürbasyon
 merkezi
 moron
+muhafazakar
 müsade
+mısırlı
 naber
 nasıl
 nasılsın
 neden
 nefsi
+nen
 nerde
 nereden
 neredeyiz
@@ -178,11 +188,13 @@ orada
 oto
 pekâlâ
 ping
+plân
 port
 pound
 psikiyatrik
 rahatlatıcı
 red
+regl
 resmi
 rüzgar
 sadece
@@ -195,6 +207,7 @@ sağol
 seksi
 sen
 sence
+senkronize
 seven
 siz
 sizi
@@ -217,6 +230,7 @@ tarihi
 tatlım
 tecavüzcü
 tek
+tezgah
 teşekkür
 teşekkürler
 tüm
@@ -227,6 +241,7 @@ uğraşma
 uğruna
 vak
 varken
+vav
 veya
 yanlız
 yanında
