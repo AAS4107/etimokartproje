@@ -51,6 +51,7 @@ bütün
 büyüleyici
 bırak
 churchill
+cool
 demek
 demiryolu
 dene
@@ -66,6 +67,7 @@ donmuş
 dostluk
 dükkan
 düzine
+düşürücü
 ebedi
 eee
 efendim
@@ -84,6 +86,7 @@ geçen
 geçiş
 giden
 gitme
+görülebilir
 görüşürüz
 hadi
 haftasonu
@@ -106,6 +109,7 @@ ilgili
 ilk
 imkansız
 ise
+istenmeyen
 içinde
 içine
 içmek
@@ -163,6 +167,7 @@ orada
 oto
 pekâlâ
 pound
+psikiyatrik
 rahatlatıcı
 red
 resmi
@@ -219,6 +224,7 @@ yüzünden
 zeka
 zihni
 zorunda
+çevrimiçi
 çocuk
 çocukça
 önemli
