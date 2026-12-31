@@ -238,7 +238,7 @@ def main():
             k["m"] = k.get("m") or tdk.get("anlam", "")[:110]
             if k["dogrulandi"] and not tdk.get("kaba") and zincir_kur(k):
                 kabul.append(k)
-            elif not any(v.get("durum") == "hata" for v in k["kaynaklar"].values()):
+            elif len(k["uyan"]) + sum(v.get("durum") == "hata" for v in k["kaynaklar"].values()) < 3:
                 red.add(k["w"])
         anlamlari_ekle(kabul)
         for k in kabul:

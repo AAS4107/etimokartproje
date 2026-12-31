@@ -168,10 +168,19 @@ def eski_bicim(metin, dil):
     return e.group(1).strip("-*") if e else ""
 
 
+NISANYAN = {"hata": 0, "ara": 0.0}
+
+
 def nisanyan(w):
-    ham = getir("https://www.nisanyansozluk.com/kelime/" + urllib.parse.quote(w), "nisanyan", 0.6)
+    if time.time() < NISANYAN["ara"]:
+        return {"durum": "hata", "ayrinti": "istek siniri, ara verildi"}
+    ham = getir("https://www.nisanyansozluk.com/kelime/" + urllib.parse.quote(w), "nisanyan", 1.5, 1)
     if ham.startswith("HATA:"):
+        NISANYAN["hata"] += 1
+        if NISANYAN["hata"] >= 5:
+            NISANYAN.update(hata=0, ara=time.time() + 900)
         return {"durum": "hata", "ayrinti": ham[:120]}
+    NISANYAN["hata"] = 0
     return aciklamadan_dil(ham, w)
 
 
