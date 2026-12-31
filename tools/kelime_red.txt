@@ -41,9 +41,11 @@ birlikte
 bitmez
 biz
 bizim
+boss
 boyunca
 boşanmış
 buda
+bufalo
 bugün
 burada
 buradan
@@ -53,7 +55,9 @@ bütün
 büyüleyici
 bırak
 churchill
+cik
 cool
+dakka
 demek
 demiryolu
 dene
@@ -81,6 +85,7 @@ eziyet
 falan
 farklı
 farkında
+galaktik
 gelince
 genelde
 genelinde
@@ -114,6 +119,7 @@ ilgili
 ilk
 imkansız
 ise
+istakoz
 istenmeyen
 içinde
 içine
@@ -171,6 +177,8 @@ online
 orada
 oto
 pekâlâ
+ping
+port
 pound
 psikiyatrik
 rahatlatıcı
@@ -230,6 +238,7 @@ yerine
 yeter
 yükselen
 yüzünden
+yıpranmış
 zeka
 zihni
 zorunda
