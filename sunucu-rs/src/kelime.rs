@@ -1,5 +1,7 @@
 use serde_json::{json, Value};
 use std::collections::HashMap;
+use unicode_normalization::char::is_combining_mark;
+use unicode_normalization::UnicodeNormalization;
 
 pub const SEVIYELER: [&str; 3] = ["kolay", "orta", "zor"];
 
@@ -14,18 +16,11 @@ pub fn tr_kucuk(s: &str) -> String {
 
 fn iskelet(s: &str) -> Vec<char> {
     s.to_lowercase()
-        .chars()
-        .filter(|c| !matches!(*c, '\u{300}'..='\u{36f}'))
+        .nfd()
+        .filter(|c| !is_combining_mark(*c))
         .map(|c| match c {
-            'â' | 'ā' | 'á' | 'à' | 'ä' => 'a',
-            'ç' | 'č' => 'c',
-            'é' | 'è' | 'ê' | 'ē' => 'e',
-            'ı' | 'î' | 'ī' | 'í' => 'i',
-            'ö' | 'ô' | 'ō' | 'ó' => 'o',
-            'ü' | 'û' | 'ū' | 'ú' => 'u',
-            'ş' | 'š' => 's',
-            'ğ' | 'ġ' => 'g',
-            'ŋ' | 'ñ' => 'n',
+            'ı' => 'i',
+            'ŋ' => 'n',
             'q' => 'k',
             x => x,
         })
@@ -53,7 +48,7 @@ pub fn yukle(metin: &str) -> Kelimeler {
     let mut hepsi = Vec::new();
     for k in veri["kelimeler"].as_array().into_iter().flatten() {
         let c: Vec<String> = k["c"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect();
-        if k["dogrulandi"] == json!(true) && c.len() >= 2 && c.first() != c.last() {
+        if k["dogrulandi"] == json!(true) && c.len() >= 2 && iskelet(&c[0]) != iskelet(&c[c.len() - 1]) {
             let s = benzerlik(&c[0], k["w"].as_str().unwrap_or(""));
             hepsi.push((s, c, k));
         }

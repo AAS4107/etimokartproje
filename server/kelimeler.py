@@ -52,7 +52,7 @@ def yukle(yol=YOL):
         return zincirler, meta
     with open(yol, encoding="utf-8") as f:
         kayitlar = json.load(f).get("kelimeler", [])
-    ok = [k for k in kayitlar if k.get("dogrulandi") and len(k.get("c", [])) >= 2 and k["c"][0] != k["c"][-1]]
+    ok = [k for k in kayitlar if k.get("dogrulandi") and len(k.get("c", [])) >= 2 and _iskelet(k["c"][0]) != _iskelet(k["c"][-1])]
     skor = sorted(_benzerlik(k["c"][0], k["w"]) for k in ok)
     if not skor:
         return zincirler, meta

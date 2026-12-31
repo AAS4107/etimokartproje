@@ -386,7 +386,7 @@ def _build_words():
     out = {}
     for level, lst in (("kolay", data.EASY_LIST), ("orta", data.MEDIUM_LIST), ("zor", data.HARD_LIST)):
         seen, words = set(), []
-        if len(kelimeler.ZINCIRLER[level]) >= 500:
+        if len(kelimeler.ZINCIRLER[level]) >= 300:
             lst = []
         for raw in lst:
             if raw in seen:
