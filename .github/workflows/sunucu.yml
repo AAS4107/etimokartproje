@@ -6,7 +6,11 @@ on:
       surum:
         description: "Surum numarasi"
         required: true
-        default: "6.1"
+        default: "6.7"
+      uygulama:
+        description: "Pakete konacak uygulama surumu (etimokartderletam)"
+        required: true
+        default: "6.5"
 
 permissions:
   contents: write
@@ -18,12 +22,27 @@ jobs:
       - uses: actions/checkout@v4
       - name: Testler
         run: cd server/tests && PYTHONPATH=.. python3 -W ignore test_server.py
+      - name: Uygulama dosyalari
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UYGULAMA: ${{ inputs.uygulama }}
+        run: |
+          gh release download "v$UYGULAMA" -R AAS4107/etimokartderletam -D "$RUNNER_TEMP/indir"
+          mv "$RUNNER_TEMP/indir/SHA256SUMS.txt" "$RUNNER_TEMP/indir/SHA256SUMS-uygulama.txt"
+          sed -i "s/\"ETIMOKART_SURUM\", \"[0-9.]*\"/\"ETIMOKART_SURUM\", \"$UYGULAMA\"/" server/etimokart_server.py
+          grep -q "\"ETIMOKART_SURUM\", \"$UYGULAMA\"" server/etimokart_server.py
       - name: Kurulum paketi
+        env:
+          INDIR_KAYNAK: ${{ runner.temp }}/indir
         run: bash yayin/netlify.sh "$RUNNER_TEMP/cikti" && mkdir paket && cp "$RUNNER_TEMP/cikti/Etimokart.zip" paket/
       - uses: actions/upload-artifact@v4
         with:
           name: paket
           path: paket/Etimokart.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uygulama
+          path: ${{ runner.temp }}/indir
 
   ikili:
     needs: paket
@@ -73,7 +92,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SURUM: ${{ inputs.surum }}
         run: |
-          sha256sum Etimokart.zip etimokart-sunucu-linux-*.tar.gz > SHA256SUMS.txt
-          gh release create "sunucu-$SURUM" Etimokart.zip etimokart-sunucu-linux-*.tar.gz SHA256SUMS.txt \
+          rm -rf ./paket ./uygulama-alt
+          sha256sum * > "$RUNNER_TEMP/SHA256SUMS.txt" && mv "$RUNNER_TEMP/SHA256SUMS.txt" .
+          gh release create "sunucu-$SURUM" ./* \
             -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Etimokart sunucu $SURUM" \
             --notes "Kurulum: unzip Etimokart.zip && cd Etimokart && sudo ALAN_ADI=etimokart.com.tr bash install.sh"

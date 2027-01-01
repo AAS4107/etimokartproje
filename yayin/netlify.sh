@@ -7,6 +7,7 @@ C=$S/acik; Y="$(realpath -m "${1:-$K/yayin/cikti}")"; mkdir -p $C/Etimokart $Y; 
 cd "$K"
 cp -r server site tools README.md install.sh $C/Etimokart/
 cd $C/Etimokart
+if [ -n "$INDIR_KAYNAK" ]; then mkdir -p indir && cp "$INDIR_KAYNAK"/* indir/; fi
 rm -rf server/tests; find . -name __pycache__ -prune -exec rm -rf {} +; rm -f server/olay.log
 python3 - <<'PY'
 def deg(p, a, b):
