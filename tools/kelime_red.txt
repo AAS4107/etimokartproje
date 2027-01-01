@@ -1,3 +1,4 @@
+abi
 acemi
 acınası
 adamım
@@ -24,6 +25,7 @@ amir
 anahtar
 and
 anlam
+anlama
 anlamadım
 anlamlı
 anlamıyorum
@@ -34,12 +36,14 @@ anlaşıldı
 anlaşılır
 antik
 antika
+aptalca
 araba
 aracı
 aracılığıyla
 aralık
 arama
 arasında
+araştırma
 ardında
 argo
 arkasında
@@ -88,8 +92,10 @@ bağlı
 bağımlı
 bağırma
 bağış
+başarılı
 başbakan
 başkanlık
+baştan
 beceriksiz
 bekleme
 beklenmedik
@@ -97,15 +103,18 @@ belirgin
 bence
 beni
 benim
+benzer
 beşinci
 bildiğin
 bilmiyorum
+binlerce
 binmek
 bip
 bir
 biraz
 birazcık
 birden
+birer
 biri
 birim
 birisi
@@ -145,6 +154,7 @@ cesurca
 churchill
 cidden
 cik
+cinsel
 cool
 dakka
 dansçı
@@ -153,6 +163,7 @@ dayanıklı
 dayı
 dedektif
 dedikodu
+deme
 demek
 demi
 demiryolu
@@ -196,6 +207,7 @@ durdurmak
 durdurulamaz
 duruşma
 duyarlı
+duymak
 duş
 dönem
 dövme
@@ -256,6 +268,7 @@ gardiyan
 gazeteci
 gecelik
 gelen
+geleni
 gelince
 gelir
 genelde
@@ -274,8 +287,11 @@ geçerli
 geçirme
 geçiş
 geçmez
+geçmiş
 giden
 gider
+girdi
+giriş
 gitme
 giysi
 gizem
@@ -290,6 +306,7 @@ görüşürüz
 gözetim
 gözle
 günaydın
+günde
 güvenilir
 güvenli
 güvenlik
@@ -380,6 +397,7 @@ istekli
 istenmeyen
 isyan
 itaat
+itibaren
 izinsiz
 izleme
 içim
@@ -437,6 +455,7 @@ keşfedilmemiş
 kibirli
 kilit
 kim
+kimi
 kişi
 kişisel
 kokteyl
@@ -471,6 +490,7 @@ kural
 kurnaz
 kurtuluş
 kutlamak
+kutsal
 köstebek
 küresel
 kütüphane
@@ -501,6 +521,7 @@ mahkum
 makale
 makine
 mama
+mantıklı
 mantıksız
 marş
 masa
@@ -614,6 +635,7 @@ regl
 rehin
 rehine
 rekabet
+resmen
 resmi
 rezalet
 roket
@@ -627,6 +649,7 @@ sakat
 sakın
 sakız
 salata
+saldırı
 salla
 salı
 samuray
@@ -639,11 +662,13 @@ satış
 savaşmak
 savaşçı
 savunmak
+sayesinde
 sayfa
 saygıdeğer
 saygılı
 saygın
 sayın
+saçmalık
 sağol
 sebebiyle
 sefil
@@ -695,6 +720,7 @@ steroid
 stresli
 sulu
 sus
+suçlu
 suçsuz
 sör
 sörf
@@ -708,6 +734,7 @@ süslü
 sıcaklık
 sıfırdan
 sınırlı
+sıradan
 sıska
 tabanca
 tabi
@@ -795,7 +822,9 @@ varken
 vav
 vefat
 veri
+verici
 verimli
+verme
 veya
 virüs
 yabancı
@@ -804,6 +833,7 @@ yaklaşık
 yakmak
 yakında
 yakıt
+yakışıklı
 yalnızca
 yalnızlık
 yanlız
@@ -844,6 +874,7 @@ yön
 yönetici
 yöntem
 yükselen
+yüzbaşı
 yüzme
 yüzyıl
 yüzünden
@@ -851,6 +882,7 @@ yıllık
 yıpranmış
 zamanlama
 zamanlı
+zamanında
 zararlı
 zararsız
 zavallı
@@ -868,10 +900,12 @@ zombi
 zorlama
 zorluk
 zorunda
+çalışma
 çamur
 çapraz
 çare
 çatışma
+çay
 çek
 çekecek
 çekim
@@ -916,10 +950,12 @@ zorunda
 üye
 üzerinde
 üzerine
+üzgün
 üzücü
 üçlü
 ısrar
 şampanya
+şanslı
 şapka
 şapşal
 şarkı
@@ -936,3 +972,4 @@ zorunda
 şurada
 şövalye
 şükran
+şüpheli
