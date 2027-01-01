@@ -6,6 +6,7 @@ import time
 
 _istek = threading.Event()
 _isci = None
+_son = None
 
 
 def al(db_yolu, klasor):
@@ -22,10 +23,11 @@ def al(db_yolu, klasor):
     os.replace(gecici, hedef)
 
 
-def _calis(db_yolu, klasor):
+def _calis():
     while True:
         _istek.wait()
         _istek.clear()
+        db_yolu, klasor = _son
         try:
             al(db_yolu, klasor)
         except (OSError, sqlite3.Error) as e:
@@ -34,10 +36,11 @@ def _calis(db_yolu, klasor):
 
 
 def iste(db_yolu, klasor):
-    global _isci
+    global _isci, _son
+    _son = (db_yolu, klasor)
     _istek.set()
     if _isci is None:
-        _isci = threading.Thread(target=_calis, args=(db_yolu, klasor), daemon=True)
+        _isci = threading.Thread(target=_calis, daemon=True)
         _isci.start()
 
 

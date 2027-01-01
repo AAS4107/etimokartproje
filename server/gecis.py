@@ -80,6 +80,10 @@ ACHIEVEMENTS = (
 GORSELLI = [(a["key"], a["name"]) for a in ACHIEVEMENTS if not a["item"]]
 for a in ACHIEVEMENTS:
     a["item"] = a["item"] or "bi_" + a["key"]
+MUZIKLER = {"seri1": (1, "Beethoven'in Neşeye Övgü ezgisi"), "kelime2": (2, "Pachelbel'in Kanon'u")}
+for a in ACHIEVEMENTS:
+    if a["key"] in MUZIKLER:
+        a["desc"] += ". Ödülünü alınca %s de çalar" % MUZIKLER[a["key"]][1]
 ACH_BY_KEY = {a["key"]: a for a in ACHIEVEMENTS}
 
 

@@ -40,7 +40,7 @@ def _kilavuz():
     h, p = data.POINTS_HINT, data.POINTS_REVEAL
     return [
         (["muzik", "ses ac", "ses kapat"],
-         "Arka planda klasik eserler çalar (Bach, Beethoven, Pachelbel). Üstteki Müzik düğmesinden açıp kapatabilirsin."),
+         "Arka planda Bach çalar. Beethoven'i üst üste 5 doğru başarımıyla, Pachelbel'i 100 kelime başarımıyla açarsın. Üstteki Müzik düğmesinden açıp kapatabilirsin."),
         (["nasil oynan", "oyun", "oynamak", "tahmin", "tur ", "kelime zincir"],
          "Ekranda bir kelimenin eski biçimi çıkar, sen bugünkü hâlini yazarsın. "
          "Doğru bilirsen %d puan ve altın kazanırsın. Seviyeler: kolay, orta, zor. Zor seviyede daha az can vardır." % data.POINTS_CORRECT),

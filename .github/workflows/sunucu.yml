@@ -35,6 +35,12 @@ jobs:
         env:
           INDIR_KAYNAK: ${{ runner.temp }}/indir
         run: bash yayin/netlify.sh "$RUNNER_TEMP/cikti" && mkdir paket && cp "$RUNNER_TEMP/cikti/Etimokart.zip" paket/
+      - name: Kurulum denemesi
+        run: |
+          unzip -q paket/Etimokart.zip -d "$RUNNER_TEMP/dene"
+          ETIMOKART_KOK="$RUNNER_TEMP/kok" SUPABASE_URL=http://127.0.0.1:9 ETIMOZEKA=hayir SITE=hayir ALAN_ADI=example.com \
+            bash "$RUNNER_TEMP/dene/Etimokart/install.sh" < /dev/null
+          test -f "$RUNNER_TEMP/kok/opt/etimokart/server/etimokart_server.py"
       - uses: actions/upload-artifact@v4
         with:
           name: paket

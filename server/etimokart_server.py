@@ -29,7 +29,6 @@ VERSION = "6.0"
 
 TABAN = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 DB_PATH = os.environ.get("ETIMOKART_DB", os.path.join(TABAN, "etimokart.db"))
-YEDEK_DIR = os.environ.get("ETIMOKART_YEDEK_DIR", os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "yedek"))
 HOST = os.environ.get("ETIMOKART_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ETIMOKART_PORT", "8080"))
 TRUST_PROXY = os.environ.get("ETIMOKART_TRUST_PROXY", "0") == "1"
@@ -339,6 +338,11 @@ CREATE TABLE IF NOT EXISTS season_winners(
 """
 
 
+def yedek_iste():
+    klasor = os.environ.get("ETIMOKART_YEDEK_DIR") or os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "yedek")
+    yedek.iste(DB_PATH, klasor)
+
+
 def db():
     global _db
     if _db is None:
@@ -543,6 +547,8 @@ def public_user(u, with_private=False):
         out["owned"], out["active"] = inv_of(u)
         out["claimable"] = claimable_count(u)
         out["look"] = {k: _item_brief(v) for k, v in out["active"].items() if v}
+        alinan = {r["key"] for r in db().execute("SELECT key FROM achievements WHERE user_id=?", (u["id"],))}
+        out["muzikler"] = [0] + sorted(no for key, (no, _) in gecis.MUZIKLER.items() if key in alinan)
         out["pending_friend_requests"] = db().execute(
             "SELECT COUNT(*) FROM friendships WHERE status='pending' AND requester!=? AND (a=? OR b=?)",
             (u["id"], u["id"], u["id"])).fetchone()[0]
@@ -626,7 +632,7 @@ def h_register(c):
         uid = cur.lastrowid
         token = new_session(uid)
         guvenlik(uid, "kayit", c.ip)
-        yedek.iste(DB_PATH, YEDEK_DIR)
+        yedek_iste()
         olay("olay", "Yeni kayıt: %s (%s)" % (name, c.ip))
         return {"token": token, "user": public_user(user_by_id(uid), True), "recovery_code": kurtarma}
 
@@ -659,7 +665,7 @@ def h_login(c):
     with LOCK:
         token = new_session(row["id"])
         guvenlik(row["id"], "giris", c.ip)
-        yedek.iste(DB_PATH, YEDEK_DIR)
+        yedek_iste()
         db().execute("UPDATE users SET last_seen=? WHERE id=?", (now(), row["id"]))
         return {"token": token, "user": public_user(user_by_id(row["id"]), True)}
 
@@ -1163,7 +1169,7 @@ def _word_payload(g, pool=None, hint_used=None):
 
 
 def _finish_game(g, reason, answer=None):
-    yedek.iste(DB_PATH, YEDEK_DIR)
+    yedek_iste()
     u = user_by_id(g["user_id"])
     t = now()
     old_title = rank_info(u["total_score"])[0]
