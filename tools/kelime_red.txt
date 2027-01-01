@@ -19,6 +19,7 @@ alternatif
 altyazı
 altıncı
 altında
+alınma
 alışık
 amber
 amir
@@ -122,6 +123,7 @@ biriyle
 birkaç
 birleşik
 birlikte
+bitki
 bitmez
 biz
 bizim
@@ -149,6 +151,7 @@ böylece
 bütün
 büyükelçi
 büyüleyici
+büyülü
 bırak
 cesurca
 churchill
@@ -249,6 +252,7 @@ evlilik
 evrak
 evsiz
 eziyet
+eğitimli
 eğlenceli
 eşit
 eşsiz
@@ -373,6 +377,7 @@ hızlıca
 iade
 iblis
 idare
+ifşa
 ihlal
 ikinci
 ikisi
@@ -395,6 +400,7 @@ ise
 istakoz
 istekli
 istenmeyen
+istihbarat
 isyan
 itaat
 itibaren
@@ -441,6 +447,7 @@ kavga
 kayak
 kaybetme
 kazanma
+kazara
 kaç
 kaçma
 kaçınılmaz
@@ -451,6 +458,7 @@ kent
 kes
 kesinlikle
 kesme
+keyifli
 keşfedilmemiş
 kibirli
 kilit
@@ -492,6 +500,7 @@ kurtuluş
 kutlamak
 kutsal
 köstebek
+köy
 küresel
 kütüphane
 küçücük
@@ -521,15 +530,20 @@ mahkum
 makale
 makine
 mama
+mantar
 mantıklı
 mantıksız
+manyetik
+mart
 marş
 masa
 masaj
 maske
 mastürbasyon
 medya
+meraklı
 merkezi
+meslek
 mevcut
 mil
 milli
@@ -549,6 +563,7 @@ mutluluk
 mösyö
 mücadele
 mücevher
+mühim
 mümkün
 müsade
 mısırlı
@@ -625,6 +640,7 @@ poz
 pozitif
 protesto
 psikiyatrik
+psikopat
 rahatlatıcı
 rahatsız
 rahatsızlık
@@ -678,6 +694,7 @@ sen
 senaryo
 sence
 senkronize
+servet
 sesli
 sessiz
 sessizce
