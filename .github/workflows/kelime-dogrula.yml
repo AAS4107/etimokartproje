@@ -3,9 +3,13 @@ name: Kelime dogrulama
 on:
   workflow_dispatch:
     inputs:
-      hedef:
-        description: "En fazla aday sayisi"
-        default: "40000"
+      deneme:
+        description: "Sadece dene, depoya yazma"
+        type: boolean
+        default: false
+      sinir:
+        description: "En fazla aday (0: hepsi)"
+        default: "0"
 
 permissions:
   contents: write
@@ -14,16 +18,25 @@ concurrency: kelime
 
 jobs:
   dogrula:
-    runs-on: ubuntu-latest
-    timeout-minutes: 355
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Git kimligi
         run: |
           git config user.name "Etimokart Dogrulama"
           git config user.email "etimokart@gmail.com"
+      - name: Sozluk verisi
+        run: |
+          git clone -q https://github.com/sanalzio/TDK-GTS-CLI "$RUNNER_TEMP/gts"
+          git -C "$RUNNER_TEMP/gts" checkout -q 15f5e69926b9e0820b36a15b9ab74c23f34f0580
+          7z x -o"$RUNNER_TEMP" "$RUNNER_TEMP/gts/gts.json.7z" > /dev/null
+          curl -fsSL -o "$RUNNER_TEMP/tr_full.txt" https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/tr/tr_full.txt
       - name: Topla ve sozluklerde denetle
-        run: python3 -u tools/kelime_topla.py "${{ inputs.hedef }}" 330
+        env:
+          DENEME: ${{ inputs.deneme && '--deneme' || '' }}
+          SINIR: ${{ inputs.sinir }}
+        run: python3 -u tools/kelime_topla.py --tdk "$RUNNER_TEMP/gts.json" --frekans "$RUNNER_TEMP/tr_full.txt" --dakika 300 --sinir "$SINIR" $DENEME

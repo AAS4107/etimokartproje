@@ -61,10 +61,17 @@ pub fn yukle(metin: &str) -> Kelimeler {
     }
     let (alt, ust) = (skor[skor.len() / 3], skor[skor.len() * 2 / 3]);
     for (s, c, k) in hepsi {
-        let seviye = if s <= alt { 2 } else if s <= ust { 1 } else { 0 };
+        let seviye = match k["s"].as_str() {
+            Some("kolay") => 0,
+            Some("orta") => 1,
+            Some("zor") => 2,
+            _ if s <= alt => 2,
+            _ if s <= ust => 1,
+            _ => 0,
+        };
         sonuc.bilgi.insert(
             tr_kucuk(c.last().unwrap()),
-            json!({"dil": k["d"], "koken": c[0], "anlam": k["m"]}),
+            json!({"dil": k["d"], "koken": c[c.len() - 2], "anlam": k["m"]}),
         );
         sonuc.zincir[seviye].push(c);
     }

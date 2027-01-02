@@ -59,13 +59,13 @@ def yukle(yol=YOL):
     alt, ust = skor[len(skor) // 3], skor[len(skor) * 2 // 3]
     for k in ok:
         s = _benzerlik(k["c"][0], k["w"])
-        seviye = "zor" if s <= alt else ("orta" if s <= ust else "kolay")
+        seviye = k.get("s") or ("zor" if s <= alt else ("orta" if s <= ust else "kolay"))
         zincirler[seviye].append(list(k["c"]))
         w = _tr_lower(k["w"])
         kay = []
         for ad in k.get("uyan", []):
             kay.append({"ad": KAYNAK_ADI.get(ad, ad), "url": KAYNAK_ADRES.get(ad, "%s") % k["w"]})
-        meta[w] = {"dil": k["d"], "koken": k["c"][0], "anlam": k.get("m", ""), "kaynaklar": kay,
+        meta[w] = {"dil": k["d"], "koken": k["c"][-2], "anlam": k.get("m", ""), "kaynaklar": kay,
                    "bagimsiz": len({GRUP.get(a, a) for a in k.get("uyan", [])})}
     return zincirler, meta
 
