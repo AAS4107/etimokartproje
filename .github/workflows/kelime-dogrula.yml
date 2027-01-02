@@ -10,6 +10,9 @@ on:
       sinir:
         description: "En fazla aday (0: hepsi)"
         default: "0"
+      ornek:
+        description: "Sayfa metnine bakilacak kelimeler (virgulle)"
+        default: ""
 
 permissions:
   contents: write
@@ -39,4 +42,5 @@ jobs:
         env:
           DENEME: ${{ inputs.deneme && '--deneme' || '' }}
           SINIR: ${{ inputs.sinir }}
-        run: python3 -u tools/kelime_topla.py --tdk "$RUNNER_TEMP/gts.json" --frekans "$RUNNER_TEMP/tr_full.txt" --dakika 300 --sinir "$SINIR" $DENEME
+          ORNEK: ${{ inputs.ornek }}
+        run: python3 -u tools/kelime_topla.py --tdk "$RUNNER_TEMP/gts.json" --frekans "$RUNNER_TEMP/tr_full.txt" --dakika 300 --sinir "$SINIR" --ornek "$ORNEK" $DENEME

@@ -213,8 +213,17 @@ def main():
     ap.add_argument("--dakika", type=int, default=300)
     ap.add_argument("--sinir", type=int, default=0)
     ap.add_argument("--deneme", action="store_true")
+    ap.add_argument("--ornek", default="")
     a = ap.parse_args()
     bitis = time.time() + a.dakika * 60
+    if a.ornek:
+        soz = a.ornek.split(",")
+        for wiki, coz, ad in (("en", d.en_coz, "Turkish"), ("tr", d.tr_coz, "Türkçe")):
+            for w, viki in d.viki_metinleri(wiki, soz).items():
+                bol = d._dil_bolumu(viki, ad)
+                print("=====", wiki, w, coz(viki).get("durum"), coz(viki).get("dil"))
+                print((bol if bol is not None else viki)[:700])
+        return
     tdk = d.tdk_oku(a.tdk)
     frek = frekans(a.frekans)
     onceki = {k["w"]: k for k in oku_json(SONUC).get("kelimeler", []) if k.get("dogrulandi")}
