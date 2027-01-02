@@ -82,19 +82,19 @@ def oyla(k):
     return dil, [a for a in SIRA if k.get(a, {}).get("durum") == "var" and k[a].get("dil") in diller]
 
 
-def adimlar(k, latin):
+def adimlar(k):
     """İngilizce Vikisözlük'teki atalar, yakından uzağa: [(dil, biçim)]."""
     out = []
     for kod, terim, tr in k.get("vikisozluk", {}).get("atalar", []):
-        bicim = tr or (terim if d.latin_mi(terim) else latin.get((kod, terim), ""))
+        bicim = terim if d.latin_mi(terim) else tr
         bicim = bicim.split(",")[0].split("/")[0].strip()
         if bicim and not bicim.startswith("*") and d.latin_mi(bicim):
             out.append((d.kod_dil(kod), bicim))
     return out
 
 
-def zincir(w, dil, k, latin):
-    yol = adimlar(k, latin)
+def zincir(w, dil, k):
+    yol = adimlar(k)
     ek = [k.get(a, {}).get("eski", "") for a in ("nisanyan", "etimoloji")]
     if dil == "Türkçe":
         eskiler = [b for dd, b in yol if dd == "~tr"] or [x for x in ek if x][:1]
@@ -218,11 +218,12 @@ def main():
     bitis = time.time() + a.dakika * 60
     if a.ornek:
         soz = a.ornek.split(",")
-        for wiki, coz, ad in (("en", d.en_coz, "Turkish"), ("tr", d.tr_coz, "Türkçe")):
-            for w, viki in d.viki_metinleri(wiki, soz).items():
-                bol = d._dil_bolumu(viki, ad)
-                print("=====", wiki, w, coz(viki).get("durum"), coz(viki).get("dil"))
-                print((bol if bol is not None else viki)[:700])
+        en = {w: d.en_coz(v) for w, v in d.viki_metinleri("en", soz).items()}
+        d.en_doldur(en.values())
+        tr = {w: d.tr_coz(v) for w, v in d.viki_metinleri("tr", soz).items()}
+        for w in soz:
+            e = en.get(w, {})
+            print(w, "| en:", e.get("dil"), e.get("atalar"), "| tr:", tr.get(w, {}).get("dil"))
         return
     tdk = d.tdk_oku(a.tdk)
     frek = frekans(a.frekans)
@@ -241,14 +242,11 @@ def main():
              "vikisozluk_tr": d.tr_coz(tr.get(w)), "vikisozluk_fr": d.fr_coz(fr.get(w))}
         if not (k["vikisozluk"].get("kaba") or k["tdk"].get("kaba")):
             kaynak[w] = k
+    d.en_doldur([k["vikisozluk"] for k in kaynak.values()])
+    for k in kaynak.values():
+        k["vikisozluk"].pop("metin", None)
     for ad in ("vikisozluk", "vikisozluk_tr", "vikisozluk_fr"):
         print(ad, dict(collections.Counter(k[ad]["durum"] for k in kaynak.values())), flush=True)
-
-    eksik = sorted({(kod, terim) for k in kaynak.values() for kod, terim, okunus in k["vikisozluk"].get("atalar", [])
-                    if terim and not okunus and not d.latin_mi(terim) and d.kod_dil(kod) != "~tr"})
-    print("okunuşu istenecek biçim:", len(eksik), flush=True)
-    latin = d.acilim(eksik)
-    print("okunuşu gelen:", len(latin), flush=True)
 
     kabul, red = {}, set()
 
@@ -258,7 +256,7 @@ def main():
         dil, uyan = oyla(k)
         if len(uyan) < 3 or dil.startswith("?"):
             return False
-        c = zincir(w, dil, k, latin)
+        c = zincir(w, dil, k)
         anlam = k["tdk"].get("anlam") or onceki.get(w, {}).get("m", "")
         if not c or any(y in anlam.lower() for y in YASAK_ANLAM):
             red.add(w)
@@ -272,7 +270,7 @@ def main():
             continue
         dil, uyan = oyla(kaynak[w])
         if len(uyan) >= 1 and not dil.startswith("?"):
-            yakin = zincir(w, dil, kaynak[w], latin)
+            yakin = zincir(w, dil, kaynak[w])
             if yakin or dil == "Türkçe":
                 bekleyen.append(w)
     bekleyen.sort(key=lambda w: (-len(oyla(kaynak[w])[1]), -frek.get(w, 0)))
@@ -290,11 +288,9 @@ def main():
         dil, uyan = oyla(k)
         if len(uyan) + 2 < 3:
             return
-        k["nisanyan"] = d.nisanyan(w)
-        if len(oyla(k)[1]) < 3 and len(oyla(k)[1]) + 1 >= 3:
-            k["etimoloji"] = d.etimoloji(w)
-        elif dil != "Türkçe" and not k["tdk"].get("eski"):
-            k["etimoloji"] = d.etimoloji(w)
+        k["etimoloji"] = d.etimoloji(w)
+        if len(oyla(k)[1]) < 3 or (dil != "Türkçe" and not k["tdk"].get("eski")):
+            k["nisanyan"] = d.nisanyan(w)
         dene(w)
 
     son, sorulan = time.time(), 0

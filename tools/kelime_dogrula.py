@@ -221,10 +221,11 @@ def _koken_bolumu(b, baslik):
     return b[:s.start()] if s else b
 
 
-ATA = re.compile(r"\{\{\s*(?:bor\+?|lbor|slbor|ubor|obor|der\+?|uder|inh\+?|learned borrowing|bor-lite)\s*\|\s*tr\s*\|([^{}]*)\}\}")
+SABLON = re.compile(r"\{\{\s*(?:bor\+?|lbor|slbor|ubor|obor|der\+?|uder|inh\+?|learned borrowing|bor-lite|ety|etymon)\s*\|\s*tr\s*\|")
 
 
 def en_coz(viki):
+    """Türkçe bölümün köken metnini ayırır; dil en_doldur ile bulunur."""
     if viki is None:
         return {"durum": "hata"}
     b = _dil_bolumu(viki, "Turkish")
@@ -232,32 +233,73 @@ def en_coz(viki):
         return {"durum": "yok"}
     kaba = bool(re.search(r"\{\{(?:lb|label)\|tr\|[^}]*(vulgar|slang|offensive|derogatory|obsolete)", b))
     b = _koken_bolumu(b, "Etymology")
-    if b is None:
+    if b is None or not SABLON.search(b):
         return {"durum": "belirsiz", "kaba": kaba}
-    atalar = []
-    for m in ATA.finditer(b):
-        alan = m.group(1).split("|")
-        adli = dict(x.split("=", 1) for x in alan if "=" in x)
-        sirali = [x.strip() for x in alan if "=" not in x]
-        if not sirali or not sirali[0]:
+    b = re.sub(r"<!--.*?-->|<ref[^>]*/>|<ref[^>]*>.*?</ref>|\{\{root\|[^{}]*\}\}", "", b, flags=re.S)
+    b = re.sub(r"(?m)^\[\[(?:File|Image):.*$|\{\{(?:wp|wikipedia)[^{}]*\}\}", "", b)
+    b = re.sub(r"\|(?:tree|text)=[^|{}]*", "", b)
+    b = re.sub(r"\{\{\s*(ety|etymon)\s*\|\s*tr\s*\|", r"{{\1|tr|text=++|", b)
+    return {"durum": "belirsiz", "kaba": kaba, "metin": b.strip()[:1500]}
+
+
+KES = re.compile(r"\b(?:[Cc]ognates?\b|[Cc]ompare\b|[Rr]elated to\b|[Dd]oublet\b|[Dd]isplaced\b|[Rr]eplaced\b|[Aa]kin\b|cf\.)")
+ANMA = re.compile(r'<(i|span|b|strong) class="(?:[^"]* )?mention(?: [^"]*)?" lang="([^"]+)"[^>]*>(.*?)</\1>', re.S)
+OKUNUS = re.compile(r'class="(?:[^"]* )?mention-tr(?: [^"]*)?"[^>]*>(.*?)</span>', re.S)
+
+
+def _sade(parca):
+    return html.unescape(re.sub(r"<[^>]+>", "", parca)).strip()
+
+
+def atalari_cek(sayfa):
+    """Çizilmiş köken metninden [dil kodu, biçim, okunuş] listesi."""
+    sayfa = re.sub(r"<(table|style)\b.*?</\1>", "", sayfa, flags=re.S)
+    m = KES.search(sayfa)
+    if m:
+        sayfa = sayfa[:m.start()]
+    bulunan = list(ANMA.finditer(sayfa))
+    out = []
+    for n, a in enumerate(bulunan):
+        kod, terim = a.group(2), _sade(a.group(3))
+        if kod == "tr" or not terim:
             continue
-        terim = sirali[2] if len(sirali) > 2 and sirali[2] else (sirali[1] if len(sirali) > 1 else "")
-        terim = re.sub(r"\[\[|\]\]", "", terim).split("#")[0].strip()
-        if terim == "-":
-            terim = ""
-        tr = (adli.get("tr") or adli.get("ts") or "").strip()
-        atalar.append([sirali[0], terim, re.sub(r"\[\[|\]\]", "", tr)])
-    dil = None
-    for kod, _, _ in atalar:
-        x = kod_dil(kod)
-        if x != "~tr":
-            dil = x or "?" + kod
-            break
-    if dil is None and atalar:
-        dil = "Türkçe"
-    if dil is None:
-        return {"durum": "belirsiz", "kaba": kaba}
-    return {"durum": "var", "dil": dil, "atalar": atalar, "kaba": kaba}
+        son = bulunan[n + 1].start() if n + 1 < len(bulunan) else len(sayfa)
+        o = OKUNUS.search(sayfa, a.end(), son)
+        out.append([kod, terim, _sade(o.group(1)) if o else ""])
+    return out
+
+
+def _ciz(parcalar):
+    metin = "\n\n".join("@@%d@@\n\n%s" % (n, k["metin"]) for n, k in enumerate(parcalar))
+    veri = urllib.parse.urlencode({"action": "parse", "contentmodel": "wikitext", "prop": "text", "format": "json",
+                                   "formatversion": "2", "disablelimitreport": "1", "text": metin}).encode()
+    ham = getir("https://en.wiktionary.org/w/api.php", "enwikt", 1.0, 4, veri)
+    try:
+        return json.loads(ham)["parse"]["text"]
+    except (ValueError, KeyError, TypeError):
+        print("cizim hatasi:", ham[:200], flush=True)
+        return None
+
+
+def en_doldur(kayitlar):
+    bekleyen = [k for k in kayitlar if k.get("metin")]
+    for i in range(0, len(bekleyen), 25):
+        grup = bekleyen[i:i + 25]
+        sayfa = _ciz(grup)
+        if sayfa is None:
+            for k in grup:
+                k["durum"] = "hata"
+            continue
+        parcalar = re.split(r"@@(\d+)@@", sayfa)
+        for n, parca in zip(parcalar[1::2], parcalar[2::2]):
+            k = grup[int(n)]
+            atalar = atalari_cek(parca)
+            if not atalar:
+                continue
+            dil = next((kod_dil(a[0]) or "?" + a[0] for a in atalar if kod_dil(a[0]) != "~tr"), "Türkçe")
+            k.update(durum="var", dil=dil, atalar=atalar)
+        if (i // 25) % 40 == 39:
+            print("köken çizimi:", i + len(grup), "/", len(bekleyen), flush=True)
 
 
 def tr_coz(viki):
@@ -269,7 +311,8 @@ def tr_coz(viki):
     b = _koken_bolumu(b, "Köken")
     if b is None:
         return {"durum": "belirsiz"}
-    kodlar = re.findall(r"\{\{\s*(?:kökenli|devralınan|türetilmiş|alıntı|öğrenilmiş alıntı|bor\+?|inh\+?|der\+?)\s*\|\s*tr\s*\|\s*([A-Za-z-]+)", b)
+    kodlar = re.findall(r"\{\{\s*(?:köken|kökenli|devralınan|türetilmiş|alıntı|öğrenilmiş alıntı|bor\+?|inh\+?|der\+?)"
+                        r"\s*\|\s*(?:dil=)?\s*tr\s*\|\s*([A-Za-z-]+)", b)
     for k in kodlar:
         dil = kod_dil(k)
         if dil != "~tr":
@@ -290,29 +333,6 @@ def fr_coz(viki):
         if dil != "~tr":
             return {"durum": "var", "dil": dil or "?" + k}
     return {"durum": "var", "dil": "Türkçe"} if kodlar else {"durum": "belirsiz"}
-
-
-def acilim(terimler):
-    """Latin harfli olmayan biçimlerin okunuşunu Vikisözlük'e yazdırır."""
-    out = {}
-    url = "https://en.wiktionary.org/w/api.php"
-    for i in range(0, len(terimler), 80):
-        grup = terimler[i:i + 80]
-        metin = "\n\n".join("@@%d@@ {{m|%s|%s}}" % (n, k, t) for n, (k, t) in enumerate(grup))
-        veri = urllib.parse.urlencode({"action": "parse", "contentmodel": "wikitext", "prop": "text", "format": "json",
-                                       "formatversion": "2", "disablelimitreport": "1", "text": metin}).encode()
-        ham = getir(url, "enwikt", 0.6, 4, veri)
-        try:
-            sayfa = json.loads(ham)["parse"]["text"]
-        except (ValueError, KeyError, TypeError):
-            print("acilim hatasi:", ham[:200], flush=True)
-            continue
-        parcalar = re.split(r"@@(\d+)@@", sayfa)
-        for n, parca in zip(parcalar[1::2], parcalar[2::2]):
-            m = re.search(r'class="[^"]*\bmention-tr\b[^"]*"[^>]*>(.*?)</span>', parca, re.S)
-            if m:
-                out[grup[int(n)]] = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
-    return out
 
 
 HARF = "a-zA-ZÀ-ɏḀ-ỿʰ-˿̀-ͯ'’*"
@@ -378,5 +398,5 @@ class Site:
         return aciklamadan_dil(ham, w)
 
 
-nisanyan = Site("https://www.nisanyansozluk.com/kelime/", "nisanyan", 2.0)
+nisanyan = Site("https://www.nisanyansozluk.com/kelime/", "nisanyan", 8.0)
 etimoloji = Site("https://www.etimolojiturkce.com/kelime/", "etimoloji", 1.2)
