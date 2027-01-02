@@ -79,7 +79,15 @@ def oyla(k):
             return "", []
         dil = sayim.most_common(1)[0][0]
         diller = [dil]
-    return dil, [a for a in SIRA if k.get(a, {}).get("durum") == "var" and k[a].get("dil") in diller]
+
+    def soyluyor(v):
+        if v.get("durum") != "var":
+            return False
+        if dil != "Türkçe" and any(d.kod_dil(x[0]) in diller for x in v.get("atalar", [])):
+            return True
+        return v.get("dil") in diller
+
+    return dil, [a for a in SIRA if soyluyor(k.get(a, {}))]
 
 
 def adimlar(k):
